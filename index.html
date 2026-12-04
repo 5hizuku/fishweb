@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>----thirty----</title>
+    <link href="style.css" rel="stylesheet" />
+</head>
+
+<body>
+    <input type="radio" name="nav" id="nav-home" checked>
+    <input type="radio" name="nav" id="nav-projects">
+    <input type="radio" name="nav" id="nav-about">
+    <input type="radio" name="nav" id="nav-tools">
+    <!-- tools 下的每个小工具一个单选框：点菜单里哪一项，就切到哪一块视图 -->
+    <input type="radio" name="tool" id="tool-answerbook" checked>
+    <input type="radio" name="tool" id="tool-palette">
+    <input type="radio" name="tool" id="tool-ruler">
+    <input type="radio" name="tool" id="tool-typing">
+    <input type="radio" name="tool" id="tool-redstone">
+    <nav>
+        <ul>
+            <li>
+                <label for="nav-home">Home</label>
+            </li>
+            <li>
+                <label for="nav-projects">Projects</label>
+            </li>
+            <li>
+                <label for="nav-about">About</label>
+            </li>
+            <!-- 第四格：tools，悬停会展开工具菜单（样式取自 Uiverse HARIPRASAD-2003） -->
+            <li class="nav-tools">
+                <label for="nav-tools">tools</label>
+                <div class="nav-toolbar" role="menu" aria-label="工具列表">
+                    <label class="nav-tool" for="tool-answerbook" role="menuitem">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#7D8590"
+                                d="M8 3.1c-1.4-.9-3.3-1.2-5.3-1a.6.6 0 0 0-.5.6v8.9c0 .35.3.62.65.6 1.8-.16 3.4.14 4.7.9.1.05.2.05.3 0 1.3-.76 2.9-1.06 4.7-.9.35.02.65-.25.65-.6V2.7a.6.6 0 0 0-.65-.6c-2-.2-3.9.1-5.3 1Zm-.7 8.1c-1.1-.5-2.2-.7-3.3-.68V2.9c1.3-.14 2.5 0 3.3.4v7.9Zm4.4 0c-1.1-.02-2.2.18-3.3.68v-7.9c.8-.4 2-.54 3.3-.4v8.3Z" />
+                        </svg>
+                        <span>答案之书</span>
+                    </label>
+                    <label class="nav-tool" for="tool-palette" role="menuitem">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#7D8590" fill-rule="evenodd"
+                                d="M1.8 3h12.4v2.6H1.8zM1.8 6.7h12.4v2.6H1.8zM1.8 10.4h12.4v2.6H1.8z" />
+                        </svg>
+                        <span>配色生成器</span>
+                    </label>
+                    <label class="nav-tool" for="tool-ruler" role="menuitem">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#7D8590" fill-rule="evenodd"
+                                d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.6 6.8h.8v1.4h-.8zM5.4 6.8h.8v2.2h-.8zM7.2 6.8h.8v1.4h-.8zM9 6.8h.8v2.2h-.8zM10.8 6.8h.8v1.4h-.8z" />
+                        </svg>
+                        <span>屏幕尺子</span>
+                    </label>
+                    <label class="nav-tool" for="tool-typing" role="menuitem">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#7D8590" fill-rule="evenodd"
+                                d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.4 6.7h.9v1h-.9zM5 6.7h.9v1h-.9zM6.6 6.7h.9v1h-.9zM8.2 6.7h.9v1h-.9zM9.8 6.7h.9v1h-.9zM11.4 6.7h.9v1h-.9zM4.9 8.3h6.2v1.1h-6.2z" />
+                        </svg>
+                        <span>打字测速</span>
+                    </label>
+                    <label class="nav-tool" for="tool-redstone" role="menuitem">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#7D8590" fill-rule="evenodd"
+                                d="M1.4 2h13.2v1.2H1.4zM1.4 12.8h13.2v1.2H1.4zM1.4 2h1.2v11.6H1.4zM12.6 2h1.2v11.6H12.6zM3 3.8h10v2.6H3zM3.4 7.6h1.8v1.8h-1.8zM5.9 7.6h1.8v1.8h-1.8zM8.4 7.6h1.8v1.8h-1.8zM10.9 7.6h1.8v1.8h-1.8zM3.4 10.1h1.8v1.8h-1.8zM5.9 10.1h1.8v1.8h-1.8zM8.4 10.1h1.8v1.8h-1.8zM10.9 10.1h1.8v1.8h-1.8z" />
+                        </svg>
+                        <span>红石时钟</span>
+                    </label>
+                </div>
+            </li>
+        </ul>
+        <!-- 最右边的复制按钮：默认显示 copy Email，悬停显示更大的 copy -->
+        <button class="copy-btn" id="copy-email" type="button" data-email="thirtyfish@example.com"
+            aria-label="复制邮箱地址" title="复制邮箱地址">
+            <span class="svg-wrapper-1">
+                <span class="svg-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" class="icon">
+                        <path
+                            d="M22,15.04C22,17.23 20.24,19 18.07,19H5.93C3.76,19 2,17.23 2,15.04C2,13.07 3.43,11.44 5.31,11.14C5.28,11 5.27,10.86 5.27,10.71C5.27,9.33 6.38,8.2 7.76,8.2C8.37,8.2 8.94,8.43 9.37,8.8C10.14,7.05 11.13,5.44 13.91,5.44C17.28,5.44 18.87,8.06 18.87,10.83C18.87,10.94 18.87,11.06 18.86,11.17C20.65,11.54 22,13.13 22,15.04Z">
+                        </path>
+                    </svg>
+                </span>
+            </span>
+            <span class="label">copy Email</span>
+        </button>
+        <!-- 独立的复制提示条：绝对定位在按钮下方，不参与导航栏布局，也不改按钮文字 -->
+        <span class="toast" id="copy-toast" role="status" aria-live="polite">已复制到剪贴板</span>
+    </nav>
+
+    <!-- 内容区：4 个面板横排，靠位移切换 -->
+    <main class="content">
+        <!-- 面板 1：Home，默认显示的就是原来那两行文字 -->
+        <section class="panel">
+            <div class="textbox">
+                <h1 class="h01">This's Thirtyfish.</h1>
+                <p class="p01">Only test.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 class="panel-title">Projects</h2>
+            <p class="panel-desc">点文件夹展开，点文件保存到本地</p>
+            <div class="tree-container">
+                <ul class="tree-root" id="tree-root">
+                    <li class="tree-empty">加载中…</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 class="panel-title">About</h2>
+            <!-- 左：名片卡（改造自 Uiverse by andrew-demchenk0）；右：天气与技能详情两个预留块 -->
+            <div class="about-layout">
+                <div class="card">
+                    <div class="card-photo"></div>
+                    <div class="card-title">
+                        THIRTYFISH
+                        <span>前端初学者 · 学生</span>
+                    </div>
+                    <p class="card-meta">中国 · 在学 HTML / CSS / JavaScript</p>
+
+                    <!-- 悬停才展开的社交按钮行，照源码行为 -->
+                    <div class="card-socials">
+                        <button class="card-socials-btn" type="button" data-social="GitHub" aria-label="GitHub">
+                            <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
+                            </svg>
+                        </button>
+                        <button class="card-socials-btn" type="button" data-social="Facebook" aria-label="Facebook">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                                <path d="M16.75,9H13.5V7a1,1,0,0,1,1-1h2V3H14a4,4,0,0,0-4,4V9H8v3h2v9h3.5V12H16Z"></path>
+                            </svg>
+                        </button>
+                        <button class="card-socials-btn" type="button" data-social="LinkedIn" aria-label="LinkedIn">
+                            <svg viewBox="0 0 512 512" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="m51.326 185.85h90.011v270.872h-90.011zm45.608-130.572c-30.807 0-50.934 20.225-50.934 46.771 0 26 19.538 46.813 49.756 46.813h.574c31.396 0 50.948-20.814 50.948-46.813-.589-26.546-19.551-46.771-50.344-46.771zm265.405 124.209c-47.779 0-69.184 26.28-81.125 44.71v-38.347h-90.038c1.192 25.411 0 270.872 0 270.872h90.038v-151.274c0-8.102.589-16.174 2.958-21.978 6.519-16.174 21.333-32.923 46.182-32.923 32.602 0 45.622 24.851 45.622 61.248v144.926h90.024v-155.323c0-83.199-44.402-121.911-103.661-121.911z"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="card-contact">
+                        <span class="about-email" id="about-email">thirtyfish@example.com</span>
+                        <button class="about-copy" id="about-copy" type="button">复制邮箱</button>
+                    </div>
+                </div>
+
+                <!-- 右栏：天气卡（改造自 Uiverse by Novaxlo）+ 技能矩形预留位 -->
+                <aside class="about-side">
+                    <div class="card-time-cloud">
+                        <div class="card-time-cloud-front"></div>
+                        <div class="card-time-cloud-back">
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                                <path fill="#FFFFFF"
+                                    d="M32.4,-41C45.2,-42.2,61,-38.6,63.9,-29.9C66.8,-21.2,56.8,-7.2,47.5,1.7C38.2,10.6,29.6,14.4,26.3,28.4C22.9,42.3,24.7,66.4,18.4,73C12,79.7,-2.5,68.8,-19.2,64.4C-35.9,60,-54.8,61.9,-56.2,52.9C-57.7,43.8,-41.7,23.7,-37.5,9.4C-33.3,-5,-41,-13.6,-44.4,-26.2C-47.8,-38.7,-47,-55.2,-38.9,-56.2C-30.7,-57.2,-15.4,-42.7,-2.8,-38.3C9.8,-34,19.6,-39.8,32.4,-41Z"
+                                    transform="translate(100 100)"></path>
+                            </svg>
+                        </div>
+                        <div class="card-time-cloud-rain-group">
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                            <div class="card-time-cloud-rain"></div>
+                        </div>
+                        <p class="card-time-cloud-day" id="weather-day">Monday</p>
+                        <p class="card-time-cloud-day-number" id="weather-date">3/5/2025</p>
+                        <p class="card-time-cloud-hour" id="weather-hour">20:54</p>
+                        <div class="card-time-cloud-icon">
+                            <svg stroke-width="0.6" stroke="#d3d3d3" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" height="30px" width="30px">
+                                <g stroke-width="0"></g>
+                                <g stroke-linejoin="round" stroke-linecap="round"></g>
+                                <g>
+                                    <path fill="#88878d"
+                                        d="M11 1C11 0.447715 11.4477 0 12 0C12.5523 0 13 0.447715 13 1V2C13 2.00987 12.9998 2.0197 12.9996 2.0295C16.1756 2.22087 18.4004 3.3248 19.9306 4.79921C21.5936 6.40161 22.3489 8.35675 22.6948 9.79114C23.1389 11.6327 21.6012 13 20 13H13V21C13 21.9197 12.6197 22.6707 12.0152 23.1745C11.4335 23.6592 10.6963 23.875 9.99999 23.875C9.30366 23.875 8.56643 23.6592 7.9848 23.1745C7.38023 22.6707 6.99999 21.9197 6.99999 21C6.99999 20.4477 7.4477 20 7.99999 20C8.55227 20 8.99999 20.4477 8.99999 21C8.99999 21.3303 9.11975 21.5168 9.26517 21.638C9.43354 21.7783 9.69631 21.875 9.99999 21.875C10.3037 21.875 10.5664 21.7783 10.7348 21.638C10.8802 21.5168 11 21.3303 11 21V13H3.99999C2.3988 13 0.861067 11.6327 1.30514 9.79114C1.65104 8.35675 2.40634 6.40161 4.06938 4.79921C5.59958 3.3248 7.82434 2.22087 11.0004 2.0295C11.0001 2.0197 11 2.00987 11 2V1ZM5.4571 6.23943C4.1618 7.4875 3.54236 9.04514 3.24941 10.26C3.20177 10.4576 3.25294 10.6163 3.36905 10.7448C3.49589 10.885 3.71738 11 3.99999 11H7.04749C7.26886 8.65522 8.22736 6.59747 9.14833 5.1009C9.35244 4.76922 9.5565 4.4622 9.75302 4.18255C7.76882 4.52782 6.40673 5.32442 5.4571 6.23943ZM14.9415 11C14.7273 9.14779 13.9554 7.46058 13.1483 6.1491C12.7398 5.48519 12.3309 4.93174 12 4.51917C11.6691 4.93174 11.2602 5.48519 10.8516 6.1491C10.0446 7.46058 9.2727 9.14779 9.05845 11H14.9415ZM14.247 4.18255C16.2311 4.52782 17.5932 5.32442 18.5429 6.23943C19.8382 7.4875 20.4576 9.04514 20.7506 10.26C20.7982 10.4576 20.747 10.6163 20.6309 10.7448C20.5041 10.885 20.2826 11 20 11H16.9525C16.7311 8.65522 15.7726 6.59747 14.8516 5.1009C14.6475 4.76922 14.4435 4.4622 14.247 4.18255Z"
+                                        clip-rule="evenodd" fill-rule="evenodd"></path>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="about-skills">
+                        <span class="about-slot-label">技能 · 创意组件预留</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="panel panel-tools">
+            <!-- 视图一～五：独立工具页用 iframe 嵌进来，加 ?embed=1 让它们藏掉自己的标题栏和返回键 -->
+            <div class="tool-view" data-tool="answerbook">
+                <iframe src="tool_answerbook.html?embed=1" title="答案之书" loading="lazy"></iframe>
+            </div>
+            <div class="tool-view" data-tool="palette">
+                <iframe src="tool_palette.html?embed=1" title="配色生成器" loading="lazy"></iframe>
+            </div>
+            <div class="tool-view" data-tool="ruler">
+                <iframe src="tool_ruler.html?embed=1" title="屏幕尺子" loading="lazy"></iframe>
+            </div>
+            <div class="tool-view" data-tool="typing">
+                <iframe src="tool_typing.html?embed=1" title="打字测速" loading="lazy"></iframe>
+            </div>
+            <div class="tool-view" data-tool="redstone">
+                <iframe src="tool_redstone.html?embed=1" title="红石时钟计算器" loading="lazy"></iframe>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 点击复制邮箱：优先用 Clipboard API，失败时回退到 execCommand
+        const copyBtn = document.getElementById("copy-email");
+        const copyToast = document.getElementById("copy-toast");
+
+        // 弹出提示条：改文字 + 加 show 类，到时收起；进度条时长从 CSS 变量读，保证一致
+        let toastTimer = null;
+        function showToast(message, isError) {
+            if (!copyToast) return;
+
+            const seconds = parseFloat(
+                getComputedStyle(document.documentElement).getPropertyValue("--toast-duration")
+            ) || 1.6;
+
+            copyToast.textContent = message;
+            copyToast.classList.toggle("toast-error", Boolean(isError));
+
+            // 先摘掉 show 再重新加，强制重排一次，连续点击时进度条才会从头开始
+            copyToast.classList.remove("show");
+            void copyToast.offsetWidth;
+            copyToast.classList.add("show");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                copyToast.classList.remove("show");
+            }, seconds * 1000);
+        }
+
+        // 统一的复制实现：先试 Clipboard API，失败回退到 execCommand
+        // 导航栏按钮和 About 里的按钮都调它，不各写一套
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (err) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try {
+                    ok = document.execCommand("copy");
+                } catch (e) {
+                    ok = false;
+                }
+                ta.remove();
+                return ok;
+            }
+        }
+
+        if (copyBtn) {
+            copyBtn.addEventListener("click", async () => {
+                const copied = await copyToClipboard(copyBtn.dataset.email || "");
+
+                // 点完给个反馈：按钮文字短暂显示 copied，同时弹出独立提示条
+                const label = copyBtn.querySelector(".label");
+                if (label) {
+                    label.textContent = copied ? "copied" : "failed";
+                    copyBtn.classList.add("copied");
+                    setTimeout(() => {
+                        copyBtn.classList.remove("copied");
+                        label.textContent = "copy Email";
+                    }, 1200);
+                }
+
+                showToast(copied ? "已复制到剪贴板" : "复制失败，请手动复制", !copied);
+            });
+        }
+
+        // ---------- About 面板：复制邮箱，复用同一个 toast 和复制实现 ----------
+        const aboutCopy = document.getElementById("about-copy");
+        const aboutEmail = document.getElementById("about-email");
+
+        if (aboutCopy && aboutEmail) {
+            aboutCopy.addEventListener("click", async () => {
+                const copied = await copyToClipboard(aboutEmail.textContent.trim());
+
+                showToast(copied ? "已复制到剪贴板" : "复制失败，请手动复制", !copied);
+
+                if (copied) {
+                    aboutCopy.textContent = "已复制";
+                    aboutCopy.classList.add("copied");
+                    setTimeout(() => {
+                        aboutCopy.textContent = "复制邮箱";
+                        aboutCopy.classList.remove("copied");
+                    }, 1200);
+                }
+            });
+        }
+
+        // 社交按钮还没配真实账号，先给个明确反馈，别做成点了没反应的假按钮
+        document.querySelectorAll(".card-socials-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                showToast(btn.dataset.social + " 账号还没填", true);
+            });
+        });
+
+        // 天气卡上的日期时间：星期、月/日/年、时:分，每秒对一次
+        const cloudDay = document.getElementById("weather-day");
+        const cloudDate = document.getElementById("weather-date");
+        const cloudHour = document.getElementById("weather-hour");
+
+        function tickClock() {
+            if (!cloudDay || !cloudDate || !cloudHour) return;
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            cloudDay.textContent = now.toLocaleDateString("en-US", { weekday: "long" });
+            cloudDate.textContent =
+                now.getDate() + "/" + (now.getMonth() + 1) + "/" + now.getFullYear();
+            cloudHour.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+        }
+
+        tickClock();
+        setInterval(tickClock, 1000);
+
+
+        // ---------- Projects 面板：文件夹树，点文件夹展开，点文件下载 ----------
+        const treeRoot = document.getElementById("tree-root");
+
+        const FOLDER_CLOSED_SVG =
+            '<svg class="tree-icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path></svg>';
+        const FOLDER_OPEN_SVG =
+            '<svg class="tree-icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path><path d="M2 10h20"></path></svg>';
+        const FILE_SVG =
+            '<svg class="tree-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+
+        let treeSeq = 0;
+
+        function formatSize(bytes) {
+            if (!bytes) return "0 B";
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        async function fetchList(path) {
+            const query = path ? "?path=" + encodeURIComponent(path) : "";
+            const res = await fetch("/__list.json" + query);
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+        }
+
+        // 文件节点：整行就是下载链接，点一下存到本地
+        function makeFileNode(item) {
+            const li = document.createElement("li");
+            li.className = "tree-item";
+
+            const link = document.createElement("a");
+            link.className = "tree-file";
+            link.href = item.href;
+            link.download = item.name;
+            link.title = item.name + " · " + formatSize(item.size);
+            link.innerHTML = FILE_SVG + '<span class="tree-name"></span><span class="tree-size"></span>';
+            link.querySelector(".tree-name").textContent = item.name;
+            link.querySelector(".tree-size").textContent = formatSize(item.size);
+
+            li.appendChild(link);
+            return li;
+        }
+
+        // 文件夹节点：checkbox 控制展开，展开时才去拉子目录
+        function makeDirNode(item, depth) {
+            const li = document.createElement("li");
+            li.className = "tree-item";
+
+            const toggle = document.createElement("input");
+            toggle.type = "checkbox";
+            toggle.className = "tree-toggle";
+            toggle.id = "tree-node-" + treeSeq++;
+
+            const label = document.createElement("label");
+            label.className = "tree-label";
+            label.htmlFor = toggle.id;
+            label.innerHTML = FOLDER_CLOSED_SVG + FOLDER_OPEN_SVG + '<span class="tree-name"></span>';
+            label.querySelector(".tree-name").textContent = item.name;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "tree-children-wrapper";
+            const childUl = document.createElement("ul");
+            childUl.className = "tree-children";
+            wrapper.appendChild(childUl);
+
+            let loaded = false;
+
+            async function load() {
+                if (loaded) return;
+                loaded = true;
+                try {
+                    await fillList(childUl, item.path, depth + 1);
+                } catch (err) {
+                    childUl.innerHTML = '<li class="tree-empty">读取失败</li>';
+                }
+            }
+
+            toggle.addEventListener("change", () => {
+                if (toggle.checked) load();
+            });
+
+            li.appendChild(toggle);
+            li.appendChild(label);
+            li.appendChild(wrapper);
+
+            // 第一层文件夹默认展开，省一次点击
+            if (depth === 0) {
+                toggle.checked = true;
+                load();
+            }
+
+            return li;
+        }
+
+        async function fillList(ul, path, depth) {
+            const items = await fetchList(path);
+
+            if (!items || !items.length) {
+                ul.innerHTML = '<li class="tree-empty">空目录</li>';
+                return;
+            }
+
+            ul.innerHTML = "";
+            items.forEach((item) => {
+                ul.appendChild(item.isDir ? makeDirNode(item, depth) : makeFileNode(item));
+            });
+        }
+
+        // 工具视图都由单选框驱动，这里没有额外的初始化逻辑
+
+        if (treeRoot) {
+            fillList(treeRoot, "", 0).catch(() => {
+                treeRoot.innerHTML =
+                    '<li class="tree-empty">读不到目录列表：目录树由本地「启动局域网预览.bat」提供的接口生成，纯静态托管时不显示</li>';
+            });
+        }
+
+        // 点 tools 菜单里的任一小工具时，顺手把导航切到 tools 那一格。
+        // 单选框只管「显示哪个工具视图」，不会自己切标签，所以这里补一刀
+        document.querySelectorAll('.nav-tool[for^="tool-"]').forEach((item) => {
+            item.addEventListener('click', () => {
+                const toolsTab = document.getElementById('nav-tools');
+                if (toolsTab) toolsTab.checked = true;
+            });
+        });
+    </script>
+</body>
+
+</html>

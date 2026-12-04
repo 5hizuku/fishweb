@@ -1,0 +1,1334 @@
+/* ---------- 字体 ---------- */
+@font-face {
+    font-family: deyihei;
+    src: url(assets/fonts/SmileySans-Oblique.ttf);
+}
+
+/* ---------- 变量 ---------- */
+:root {
+    font-size: 16px;
+    --radius: 12px;        /* 大块面统一圆角：名片卡、天气卡、技能位、文件树 */
+    --radius-sm: 8px;      /* 小控件统一圆角：按钮、提示条、树里的行 */
+    --nav-item-width: 9rem;
+    --nav-item-height: 2rem;
+    --nav-item-padding: 1rem;
+    --nav-right-space: 3rem;   /* 导航栏最右边预留的宽度，想更宽改这里 */
+    --transition-speed: .5s;
+    --page-top-space: 7rem;    /* 给固定导航让位，内容从这里往下开始 */
+    --text-color: #ffffff;
+    --toast-duration: 1.6s;    /* toast 停留时长，进度条也走这么久；JS 会读这个值 */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ---------- 页面底色：深色 + 网格 ---------- */
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: deyihei, Helvetica, sans-serif; /* 全局字体：整站文字都用得意黑 */
+    background-color: #0b1020;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text-color);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: var(--page-top-space);
+}
+
+/* ---------- 顶部导航：固定在页面最上方 ---------- */
+nav {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+
+    padding: var(--nav-item-padding);
+    /* 右侧额外留白由 .nav-reserve 撑开，这里不再重复加 padding-right */
+    background-color: #151b26;
+    border: 1px solid #2a3242;
+    border-radius: var(--nav-item-height);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+
+    user-select: none;          /* 文字不可选中，点导航不会出现蓝色选区 */
+    -webkit-user-select: none;  /* 兼容 Safari / 旧版内核 */
+}
+
+/* 跟着选中项滑动的底色块 */
+nav::after {
+    content: "";
+    position: absolute;
+    top: var(--nav-item-padding);
+    left: var(--nav-item-padding);
+    width: var(--nav-item-width);
+    height: var(--nav-item-height);
+    background: #f6c453;
+    border-radius: calc(var(--nav-item-height) / 2);
+    transition: transform var(--transition-speed) cubic-bezier(.42, 0, .68, 1.35);
+    pointer-events: none;
+}
+
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    height: var(--nav-item-height);
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+nav ul li {
+    width: var(--nav-item-width);
+    height: var(--nav-item-height);
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+/* label 撑满整格，点哪里都能切 */
+nav ul li label {
+    display: block;
+    height: var(--nav-item-height);
+    line-height: var(--nav-item-height);
+    color: #e9e9e9;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+/* 选中项的字压在琥珀色滑块上，用深色保证对比 */
+#nav-home:checked ~ nav label[for="nav-home"],
+#nav-projects:checked ~ nav label[for="nav-projects"],
+#nav-about:checked ~ nav label[for="nav-about"],
+#nav-tools:checked ~ nav label[for="nav-tools"] {
+    color: #1a1206;
+}
+
+.nav-reserve {
+    width: var(--nav-right-space);
+    height: var(--nav-item-height);
+}
+
+/* ---------- 隐藏原生单选框（保留 label 点击能力） ---------- */
+input[type="radio"] {
+    /* 用 fixed 而不是 absolute：body 是 flex + justify-content:center，
+       absolute 的隐藏单选框会被排到页面垂直中心，点导航时浏览器为了
+       把焦点滚进视口，会连带整页往下跳。fixed 后焦点永远在视口左上角。 */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- 滑块位置：按选中项平移 ---------- */
+#nav-home:checked~nav::after {
+    transform: translateX(0);
+}
+
+#nav-projects:checked~nav::after {
+    transform: translateX(var(--nav-item-width));
+}
+
+#nav-about:checked~nav::after {
+    transform: translateX(calc(var(--nav-item-width) * 2));
+}
+
+#nav-tools:checked~nav::after {
+    transform: translateX(calc(var(--nav-item-width) * 3));
+}
+
+/* ---------- tools 标签 + 悬停展开的工具栏 ---------- */
+/* li 自己不定位的话，里面 absolute 的工具栏会跑到 <nav> 上去定位 */
+nav ul li.nav-tools {
+    position: relative;
+}
+
+/* 工具栏本体：结构照 Uiverse 的 .input 组件，配色换成站点主题色
+   （深底 #151b26 + 描边 #2a3242 + 琥珀点缀 #f6c453），默认整块隐藏 */
+.nav-toolbar {
+    position: absolute;
+    /* 100% 是 li 的高度（2rem）；再加 1.6rem 才跨过 nav 自己的 1rem 内边距，
+       落到导航条外面。想让它离导航更远就加大这个值，同时记得同步下面的 ::before */
+    top: calc(100% + 1.6rem);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    width: 11rem;
+    padding: .35rem;                 /* 组件里没有内边距，但菜单要留点呼吸位 */
+    background-color: #151b26;       /* 跟导航条同一个底色，菜单像是从导航上垂下来的 */
+    border: 1px solid #2a3242;
+    border-radius: 6px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .5);
+    white-space: nowrap;
+
+    /* 收起态：透明 + 往下偏一点，展开时向上归位，形成「从标签底下推出来」的感觉 */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -.6rem);
+    transition:
+        opacity .3s ease,
+        transform .3s cubic-bezier(.42, 0, .68, 1.35),
+        visibility .3s;
+}
+
+/* 隐形桥梁：补上「标签底边 → 工具栏顶边」这段空隙。
+   没有它的话，鼠标往下移动时中间悬空，li 的 :hover 会断，工具栏会在半路收回去。
+   高度比 1.6rem 多给一点，让桥梁压到标签底边上，衔接不留缝 */
+.nav-toolbar::before {
+    content: "";
+    position: absolute;
+    top: -1.9rem;
+    left: 0;
+    right: 0;
+    height: 1.9rem;
+}
+
+/* 悬停 tools 标签就展开。
+   第二行 .nav-toolbar:hover 是保险：指针已经移进工具栏里时，必须保持展开 */
+nav ul li.nav-tools:hover .nav-toolbar,
+.nav-toolbar:hover {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+/* 工具栏里的一行（对应组件里的 .value）：左图标 + 文字，整行可点 */
+nav ul li .nav-tool {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: .6rem .55rem;
+    border: none;
+    border-radius: 4px;
+    background-color: transparent;
+    color: #e9e9e9;
+    font-size: .88rem;
+    line-height: 1;
+    text-align: left;
+    text-decoration: none;           /* 菜单里也放了 <a>，去掉默认下划线 */
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+nav ul li .nav-tool svg {
+    width: 15px;                     /* 组件里就是 15px */
+    height: 15px;
+    flex: 0 0 auto;
+}
+
+/* 图标本身在 HTML 里写死了 fill="#7D8590"（GitHub 灰），
+   用 CSS 选中 path 把它压成站点主题里的冷灰，属性会被样式表盖掉 */
+nav ul li .nav-tool svg path {
+    fill: #93a0b4;
+}
+
+/* 每行左侧那条短杠：照组件用绝对定位，贴在工具栏外沿，默认透明。
+   组件是 GitHub 蓝 #2f81f7，这里换成站点主题的琥珀色 */
+nav ul li .nav-tool::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -.35rem;                   /* 负值 = 正好落在工具栏外边缘，跟内边距同宽 */
+    width: 5px;
+    height: 80%;
+    background-color: #f6c453;
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+/* 悬停 / 键盘聚焦：行底色变亮一档；空位不吃这个 hover */
+nav ul li .nav-tool:not(.nav-tool-empty):hover,
+nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
+    background-color: rgba(255, 255, 255, .06);
+    outline: none;
+}
+
+/* 当前所在的工具：不再写死类名，跟着工具单选框的状态走。
+   五条选择器分别对应「哪个 tool-* 被选中」，命中哪条就高亮哪一行 */
+#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"],
+#tool-palette:checked ~ nav .nav-tool[for="tool-palette"],
+#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"],
+#tool-typing:checked ~ nav .nav-tool[for="tool-typing"],
+#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] {
+    background-color: rgba(246, 196, 83, .1);
+    color: #f6c453;
+}
+
+#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"]::before,
+#tool-palette:checked ~ nav .nav-tool[for="tool-palette"]::before,
+#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"]::before,
+#tool-typing:checked ~ nav .nav-tool[for="tool-typing"]::before,
+#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"]::before {
+    opacity: 1;
+}
+
+#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"] svg path,
+#tool-palette:checked ~ nav .nav-tool[for="tool-palette"] svg path,
+#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"] svg path,
+#tool-typing:checked ~ nav .nav-tool[for="tool-typing"] svg path,
+#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] svg path {
+    fill: #f6c453;
+}
+
+/* 空位：灰字、不可点，占位等以后填工具 */
+nav ul li .nav-tool-empty {
+    color: rgba(255, 255, 255, .4);
+    cursor: default;
+}
+
+nav ul li .nav-tool-empty:hover {
+    background-color: rgba(255, 255, 255, .04);
+}
+
+/* tools 被选中时，标签文字被压成深色（压在琥珀滑块上）——
+   这条规则会连带命中工具栏里那个 for 相同的 label，所以要单独把颜色压回来 */
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool {
+    color: #e9e9e9;
+}
+
+/* 选中 tools 时，当前行仍要保留琥珀色，不能被上一条压掉 */
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool[for="tool-answerbook"] {
+    color: #f6c453;
+}
+
+/* ---------- tools 面板：五个视图，单选框决定显示哪一个 ---------- */
+/* 视图贴顶排，避免被 .panel 的垂直居中推到屏幕下半部分 */
+.panel-tools {
+    justify-content: flex-start;
+}
+
+.panel-tools .tool-view {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+#tool-answerbook:checked ~ .content .tool-view[data-tool="answerbook"],
+#tool-palette:checked ~ .content .tool-view[data-tool="palette"],
+#tool-ruler:checked ~ .content .tool-view[data-tool="ruler"],
+#tool-typing:checked ~ .content .tool-view[data-tool="typing"],
+#tool-redstone:checked ~ .content .tool-view[data-tool="redstone"] {
+    display: flex;
+}
+
+/* 嵌进来的独立工具页。
+   背景设成透明，工具页在 embed 模式下也不画底色，这样底下露出的就是主站那一层网格，
+   不会出现「外面一层网格 + 框里又一层网格」的重影 */
+.panel-tools .tool-view iframe {
+    width: 100%;
+    height: min(76vh, 780px);
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+}
+
+/* 某个工具的工作台特别高时，可以在这里单独放宽 iframe 高度 */
+
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool-empty {
+    color: rgba(255, 255, 255, .4);
+}
+
+/* ---------- 内容区：完全透明，直接露出页面网格背景 ---------- */
+.content {
+    width: 100%;
+    /* 高度跟随最高的面板：固定高度会裁掉内容 */
+    height: auto;
+    min-height: 460px;
+    margin-top: 24px;
+    background: transparent;  /* 完全透明；想要半透明就换回 rgba(255,255,255,.06) */
+    border: none;             /* 去掉描边，否则仍能看到框的轮廓 */
+    border-radius: var(--nav-item-padding);
+    box-shadow: none;         /* 去掉外阴影，否则透明也显得有底 */
+    overflow: hidden;
+    display: flex;
+}
+
+/* 每个面板宽度 = 内容区宽度，横排在一起靠位移切换 */
+.panel {
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform var(--transition-speed) cubic-bezier(.42, 0, .68, 1.35);
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: normal;
+}
+
+.panel-desc {
+    margin: 0;
+    font-size: .95rem;
+    color: rgba(255, 255, 255, .72);
+}
+
+/* ---------- Home 面板：原来那两行文字，垂直排列 ---------- */
+.textbox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.textbox .h01 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+.textbox .p01 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, .8);
+}
+
+/* ---------- 面板切换位移 ---------- */
+/* 百分比相对面板自身宽度，所以内容区改成任意宽度都不用再调这里 */
+#nav-home:checked~.content .panel {
+    transform: translateX(0);
+}
+
+#nav-projects:checked~.content .panel {
+    transform: translateX(-100%);
+}
+
+#nav-about:checked~.content .panel {
+    transform: translateX(-200%);
+}
+
+#nav-tools:checked~.content .panel {
+    transform: translateX(-300%);
+}
+
+/* ---------- 小屏适配：导航别超出屏幕 ---------- */
+/* ---------- 导航右侧的复制按钮（改造自 Uiverse by Peary74） ---------- */
+.copy-btn {
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 800;
+    color: #f6c453;
+    fill: #f6c453;
+    background: #232a37;
+    padding: .45em .8em;
+    margin-left: .4em;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid rgba(246, 196, 83, .35);
+    border-radius: var(--radius-sm);
+    transition: background .3s ease-in-out, border-color .3s ease-in-out;
+}
+
+.copy-btn span {
+    display: block;
+}
+
+.copy-btn svg {
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    transform-origin: center center;
+    transition: transform .3s ease-in-out, fill .3s ease-in-out;
+}
+
+.copy-btn .svg-wrapper {
+    transition: transform .3s ease-in-out;
+}
+
+.copy-btn:hover {
+    background: #2c3444;
+    border-color: rgba(246, 196, 83, .7);
+}
+
+.copy-btn:hover .svg-wrapper {
+    transform: scale(1.25);
+    transition: .5s linear;
+}
+
+/* 源码效果：悬停时图标放大并右移，文字淡出让位 */
+.copy-btn:hover svg {
+    transform: translateX(1.2em) scale(1.1);
+    fill: #f6c453;
+}
+
+.copy-btn:active {
+    transform: scale(.95);
+}
+
+.copy-btn .label {
+    display: block;
+    margin-left: .3em;
+    min-width: 4.3em;    /* 固定最小宽度：文字换成 copied 时按钮不会缩，导航栏不跳动 */
+    text-align: left;
+    white-space: nowrap;
+    transition: all .3s ease-in-out;
+}
+
+.copy-btn:hover .label {
+    opacity: 0;
+    transition: .5s linear;
+}
+
+/* 点击后的反馈：写成后面，权重相同但顺序在后，能压过 :hover 的淡出 */
+.copy-btn.copied svg {
+    transform: none;
+    fill: #f6c453;
+}
+
+.copy-btn.copied .label {
+    opacity: 1;
+    color: #f6c453;   /* 琥珀色，表示复制成功；失败时也可在这里统一处理 */
+}
+
+/* ---------- Projects 面板：文件夹树（改造自 Uiverse by ashif_6672） ---------- */
+.tree-container {
+    width: min(100%, 34rem);
+    max-height: 15rem;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--radius);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .3) transparent;
+}
+
+.tree-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tree-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .28);
+    border-radius: 3px;
+}
+
+.tree-root,
+.tree-children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 子级缩进 + 左侧竖线；overflow 给折叠动画用 */
+.tree-children {
+    margin-left: 11px;
+    padding-left: 11px;
+    border-left: 1px solid rgba(255, 255, 255, .14);
+    overflow: hidden;
+}
+
+.tree-item {
+    position: relative;
+    margin-top: 4px;
+}
+
+/* 竖线上接出来的小横线，做出分支感 */
+.tree-children .tree-item::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 14px;
+    width: 11px;
+    height: 1px;
+    background-color: rgba(255, 255, 255, .14);
+}
+
+/* 文件夹行和文件行共用一套排版 */
+.tree-label,
+.tree-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
+    color: #fff;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.tree-label:hover,
+.tree-file:hover {
+    background-color: rgba(255, 255, 255, .1);
+}
+
+.tree-file:hover {
+    color: #f6c453;
+}
+
+/* 名字太长时省略，不撑破容器 */
+.tree-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: rgba(255, 255, 255, .55);
+    transition: color .2s ease;
+}
+
+/* 默认显示「闭合」图标，展开时换成「打开」 */
+.folder-open-icon {
+    display: none;
+}
+
+.folder-closed-icon {
+    display: block;
+}
+
+.tree-toggle:checked~.tree-label .folder-open-icon {
+    display: block;
+    color: #f6c453;
+}
+
+.tree-toggle:checked~.tree-label .folder-closed-icon {
+    display: none;
+}
+
+/* checkbox 本身藏起来，但保留在文档流里好让兄弟选择器生效 */
+.tree-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 折叠动画：grid-template-rows 从 0fr 到 1fr */
+.tree-children-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease-in-out;
+}
+
+.tree-toggle:checked~.tree-children-wrapper {
+    grid-template-rows: 1fr;
+}
+
+/* 文件大小靠右 */
+.tree-size {
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .45);
+}
+
+.tree-empty {
+    margin: 0;
+    padding: .4em .2em;
+    font-size: .78rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .6);
+}
+/* ---------- 复制提示条 toast：独立于按钮，挂在按钮下方 ---------- */
+/* 绝对定位，脱离文档流，所以不会把导航栏或按钮撑开、挤动 */
+.toast {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    padding: .5em 1em .62em;
+    font-size: .75rem;
+    line-height: 1.2;
+    color: #1a1206;
+    background: #f6c453;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+    pointer-events: none;      /* 点不到它，不会挡住按钮 */
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity .25s ease, transform .25s ease;
+    overflow: hidden;          /* 让进度条跟着圆角裁切 */
+    z-index: 20;
+}
+
+/* 底部进度条：靠 scaleX 从满到空，1.6 秒走完，正好和收起同步 */
+.toast::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(26, 18, 6, .5);
+    transform-origin: left center;
+    transform: scaleX(0);      /* 默认收起，不显示残留条 */
+}
+
+/* 显示状态：加 show 类后淡入并落定，同时开始倒计时进度 */
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.show::after {
+    transform: scaleX(1);
+    animation: toast-countdown var(--toast-duration) linear forwards;
+}
+
+@keyframes toast-countdown {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* 失败时换成红色底，进度条也换深红 */
+.toast.toast-error {
+    color: #2b0b0b;
+    background: #fca5a5;
+}
+
+.toast.toast-error::after {
+    background: rgba(43, 11, 11, .5);
+}
+
+/* 小屏时提示条贴着屏幕右边，避免溢出 */
+@media (max-width: 40rem) {
+    .toast {
+        right: -0.5rem;
+        font-size: .7rem;
+    }
+
+    /* 文件夹树在小屏更矮，字号收一点 */
+    .tree-container {
+        width: 100%;
+        max-height: 10rem;
+        padding: 10px 12px;
+    }
+
+    .tree-label,
+    .tree-file {
+        font-size: .78rem;
+    }
+}
+
+/* ---------- 窄屏适配：导航要放得下 ---------- */
+/* 写在文件最后，避免被前面的 .copy-btn 规则覆盖 */
+@media (max-width: 40rem) {
+    :root {
+        --nav-item-width: 4.6rem;   /* 收窄四格，否则整条导航会超出屏幕 */
+        --nav-item-padding: .6rem;
+        --nav-right-space: 1rem;
+    }
+
+    nav ul li {
+        font-size: .82rem;
+    }
+
+    /* 窄屏工具栏改成竖排，并且贴着 tools 标签的右边对齐，
+       否则横向三格会顶到屏幕外 */
+    .nav-toolbar {
+        top: calc(100% + 1.2rem);
+        left: auto;
+        right: -.6rem;
+        flex-direction: column;
+        align-items: stretch;
+        transform: translate(0, -.6rem);
+    }
+
+    nav ul li.nav-tools:hover .nav-toolbar,
+    .nav-toolbar:hover {
+        transform: translate(0, 0);
+    }
+
+    nav ul li .nav-tool {
+        height: 2.3rem;
+        font-size: .78rem;
+    }
+
+    .content {
+        /* 小屏装不下固定高度时让高度跟着内容走，About 的卡片不会被裁掉 */
+        height: auto;
+        min-height: 320px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    /* 窄屏按钮只留图标，省掉文字占的宽度 */
+    .copy-btn {
+        padding: .4em .55em;
+        margin-left: .25em;
+    }
+
+    .copy-btn .label {
+        display: none;
+    }
+}
+
+/* 更窄的老手机再收一档，保证 320px 屏也放得下 */
+@media (max-width: 22rem) {
+    :root {
+        --nav-item-width: 4rem;
+        --nav-item-padding: .5rem;
+    }
+
+    nav ul li {
+        font-size: .76rem;
+    }
+}
+
+/* ---------- About 面板：名片卡（改造自 Uiverse by andrew-demchenk0）+ 右侧天气 / 技能预留位 ---------- */
+.about-layout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+/* 名片卡：白底 + 硬阴影，整体照源码保留 */
+.card {
+    --font-color: #323232;
+    --font-color-sub: #666;
+    --bg-color: #fff;
+    --main-color: #323232;
+    position: relative;
+    width: 200px;
+    min-height: 254px;
+    height: auto;
+    padding-bottom: .75rem;
+    background: var(--bg-color);
+    border: 2px solid var(--main-color);
+    box-shadow: 4px 4px var(--main-color);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 头像：源码那套纯 CSS 像素画，没有塞真实照片；
+   源码注释里标了 “delete” 的 ::before / ::after 已按说明去掉 */
+.card-photo {
+    transform: scale(.3) translate(220px, 230px);
+    width: 250px;
+    height: 250px;
+    margin-left: -125px;
+    margin-top: -125px;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0) 50.8%) 14% 30% / 11% 11%, radial-gradient(circle, #ffdab9 50%, rgba(255, 218, 185, 0) 50.8%) 10% 30% / 16% 16%, radial-gradient(circle, #8b4513 50%, rgba(139, 69, 19, 0) 50.8%) 7.5% 29% / 20% 20%, radial-gradient(circle, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0) 50.8%) 86% 30% / 11% 11%, radial-gradient(circle, #ffdab9 50%, rgba(255, 218, 185, 0) 50.8%) 90% 30% / 16% 16%, radial-gradient(circle, #8b4513 50%, rgba(139, 69, 19, 0) 50.8%) 92.5% 29% / 20% 20%, radial-gradient(circle at 50% 0, #ffdab9 29.5%, #8b4513 30%, #8b4513 35%, rgba(139, 69, 19, 0) 35.5%) 50% 95% / 40% 20%, radial-gradient(ellipse at 50% 100%, rgba(139, 69, 19, 0) 49%, #8b4513 49.5%, #8b4513 52%, rgba(139, 69, 19, 0) 52.5%) 50% 110% / 120% 40%, radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0) 35%, white 35%, white 45%, rgba(255, 255, 255, 0) 45.5%) 50% 89% / 40% 13%, linear-gradient(#8b4513, #8b4513) 37% 100% / .25em 22%, linear-gradient(#8b4513, #8b4513) 63% 100% / .25em 22%, linear-gradient(80deg, rgba(0, 0, 0, 0) 50%, #333 50.5%) 24% 100% / 1em 18%, linear-gradient(-80deg, rgba(0, 0, 0, 0) 50%, #333 50.5%) 76% 100% / 1em 18%, linear-gradient(162deg, rgba(0, 0, 0, 0) 10%, #333 10%) 30% 100% / 1.5em 21%, linear-gradient(-162deg, rgba(0, 0, 0, 0) 10%, #333 10%) 70% 100% / 1.5em 21%, radial-gradient(ellipse at 100% 100%, #556b2f 50%, rgba(85, 107, 47, 0) 50.5%) 0 100% / 37% 29%, radial-gradient(ellipse at 0 100%, #556b2f 50%, rgba(85, 107, 47, 0) 50.5%) 100% 100% / 37% 29%, radial-gradient(ellipse at 50% 100%, #222 51%, rgba(0, 0, 0, 0) 51.5%) 50% 110% / 120% 40%, radial-gradient(circle at 50% 0, rgba(0, 0, 0, 0.15) 40%, rgba(0, 0, 0, 0) 40.5%) 50% 82% / 20% 20%, linear-gradient(to right, #8b4513 4px, rgba(139, 69, 19, 0) 4px) 50% 80% / 20% 20%, linear-gradient(to left, #8b4513 4px, rgba(139, 69, 19, 0) 4px) 50% 80% / 20% 20%, linear-gradient(#ffdab9, #ffdab9) 50% 80% / 20% 20%, linear-gradient(#48240a, #48240a) 50% 100% / 65% 60%, radial-gradient(circle, white 30%, rgba(255, 255, 255, 0) 62%) 50% 50% / 100% 100%;
+    background-color: #ccc;
+    background-repeat: no-repeat;
+    border-radius: 30%;
+}
+
+/* 头像的帽子/头发细节：源码里和上面那层背景配套，去掉就只剩个白圈 */
+.card-photo::before {
+    display: block;
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    width: 160px;
+    height: 200px;
+    left: 50%;
+    top: -10%;
+    margin-left: -80px;
+    background: radial-gradient(circle at 50% 0, #ffdab9 30%, #8b4513 30.5%, #8b4513 41%, rgba(139, 69, 19, 0) 41.5%) 50% 76% / 2em 2em, radial-gradient(ellipse, rgba(139, 69, 19, 0) 25%, #5e2f0d 25.5%, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 50% 100% / 100% 40%, radial-gradient(ellipse at 50% 0, #8b4513 40%, #ffdab9 40.5%, #ffdab9 58%, rgba(255, 218, 185, 0) 59%) 50% 83% / 3em 1em, linear-gradient(#5e2f0d, #5e2f0d) 50% 86% / 1em 1em, radial-gradient(circle, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 26% 56% / 1em 1em, radial-gradient(circle, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 74% 56% / 1em 1em, radial-gradient(ellipse, rgba(139, 69, 19, 0) 52%, #8b4513 52.5%, #8b4513 55%, rgba(139, 69, 19, 0) 55.5%) 50% 100% / 150% 80%, radial-gradient(ellipse, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.15) 46.5%, rgba(0, 0, 0, 0.15) 53%, rgba(0, 0, 0, 0) 53%) 50% 100% / 150% 80%, radial-gradient(ellipse, #ffdab9 53%, rgba(255, 218, 185, 0) 53.5%) 50% 100% / 150% 80%, radial-gradient(ellipse at 50% 100%, rgba(139, 69, 19, 0) 35.5%, #8b4513 36%, #8b4513 38%, white 38.5%) 50% -45% / 110% 60%, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 30% 26% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 40% 25% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 50% 24.5% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 60% 25% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 70% 26% / 1em 1em, radial-gradient(ellipse, #666 63%, #8b4513 63.5%, #8b4513 66%, rgba(139, 69, 19, 0) 66.5%) 50% 100% / 150% 80%, radial-gradient(ellipse, rgba(139, 69, 19, 0) 40%, #5e2f0d 40.5%) 50% 0 / 150% 80%, linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)) 50% 50% / 100% 100%;
+    background-repeat: no-repeat;
+    background-color: #ffdab9;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    border: 4px solid #8b4513;
+    box-shadow: inset 0 -.2em 0 .5em rgba(0, 0, 0, 0.15), inset 0 -1.6em 0 #5e2f0d;
+}
+
+/* 眉毛那一横 */
+.card-photo::after {
+    display: block;
+    content: '';
+    position: absolute;
+    width: 2.5em;
+    height: .8em;
+    left: 28.5%;
+    top: 26%;
+    background-color: #5e2f0d;
+    border-radius: .3em;
+    box-shadow: 4.2em 0 0 #5e2f0d;
+}
+
+/* 姓名 + 身份：字号照源码 20px / 15px，中文字宽，副标题收到 12px */
+.card-title {
+    text-align: center;
+    color: var(--font-color);
+    font-size: 20px;
+    font-weight: 400;
+    font-family: inherit;
+    line-height: 1.3;
+    padding: 0 .6rem;
+}
+
+.card-title span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--font-color-sub);
+}
+
+/* 卡片里的一行补充信息 */
+.card-meta {
+    margin: .35rem 0 0;
+    padding: 0 .7rem;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--font-color-sub);
+}
+
+/* 社交按钮：默认收起，悬停卡片才展开，照源码行为 */
+.card-socials {
+    display: flex;
+    height: 0;
+    opacity: 0;
+    margin-top: 10px;
+    gap: 18px;
+    transition: .5s;
+}
+
+.card:hover>.card-socials {
+    opacity: 1;
+    height: 35px;
+}
+
+.card-socials-btn {
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.card-socials-btn svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--main-color);
+}
+
+.card-socials-btn:hover {
+    transform: translateY(-5px);
+    transition: all .15s;
+}
+
+/* 悬停卡片头像会放大一点，照源码 */
+.card-photo:hover {
+    transition: .3s;
+    transform: scale(.4) translate(160px, 150px);
+}
+
+/* 卡片底部：邮箱 + 复制按钮 */
+.card-contact {
+    width: calc(100% - 1.6rem);
+    margin-top: .6rem;
+    padding-top: .5rem;
+    border-top: 1px dashed #d4d4d8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.about-email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: #0f766e;
+}
+
+.about-copy {
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: 11px;
+    color: #fff;
+    background: #212121;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: .4em .7em;
+    cursor: pointer;
+    transition: background .25s ease, transform .15s ease;
+}
+
+.about-copy:hover {
+    background: #000;
+}
+
+.about-copy:active {
+    transform: scale(.95);
+}
+
+/* 点击后的成功态：按钮短暂变绿 */
+.about-copy.copied {
+    background: #059669;
+}
+
+/* ---------- 右栏：天气卡 + 技能矩形预留位 ---------- */
+.about-side {
+    width: 200px;        /* 与名片卡同宽，左右两条边对得齐 */
+    min-height: 346px;   /* 留够天气卡悬停展开后的高度，展开时不跳 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+}
+
+/* ---------- 天气卡（改造自 Uiverse by Novaxlo 的 card-time-cloud） ---------- */
+/* 组件内部全用 em 排版，这里把字号压到 12px 让它适配侧栏宽度 */
+.card-time-cloud {
+    position: relative;
+    border-radius: var(--radius);
+    width: 200px;
+    height: 7.5em;
+    z-index: 2;
+    border: solid .1em lightgrey;
+    transition: .5s all ease-in-out;
+    box-shadow: 0 0 rgba(0, 0, 0, .25);
+    overflow: hidden;
+    font-size: 12px;
+    flex: 0 0 auto;
+}
+
+/* 遮住下半部分的浅色板 */
+.card-time-cloud-front {
+    width: 20em;
+    height: 12.5em;
+    background: lightgray;
+    border-radius: var(--radius);
+    position: absolute;
+    z-index: 2;
+    top: 95%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: .5s all ease-in-out;
+}
+
+/* 灰底层，悬停时虚化 */
+.card-time-cloud-back {
+    width: 20em;
+    height: 12.5em;
+    background: rgb(136, 135, 141);
+    border-radius: var(--radius);
+    position: absolute;
+    z-index: 1;
+    top: 57.5%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: .5s all ease-in-out;
+}
+
+.card-time-cloud:hover {
+    margin-bottom: 1em;
+    box-shadow: 0 1em rgba(0, 0, 0, .25);
+    height: 14em;
+}
+
+.card-time-cloud:hover .card-time-cloud-front {
+    top: 105%;
+}
+
+.card-time-cloud:hover .card-time-cloud-back {
+    filter: blur(1em);
+}
+
+/* 慢转的云团，虚化后当背景 */
+.card-time-cloud-back svg {
+    position: absolute;
+    z-index: 1;
+    top: -5em;
+    left: -2.5em;
+    width: 25em;
+    height: auto;
+    opacity: 50%;
+    animation: rotate-cloud 15s linear infinite;
+    filter: blur(1.5em);
+}
+
+@keyframes rotate-cloud {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 雨丝：默认停在云里，悬停才落 */
+.card-time-cloud-rain {
+    width: .15em;
+    height: 2em;
+    background: linear-gradient(lightgray, #4a4b5500);
+    z-index: 1;
+    position: absolute;
+    top: -5em;
+    transform: rotate(-20deg) translate(-2em);
+}
+
+.card-time-cloud:hover .card-time-cloud-rain {
+    animation: rain-effect 1s linear infinite;
+}
+
+@keyframes rain-effect {
+    0% {
+        top: -5em;
+        left: 0;
+        opacity: 50%;
+    }
+
+    90% {
+        top: 12.5em;
+        left: 6em;
+        opacity: 0%;
+    }
+
+    100% {
+        top: -5em;
+        left: 0;
+        opacity: 0%;
+    }
+}
+
+/* 十根雨丝各自错开位置 */
+.card-time-cloud-rain:nth-child(2) {
+    transform: rotate(-20deg) translate(-.5em);
+}
+
+.card-time-cloud-rain:nth-child(3) {
+    transform: rotate(-20deg) translate(1.5em);
+}
+
+.card-time-cloud-rain:nth-child(4) {
+    transform: rotate(-20deg) translate(3em);
+}
+
+.card-time-cloud-rain:nth-child(5) {
+    transform: rotate(-20deg) translate(4.5em);
+}
+
+.card-time-cloud-rain:nth-child(6) {
+    transform: rotate(-20deg) translate(6em);
+}
+
+.card-time-cloud-rain:nth-child(7) {
+    transform: rotate(-20deg) translate(8.5em);
+}
+
+.card-time-cloud-rain:nth-child(8) {
+    transform: rotate(-20deg) translate(10em);
+}
+
+.card-time-cloud-rain:nth-child(9) {
+    transform: rotate(-20deg) translate(12em);
+}
+
+.card-time-cloud-rain:nth-child(10) {
+    transform: rotate(-20deg) translate(14em);
+}
+
+/* 错峰落雨 */
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(2),
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(6) {
+    animation: rain-effect 1s linear infinite .25s;
+}
+
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(3),
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(7) {
+    animation: rain-effect 1s linear infinite .45s;
+}
+
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(4),
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(8) {
+    animation: rain-effect 1s linear infinite .35s;
+}
+
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(5),
+.card-time-cloud:hover .card-time-cloud-rain:nth-child(9) {
+    animation: rain-effect 1s linear infinite .7s;
+}
+
+/* 星期 */
+.card-time-cloud-day {
+    /* 源码是 rgb(136,135,141)，压在浅灰底上太糊，收深一档保证看得清 */
+    color: #5a5a66;
+    position: absolute;
+    z-index: 3;
+    top: 1.25em;
+    left: .5em;
+    margin: 0;
+    font-size: 1.5em;
+    font-weight: bold;
+    transition: .5s all ease-in-out;
+}
+
+/* 日期 */
+.card-time-cloud-day-number {
+    color: #5a5a66;
+    position: absolute;
+    z-index: 3;
+    top: 3em;
+    left: .65em;
+    margin: 0;
+    font-size: 1.25em;
+    transition: .5s all ease-in-out;
+    font-weight: 500;
+}
+
+/* 时分 */
+.card-time-cloud-hour {
+    color: #5a5a66;
+    position: absolute;
+    z-index: 3;
+    top: 1.25em;
+    right: .5em;
+    margin: 0;
+    font-size: 1.5em;
+    font-weight: bold;
+    transition: .5s all ease-in-out;
+}
+
+.card-time-cloud:hover .card-time-cloud-hour {
+    top: .5em;
+    font-size: 3em;
+}
+
+.card-time-cloud:hover .card-time-cloud-day,
+.card-time-cloud:hover .card-time-cloud-day-number,
+.card-time-cloud:hover .card-time-cloud-hour {
+    color: #4a4b55;
+}
+
+/* 温度计图标：悬停放大转到右下角 */
+.card-time-cloud-icon svg {
+    position: absolute;
+    z-index: 4;
+    top: 4em;
+    right: .6em;
+    transform: rotate(0deg);
+    width: 1.5em;
+    height: auto;
+    transition: .5s all ease-in-out;
+}
+
+.card-time-cloud:hover .card-time-cloud-icon svg {
+    top: 7.25em;
+    right: -1.75em;
+    width: 7.5em;
+    height: auto;
+    transform: rotate(-35deg);
+}
+
+.card-time-cloud:active {
+    transition: .25s all ease-in-out;
+    transform: scale(.95);
+}
+
+.card-time-cloud:active .card-time-cloud-front {
+    transition: .25s all ease-in-out;
+    top: 120%;
+    background-color: #4a4b55;
+}
+
+.card-time-cloud:active .card-time-cloud-icon svg {
+    transition: .25s all ease-in-out;
+    top: 8em;
+    transform: rotate(-25deg);
+    stroke: #4a4b55;
+}
+
+/* ---------- 技能：矩形预留位，等以后填创意组件 ---------- */
+.about-skills {
+    position: relative;
+    width: 100%;
+    height: 154px;   /* 90(天气) + 12(间距) + 154 = 256，和名片卡等高 */
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    border: 1px dashed rgba(255, 255, 255, .28);
+    border-radius: var(--radius);
+    background:
+        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0/100% 24px,
+        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0/24px 100%,
+        rgba(255, 255, 255, .03);
+}
+
+/* 预留位中间的小图标：一个加号 */
+.about-skills::before {
+    content: "+";
+    font-size: 1.4rem;
+    line-height: 1;
+    color: rgba(255, 255, 255, .3);
+}
+
+.about-slot-label {
+    font-size: .66rem;
+    letter-spacing: .06em;
+    color: rgba(255, 255, 255, .5);
+}
+
+/* ---------- 小屏：名片卡在上，天气卡与技能位在下 ---------- */
+@media (max-width: 40rem) {
+    .about-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        min-height: 0;
+    }
+
+    .about-side {
+        width: 200px;
+        min-height: 0;
+    }
+
+    .about-skills {
+        height: 90px;
+    }
+}
+
