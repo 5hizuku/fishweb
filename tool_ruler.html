@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>屏幕尺子</title>
+    <style>
+        @font-face {
+            font-family: deyihei;
+            src: url(assets/fonts/SmileySans-Oblique.ttf);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b1020;
+            --panel: #151b26;
+            --line: #2a3242;
+            --text: #ffffff;
+            --muted: rgba(255, 255, 255, .65);
+            --accent: #f6c453;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 96px 20px 40px;
+            background-color: var(--bg);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: var(--text);
+            font-family: deyihei, Helvetica, sans-serif;
+            user-select: none;
+        }
+
+        .top {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(760px, calc(100% - 32px));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+        }
+
+        .top h1 {
+            font-size: 1.15rem;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 30px;
+            padding: 0 14px;
+            border-radius: 15px;
+            background: #1c1c1c;
+            color: var(--accent);
+            font-size: .8rem;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .back-link:hover {
+            background: #2b2b2b;
+            transform: translateY(-1px);
+        }
+
+        main {
+            width: min(760px, 100%);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 顶部数据条 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            padding: 12px 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .stat .k {
+            display: block;
+            font-size: .72rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .stat b {
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 1rem;
+            font-weight: normal;
+            color: var(--accent);
+        }
+
+        .stat small {
+            display: block;
+            margin-top: 3px;
+            font-size: .7rem;
+            color: var(--muted);
+        }
+
+        /* 断点命中 */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            padding: 5px 11px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            font-size: .72rem;
+            color: var(--muted);
+            font-family: ui-monospace, Consolas, monospace;
+        }
+
+        .chip.hit {
+            border-color: rgba(246, 196, 83, .5);
+            background: rgba(246, 196, 83, .14);
+            color: var(--accent);
+        }
+
+        /* 测量台 */
+        .stage {
+            position: relative;
+            height: min(58vh, 520px);
+            min-height: 260px;
+            background: var(--panel);
+            background-image:
+                radial-gradient(rgba(255, 255, 255, .18) 1px, transparent 1px);
+            background-size: 16px 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .box {
+            position: absolute;
+            left: 40px;
+            top: 40px;
+            width: 300px;
+            height: 190px;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            background: rgba(246, 196, 83, .1);
+            cursor: move;
+        }
+
+        .box .label {
+            position: absolute;
+            left: 0;
+            top: -26px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #1a1206;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+        .box .size {
+            position: absolute;
+            right: 6px;
+            bottom: 6px;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: .72rem;
+            color: var(--accent);
+        }
+
+        .box .handle {
+            position: absolute;
+            right: -7px;
+            bottom: -7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid #0b1020;
+            cursor: nwse-resize;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .06);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+        }
+
+        .btn:hover {
+            background: rgba(246, 196, 83, .14);
+            border-color: rgba(246, 196, 83, .45);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translate(-50%, 12px);
+            padding: 9px 18px;
+            border-radius: 18px;
+            background: var(--accent);
+            color: #1a1206;
+            font-size: .82rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* 被 test.html 用 iframe 嵌进来时：外面已经有导航和网格了，
+           这里去掉自己的底色，避免背景叠成重影 */
+        body.embed {
+            padding-top: 20px;
+            background-color: transparent;
+            background-image: none;
+        }
+
+        body.embed .top {
+            display: none;
+        }
+
+        @media (max-width: 40rem) {
+            body {
+                padding-top: 88px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <h1>屏幕尺子</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <div class="stats">
+            <div class="stat"><span class="k">视口</span><b id="s-vp">–</b><small id="s-vp-rem">–</small></div>
+            <div class="stat"><span class="k">像素比 DPR</span><b id="s-dpr">–</b><small>缩放 / 高分屏</small></div>
+            <div class="stat"><span class="k">测量框</span><b id="s-box">–</b><small id="s-box-rem">–</small></div>
+            <div class="stat"><span class="k">rem 基准</span><b id="s-rem">16px</b><small>1rem = 根字号</small></div>
+        </div>
+
+        <section>
+            <div class="chips" id="chips"></div>
+        </section>
+
+        <div class="stage" id="stage">
+            <div class="box" id="box">
+                <span class="label" id="label">拖我移动，右下角改大小</span>
+                <span class="size" id="size">300 × 190</span>
+                <span class="handle" id="handle" aria-label="拖动改变大小"></span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="reset" type="button">重置</button>
+            <button class="btn" id="copy" type="button">复制尺寸</button>
+            <button class="btn" id="full" type="button">铺满测量台</button>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">已复制</div>
+
+    <script>
+        /* 带 ?embed=1 打开（被主站 iframe 嵌入）时，收掉自己的标题栏 */
+        if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+
+        const stage = document.getElementById('stage');        const box = document.getElementById('box');
+        const handle = document.getElementById('handle');
+        const sizeEl = document.getElementById('size');
+        const labelEl = document.getElementById('label');
+
+        const sVp = document.getElementById('s-vp');
+        const sVpRem = document.getElementById('s-vp-rem');
+        const sDpr = document.getElementById('s-dpr');
+        const sBox = document.getElementById('s-box');
+        const sBoxRem = document.getElementById('s-box-rem');
+        const sRem = document.getElementById('s-rem');
+        const chipsEl = document.getElementById('chips');
+
+        const REM = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
+        /* 跟 test.css 里那几档媒体查询对齐 */
+        const BREAKPOINTS = [
+            { q: '≤ 22rem', px: 352 },
+            { q: '≤ 40rem', px: 640 },
+            { q: '≤ 56rem', px: 896 }
+        ];
+
+        function rect() {
+            return {
+                left: box.offsetLeft,
+                top: box.offsetTop,
+                w: box.offsetWidth,
+                h: box.offsetHeight
+            };
+        }
+
+        function paint() {
+            const r = rect();
+            sizeEl.textContent = `${r.w} × ${r.h}`;
+            labelEl.textContent = `${r.w} × ${r.h}px · ${(r.w / REM).toFixed(2)} × ${(r.h / REM).toFixed(2)}rem`;
+            sBox.textContent = `${r.w} × ${r.h}px`;
+            sBoxRem.textContent = `${(r.w / REM).toFixed(2)} × ${(r.h / REM).toFixed(2)} rem`;
+        }
+
+        /* 拖动 / 缩放 */
+        let drag = null;
+
+        box.addEventListener('pointerdown', e => {
+            if (e.target === handle) return;
+            drag = { mode: 'move', x: e.clientX, y: e.clientY, ...rect() };
+            box.setPointerCapture(e.pointerId);
+            e.preventDefault();
+        });
+
+        handle.addEventListener('pointerdown', e => {
+            drag = { mode: 'resize', x: e.clientX, y: e.clientY, ...rect() };
+            handle.setPointerCapture(e.pointerId);
+            e.stopPropagation();
+            e.preventDefault();
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (!drag) return;
+            const dx = e.clientX - drag.x;
+            const dy = e.clientY - drag.y;
+            const maxW = stage.clientWidth;
+            const maxH = stage.clientHeight;
+
+            if (drag.mode === 'move') {
+                box.style.left = Math.min(Math.max(0, drag.left + dx), maxW - drag.w) + 'px';
+                box.style.top = Math.min(Math.max(0, drag.top + dy), maxH - drag.h) + 'px';
+            } else {
+                box.style.width = Math.min(Math.max(24, drag.w + dx), maxW - drag.left) + 'px';
+                box.style.height = Math.min(Math.max(24, drag.h + dy), maxH - drag.top) + 'px';
+            }
+            paint();
+        });
+
+        window.addEventListener('pointerup', () => { drag = null; });
+
+        /* 视口信息 */
+        function paintViewport() {
+            sVp.textContent = `${window.innerWidth} × ${window.innerHeight}`;
+            sVpRem.textContent = `${(window.innerWidth / REM).toFixed(1)} × ${(window.innerHeight / REM).toFixed(1)} rem`;
+            sDpr.textContent = window.devicePixelRatio.toFixed(2);
+            sRem.textContent = REM + 'px';
+
+            chipsEl.innerHTML = '';
+            BREAKPOINTS.forEach(bp => {
+                const chip = document.createElement('span');
+                chip.className = 'chip' + (window.innerWidth <= bp.px ? ' hit' : '');
+                chip.textContent = `@media (max-width: ${bp.px / REM}rem) · ${bp.px}px`;
+                chipsEl.appendChild(chip);
+            });
+            const chip = document.createElement('span');
+            chip.className = 'chip' + (window.innerWidth > 896 ? ' hit' : '');
+            chip.textContent = '> 56rem · 桌面';
+            chipsEl.appendChild(chip);
+        }
+
+        window.addEventListener('resize', paintViewport);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            box.style.left = '40px';
+            box.style.top = '40px';
+            box.style.width = '300px';
+            box.style.height = '190px';
+            paint();
+        });
+
+        document.getElementById('full').addEventListener('click', () => {
+            box.style.left = '0px';
+            box.style.top = '0px';
+            box.style.width = stage.clientWidth + 'px';
+            box.style.height = stage.clientHeight + 'px';
+            paint();
+        });
+
+        document.getElementById('copy').addEventListener('click', () => {
+            const r = rect();
+            const text = `${r.w} × ${r.h}px / ${(r.w / REM).toFixed(2)} × ${(r.h / REM).toFixed(2)}rem`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) { }
+            ta.remove();
+
+            const toast = document.getElementById('toast');
+            toast.textContent = '已复制 ' + text;
+            toast.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove('show'), 1400);
+        });
+
+        paintViewport();
+        paint();
+    </script>
+</body>
+
+</html>

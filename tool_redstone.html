@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红石时钟计算器</title>
+    <style>
+        @font-face {
+            font-family: deyihei;
+            src: url(assets/fonts/SmileySans-Oblique.ttf);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b1020;
+            --panel: #151b26;
+            --line: #2a3242;
+            --text: #ffffff;
+            --muted: rgba(255, 255, 255, .6);
+            --accent: #f6c453;
+            --mono: ui-monospace, Consolas, "Courier New", monospace;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 96px 20px 64px;
+            background-color: var(--bg);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: var(--text);
+            font-family: deyihei, Helvetica, sans-serif;
+        }
+
+        /* ---------- 顶部标题 + 返回 ---------- */
+        .top {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(760px, calc(100% - 32px));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+            z-index: 3;
+        }
+
+        .top h1 {
+            font-size: 1.15rem;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            height: 30px;
+            padding: 0 14px;
+            border-radius: 15px;
+            background: #1c1c1c;
+            color: var(--accent);
+            font-size: .8rem;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .back-link:hover {
+            background: #2b2b2b;
+            transform: translateY(-1px);
+        }
+
+        main {
+            width: min(760px, 100%);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            padding: 16px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: .9rem;
+            color: var(--muted);
+        }
+
+        .panel-head strong {
+            font-weight: normal;
+            color: var(--text);
+        }
+
+        /* ---------- 输入行 ---------- */
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .row + .row {
+            margin-top: 12px;
+        }
+
+        .row .label {
+            font-size: .82rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color .2s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent);
+        }
+
+        /* 分段按钮：秒 / 游戏刻，8 刻 / 16 刻 */
+        .seg {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .seg-btn {
+            height: 34px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: .82rem;
+            cursor: pointer;
+            transition: background-color .18s ease, color .18s ease;
+        }
+
+        .seg-btn.on {
+            background: rgba(246, 196, 83, .16);
+            color: var(--accent);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .chip {
+            height: 30px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: .78rem;
+            cursor: pointer;
+            transition: border-color .18s ease, background-color .18s ease, transform .15s ease;
+        }
+
+        .chip:hover {
+            border-color: rgba(246, 196, 83, .5);
+            background: rgba(246, 196, 83, .12);
+        }
+
+        .chip:active {
+            transform: scale(.97);
+        }
+
+        /* ---------- 结果区 ---------- */
+        .result {
+            margin-top: 16px;
+            padding: 14px;
+            background: #0d121c;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .big {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .big .num {
+            font-family: var(--mono);
+            font-size: 2.1rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .big .unit {
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        .kv {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 22px;
+            margin-top: 12px;
+            font-size: .86rem;
+        }
+
+        .kv span b {
+            font-weight: normal;
+            font-family: var(--mono);
+            color: var(--text);
+        }
+
+        .kv span i {
+            font-style: normal;
+            color: var(--muted);
+            margin-right: 6px;
+        }
+
+        .plan {
+            margin-top: 12px;
+            font-size: .86rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .plan em {
+            font-style: normal;
+            font-family: var(--mono);
+            color: var(--accent);
+        }
+
+        .calc {
+            margin-top: 10px;
+            font-family: var(--mono);
+            font-size: .8rem;
+            color: #9fb2c9;
+            word-break: break-all;
+        }
+
+        /* 警示条：奇数档位补偿不上时出现 */
+        .warn {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border: 1px solid rgba(246, 196, 83, .45);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            background: rgba(246, 196, 83, .08);
+            font-size: .82rem;
+            line-height: 1.75;
+        }
+
+        .warn.on {
+            display: block;
+        }
+
+        .warn .t {
+            color: var(--accent);
+        }
+
+        /* 说明区 */
+        .note p {
+            margin: 0 0 8px;
+            font-size: .84rem;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .note p:last-child {
+            margin-bottom: 0;
+        }
+
+        .note code {
+            font-family: var(--mono);
+            color: #cfe1ff;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translate(-50%, 12px);
+            padding: 9px 18px;
+            border-radius: 18px;
+            background: var(--accent);
+            color: #1a1206;
+            font-size: .82rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+            z-index: 4;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* 被主站 iframe 嵌进来：收掉自己的底色和标题栏 */
+        body.embed {
+            padding-top: 20px;
+            background-color: transparent;
+            background-image: none;
+        }
+
+        body.embed .top {
+            display: none;
+        }
+
+        @media (max-width: 40rem) {
+            body {
+                padding-top: 88px;
+            }
+
+            .big .num {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <h1>红石时钟计算器</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <!-- ===== 视图一：目标周期 → 搭建参数 ===== -->
+        <section class="panel">
+            <div class="panel-head"><strong>目标周期 → 搭建参数</strong><span>1 游戏刻 = 0.05 秒</span></div>
+
+            <div class="row">
+                <input type="number" id="target" value="5" min="0.05" step="0.05" aria-label="目标周期">
+                <div class="seg" id="unitSeg">
+                    <button class="seg-btn on" type="button" data-unit="s">秒</button>
+                    <button class="seg-btn" type="button" data-unit="tick">游戏刻</button>
+                </div>
+                <div class="seg" id="perSeg">
+                    <button class="seg-btn on" type="button" data-per="8">8 刻 / 件</button>
+                    <button class="seg-btn" type="button" data-per="16">16 刻 / 件</button>
+                </div>
+            </div>
+
+            <div class="chips" id="quick">
+                <button class="chip" type="button" data-t="20">1 秒</button>
+                <button class="chip" type="button" data-t="100">5 秒</button>
+                <button class="chip" type="button" data-t="200">10 秒</button>
+                <button class="chip" type="button" data-t="600">30 秒</button>
+                <button class="chip" type="button" data-t="1200">1 分</button>
+                <button class="chip" type="button" data-t="3000">2.5 分</button>
+                <button class="chip" type="button" data-t="6000">5 分</button>
+            </div>
+
+            <div class="result">
+                <div class="big"><span class="num" id="r-items">14</span><span class="unit">件物品</span></div>
+                <div class="calc" id="r-calc"></div>
+                <div class="kv">
+                    <span><i>中继器</i><b id="r-rep">—</b></span>
+                    <span><i>实际周期</i><b id="r-real">—</b></span>
+                    <span><i>误差</i><b id="r-err">—</b></span>
+                </div>
+                <div class="plan" id="r-plan"></div>
+                <div class="warn" id="r-warn"></div>
+            </div>
+        </section>
+
+        <!-- ===== 视图二：从实物反算周期 ===== -->
+        <section class="panel">
+            <div class="panel-head"><strong>从实物反算周期</strong><span>填你手上那台已经搭好的</span></div>
+
+            <div class="row">
+                <span class="label">物品件数</span>
+                <input type="number" id="f-items" value="14" min="1" step="1">
+                <span class="label">中继器总档位</span>
+                <input type="number" id="f-rep" value="0" min="0" step="1">
+                <span class="label">额外线路延时（刻）</span>
+                <input type="number" id="f-extra" value="0" min="0" step="1">
+            </div>
+
+            <div class="result">
+                <div class="big"><span class="num" id="f-out">100</span><span class="unit">游戏刻</span></div>
+                <div class="calc" id="f-sec"></div>
+                <div class="kv">
+                    <span><i>按秒算</i><b id="f-sec2">—</b></span>
+                    <span><i>反解校验</i><b id="f-check">—</b></span>
+                </div>
+                <div class="plan" id="f-plan"></div>
+            </div>
+        </section>
+
+        <!-- ===== 说明 ===== -->
+        <section class="panel note">
+            <div class="panel-head"><strong>用到的常数</strong><span>照教程口径</span></div>
+            <p>漏斗每搬一件物品要 <code>8</code> 游戏刻（0.4 秒），这是整个时钟的最小步进；中继器每档 <code>1</code> 红石刻 = <code>2</code> 游戏刻，只能凑出偶数刻。</p>
+            <p>反解就是那句 <code>(clock + 12) / 8</code>：先补回固定开销 12 刻再除以 8，商是物品件数，余数（0～7）就是还要留给中继器补的游戏刻数，余 0 说明刚好整件物品撑满。</p>
+            <p>教程里的 <code>16n</code> 把「去一趟 + 回一趟」都数进 n 上，同一件物品被数了两次，除出来正好是两倍；切到「16 刻 / 件」就能看到件数减半，和你按 16n 式子手算的结果对得上。</p>
+        </section>
+    </main>
+
+    <div class="toast" id="toast">已复制</div>
+
+    <script>
+        /* 带 ?embed=1 打开（被 test.html 用 iframe 嵌进来）时，收掉自己的标题栏 */
+        if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+
+        const TICK = 0.05;            // 1 游戏刻 = 0.05 秒
+        const BASE = 12;              // 反解时先补的固定开销（游戏刻）
+
+        let unit = 's';               // 目标周期输入单位：s / tick
+        let perItem = 8;              // 每件物品折算的游戏刻
+
+        const $ = (id) => document.getElementById(id);
+        const targetEl = $('target');
+        const fItems = $('f-items');
+        const fRep = $('f-rep');
+        const fExtra = $('f-extra');
+        const toastEl = $('toast');
+
+        /* 秒数格式化：小于 1 分给两位小数，超过给「X 分 Y 秒」 */
+        function fmtSec(ticks) {
+            const s = ticks * TICK;
+            if (s < 60) return (Math.round(s * 100) / 100) + ' 秒';
+            const m = Math.floor(s / 60);
+            const rest = Math.round((s - m * 60) * 10) / 10;
+            return m + ' 分 ' + rest + ' 秒';
+        }
+
+        /* 把「要补的刻」拆成中继器：每个中继器最多 4 档（4 红石刻 = 8 游戏刻） */
+        function splitRepeaters(gameTicks) {
+            const red = gameTicks / 2;   // 换算成红石刻，也就是档位总量
+            const list = [];
+            let left = red;
+            while (left > 0) {
+                const step = Math.min(4, left);
+                list.push(step);
+                left -= step;
+            }
+            return list;
+        }
+
+        function repText(list) {
+            if (!list.length) return '不用中继器';
+            if (list.length === 1) return '1 个 · ' + list[0] + ' 档';
+            return list.length + ' 个 · 各 ' + list.join(' / ') + ' 档';
+        }
+
+        /* ---------- 正算：目标周期 → 件数 + 中继器 ---------- */
+        function solve() {
+            const raw = parseFloat(targetEl.value) || 0;
+            const T = Math.max(1, Math.round(unit === 's' ? raw / TICK : raw));
+
+            const base = T + BASE;
+            const items = Math.floor(base / perItem);
+            const rest = base - items * perItem;              // 0 ~ perItem-1，要用中继器补的游戏刻
+            const even = rest - (rest % 2);                   // 中继器只能出偶数刻
+            const clock = items * perItem - BASE + even;      // 实际能搭出来的周期
+            const odd = rest % 2 === 1;
+
+            $('r-items').textContent = items;
+            $('r-calc').textContent = '(' + T + ' + ' + BASE + ') / ' + perItem + ' = ' +
+                Math.floor(base / perItem) + ' 余 ' + rest + '　（目标 ' + T + ' 刻）';
+
+            const list = splitRepeaters(even);
+            $('r-rep').textContent = repText(list);
+            $('r-real').textContent = fmtSec(clock) + '（' + clock + ' 刻）';
+            $('r-err').textContent = clock - T === 0
+                ? '0 刻'
+                : (clock - T > 0 ? '+' : '') + (clock - T) + ' 刻（' + fmtSec(Math.abs(clock - T)) + '）';
+
+            /* 施工提示 */
+            let plan = '漏斗里放 <em>' + items + '</em> 件物品';
+            if (list.length) plan += '，信号线上插 <em>' + list.length + '</em> 个中继器（' + list.join(' / ') + ' 档）';
+            if (items > 320) plan += '<br>超过 320 件（单只漏斗上限 5 组），得并联第二组漏斗翻倍计算。';
+            $('r-plan').innerHTML = plan;
+
+            /* 奇数刻的补救 */
+            const warnEl = $('r-warn');
+            if (!odd) {
+                warnEl.classList.remove('on');
+                warnEl.innerHTML = '';
+            } else {
+                /* 物品步进 8 刻、中继器步进 2 刻，都是偶数 —— 换件数改不了奇偶，只能换元件或认 1 刻误差 */
+                const slow = clock + 2;
+                const slowList = splitRepeaters(even + 2);
+                let html = '<span class="t">余 ' + rest + ' 刻是奇数，差 1 刻</span><br>';
+                html += '中继器（2 刻）和物品（8 刻）都只能凑偶数，加件数也改不了奇偶（8 是偶数）。两条路：';
+                html += '<br>① 认下 1 刻误差：按上面搭 → ' + clock + ' 刻，比目标快 ' + fmtSec(1) +
+                    '；或中继器多加一档 → ' + slow + ' 刻（' + repText(slowList) + '），比目标慢 ' + fmtSec(1) + '。';
+                html += '<br>② 要精确到 1 刻：得靠不是整红石刻的元件补 —— 活塞伸缩、比较器更新这类（约 1～3 游戏刻，不固定），补完实测校准。';
+                warnEl.innerHTML = html;
+                warnEl.classList.add('on');
+            }
+        }
+
+        /* ---------- 反算：件数 + 中继器 → 周期 ---------- */
+        function forward() {
+            const items = Math.max(1, Math.round(parseFloat(fItems.value) || 1));
+            const rep = Math.max(0, Math.round(parseFloat(fRep.value) || 0));
+            const extra = Math.max(0, Math.round(parseFloat(fExtra.value) || 0));
+
+            const clock = items * perItem - BASE + rep * 2 + extra;
+
+            $('f-out').textContent = clock;
+            $('f-sec').textContent = fmtSec(clock);
+            $('f-sec2').textContent = fmtSec(clock);
+
+            const q = Math.floor((clock + BASE) / 8);
+            const r = (clock + BASE) - q * 8;
+            $('f-check').textContent = '(' + clock + '+12)/8 = ' + q + ' 余 ' + r;
+
+            $('f-plan').innerHTML = items + ' 件物品 → <em>' + perItem * items + '</em> 刻，减掉固定 ' + BASE +
+                ' 刻，中继器 ' + rep + ' 档（<em>' + rep * 2 + '</em> 刻），线路 ' + extra + ' 刻。';
+        }
+
+        /* ---------- 交互 ---------- */
+        document.querySelectorAll('#unitSeg .seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (unit === btn.dataset.unit) return;
+                /* 换算当前数值，让输入框里的数字保持同一个物理时长 */
+                const raw = parseFloat(targetEl.value) || 0;
+                if (btn.dataset.unit === 'tick') {
+                    targetEl.value = Math.round(raw / TICK);
+                    targetEl.step = '1';
+                } else {
+                    targetEl.value = Math.round(raw * TICK * 100) / 100;
+                    targetEl.step = '0.05';
+                }
+                unit = btn.dataset.unit;
+                document.querySelectorAll('#unitSeg .seg-btn').forEach((b) => b.classList.toggle('on', b === btn));
+                solve();
+            });
+        });
+
+        document.querySelectorAll('#perSeg .seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                perItem = parseInt(btn.dataset.per, 10);
+                document.querySelectorAll('#perSeg .seg-btn').forEach((b) => b.classList.toggle('on', b === btn));
+                solve();
+                forward();
+            });
+        });
+
+        document.getElementById('quick').addEventListener('click', (e) => {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            const ticks = parseInt(chip.dataset.t, 10);
+            if (unit === 's') {
+                targetEl.value = Math.round(ticks * TICK * 100) / 100;
+            } else {
+                targetEl.value = ticks;
+            }
+            solve();
+        });
+
+        targetEl.addEventListener('input', solve);
+        [fItems, fRep, fExtra].forEach((el) => el.addEventListener('input', forward));
+
+        /* 点结果区就复制一段能直接抄的施工说明 */
+        document.querySelectorAll('.result').forEach((box) => {
+            box.addEventListener('click', () => {
+                const text = box.innerText.replace(/\s+\n/g, '\n').trim();
+                copy(text);
+            });
+        });
+
+        function copy(text) {
+            const done = () => showToast('已复制');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+            } else {
+                fallback(text, done);
+            }
+        }
+
+        function fallback(text, done) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) { }
+            ta.remove();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+        }
+
+        solve();
+        forward();
+    </script>
+</body>
+
+</html>

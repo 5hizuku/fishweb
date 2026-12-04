@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答案之书</title>
+    <style>
+        /* 字体声明必须写在最前 */
+        @font-face {
+            font-family: deyihei;
+            src: url(assets/fonts/SmileySans-Oblique.ttf);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 页面底色跟主站一致 */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: #0b1020;
+            font-family: deyihei, Helvetica, sans-serif;
+            overflow: hidden;
+        }
+
+        /* ===== 画布：直接铺满整个视口，不再是一个居中的小卡片 ===== */
+        .canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;              /* 手机上按可视高度算，避开地址栏 */
+            background-image: url("assets/answerbook-bg.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        /* ===== 答案区：top 44 / left 32 / 300 × 190，60px 粗宋体 ===== */
+        .answer {
+            position: absolute;
+            top: 44px;
+            left: 32px;
+            width: 300px;
+            height: 190px;
+            color: #F9DBB3;
+            font-family: "宋体", SimSun, "Songti SC", "STSong", serif;
+            font-weight: 700;
+            font-size: 60px;
+            line-height: 65px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .5s ease, transform .5s ease;
+        }
+
+        .answer.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 固定两行，每行只占一行高，超出用省略号（单行缩略） */
+        .answer .line {
+            display: block;
+            height: 65px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== 解释区：答案下方 22px（top 44 + 190 + 22 = 256） ===== */
+        .explain {
+            position: absolute;
+            top: 256px;
+            left: 32px;
+            width: 300px;
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 26px;
+            text-wrap: balance;      /* 两行时把字数分匀，避免末行只剩「暗示。」孤零零 */
+            opacity: 0;
+            transition: opacity .6s ease .15s;
+        }
+
+        .explain.show {
+            opacity: 1;
+        }
+
+        /* ===== 按钮：画布底部 16px，水平居中，高 32、圆角 16 ===== */
+        .ask-btn {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 32px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 16px;
+            background: #1C1C1C;
+            color: #F9DBB3;
+            font-family: inherit;
+            font-size: 14px;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: opacity .3s ease, background-color .2s ease, transform .2s ease;
+        }
+
+        .ask-btn:hover {
+            background: #2b2b2b;
+            transform: translateX(-50%) scale(1.04);
+        }
+
+        .ask-btn:active {
+            transform: translateX(-50%) scale(.97);
+        }
+
+        /* ===== 返回键：画布右上角，避开左侧答案区（答案右边缘 x=332） ===== */        .back-link {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            height: 32px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 16px;
+            background: rgba(28, 28, 28, .78);
+            color: #F9DBB3;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-decoration: none;
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .back-link:hover {
+            background: #2b2b2b;
+            transform: translateY(-1px);
+        }
+
+        .back-link svg {
+            width: 12px;
+            height: 12px;
+            flex: 0 0 auto;
+        }
+
+        /* 被 test.html 用 iframe 嵌进来时不显示返回键（外面就是主站） */
+        body.embed .back-link {
+            display: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .answer,
+            .explain {
+                transition-duration: .01ms;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="canvas" id="canvas">
+            <!-- 返回键：回到 test.html 首页 -->
+            <a class="back-link" href="index.html" aria-label="返回首页">
+                <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path fill="currentColor"
+                        d="M6.6 3 1.5 8l5.2 5 1.4-1.4L4 8.6h10.5V6.9H4l3.9-3.8L6.6 3Z" />
+                </svg>
+                <span>返回</span>
+            </a>
+
+            <!-- 答案：两行，宽 300 正好容下 5 个 60px 汉字 -->
+            <div class="answer" id="answer" aria-live="polite">
+                <span class="line" id="line-1"></span>
+                <span class="line" id="line-2"></span>
+            </div>
+
+            <!-- 解释：固定文案 -->
+            <div class="explain" id="explain">遇到问题、犹豫不决时，试试拿走这个简单的答案或暗示。</div>
+
+            <!-- 按钮 -->
+            <button class="ask-btn" id="ask-btn" type="button">默念问题、寻找答案</button>
+    </div>
+
+    <script>
+        /* ===== 语料：两段式，每段不超过 5 字，共 60 条，互不重复 ===== */
+        const ANSWERS = [
+            ["当下困难", "即将解决"], ["别犹豫了", "现在就做"], ["静待时机", "自有答案"],
+            ["放下执念", "方得自在"], ["保持耐心", "好运将至"], ["顺其自然", "不必强求"],
+            ["先睡一觉", "明天再说"], ["相信直觉", "它不会错"], ["旧事已了", "新篇将启"],
+            ["你担心的", "不会发生"], ["主动一步", "局面全开"], ["缓一缓吧", "答案自现"],
+            ["该放手了", "别再回头"], ["值得尝试", "别怕失败"], ["守住本心", "结果不差"],
+            ["有人想你", "快去联系"], ["时机未到", "再等一等"], ["现在不说", "以后更难"],
+            ["别等完美", "完成就好"], ["心之所向", "即是答案"], ["慢慢来吧", "反而更快"],
+            ["先照顾己", "再顾他人"], ["这条路对", "继续走啊"], ["换个思路", "豁然开朗"],
+            ["少想多做", "烦恼自减"], ["保持沉默", "反而更好"], ["勇敢开口", "会有回响"],
+            ["旧友重逢", "就在近期"], ["你已足够", "不必焦虑"], ["先做小事", "大事自成"],
+            ["别怕孤独", "独处生智"], ["该休息了", "别硬撑着"], ["机会来了", "伸手就够"],
+            ["退一步吧", "海阔天空"], ["答案在你", "心里已有"], ["少些比较", "多些欢喜"],
+            ["坚持百日", "自见成效"], ["别信传言", "亲眼去看"], ["真心相待", "终有回报"],
+            ["先清杂物", "再理心事"], ["远行一趟", "心境全开"], ["此刻沉默", "胜过千言"],
+            ["该说抱歉", "别拖太久"], ["你所期待", "正在路上"], ["别追过去", "往前走吧"],
+            ["慢慢靠近", "不必着急"], ["守住节奏", "别被带走"], ["好事将近", "保持微笑"],
+            ["先问清楚", "再做决定"], ["别怕改变", "改变生新"], ["你需要的", "正在赶来"],
+            ["少些解释", "多些行动"], ["心定则安", "安则生慧"], ["睡个好觉", "醒来再想"],
+            ["会有转机", "只是稍晚"], ["别急着答", "让问题歇"], ["走一小步", "就已不同"],
+            ["愿你所求", "皆有回音"], ["时间会答", "你只需等"], ["你不孤单", "有人在旁"]
+        ];
+
+        /* 带 ?embed=1 打开（被主站 iframe 嵌入）时，藏掉返回键 */
+        if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+
+        const answerEl = document.getElementById('answer');
+        const explainEl = document.getElementById('explain');
+        const line1El = document.getElementById('line-1');
+        const line2El = document.getElementById('line-2');
+        const askBtn = document.getElementById('ask-btn');
+
+        let lastIndex = -1;   /* 上一次抽到的下标，用来避免连续重复 */
+
+        function drawAnswer() {
+            if (ANSWERS.length > 1) {
+                let idx;
+                do {
+                    idx = Math.floor(Math.random() * ANSWERS.length);
+                } while (idx === lastIndex);
+                lastIndex = idx;
+            } else {
+                lastIndex = 0;
+            }
+
+            const [first, second] = ANSWERS[lastIndex];
+            line1El.textContent = first;
+            line2El.textContent = second;
+
+            /* 先收回去再淡入：重抽时也有一段过渡，不会生硬跳字 */
+            answerEl.classList.remove('show');
+            explainEl.classList.remove('show');
+            void answerEl.offsetWidth;      /* 强制回流，让 opacity 过渡能重新触发 */
+            answerEl.classList.add('show');
+            explainEl.classList.add('show');
+        }
+
+        askBtn.addEventListener('click', drawAnswer);
+    </script>
+</body>
+
+</html>
