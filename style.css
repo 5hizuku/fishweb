@@ -368,6 +368,8 @@ nav ul li .nav-tool-empty:hover {
 .panel {
     flex: 0 0 100%;
     width: 100%;
+    /* flex 项的 min-width 默认是 auto，会被里面的长文件名之类的撑开，把整页顶出横向滚动 */
+    min-width: 0;
     padding: 24px;
     display: flex;
     flex-direction: column;
@@ -509,154 +511,225 @@ nav ul li .nav-tool-empty:hover {
     color: #f6c453;   /* 琥珀色，表示复制成功；失败时也可在这里统一处理 */
 }
 
-/* ---------- Projects 面板：文件夹树（改造自 Uiverse by ashif_6672） ---------- */
-.tree-container {
+/* ---------- Projects 面板：文件下载列表 ---------- */
+.dl-box {
     width: min(100%, 34rem);
-    max-height: 15rem;
-    overflow-y: auto;
     margin-top: 4px;
-    padding: 12px 14px;
     background: rgba(255, 255, 255, .05);
     border: 1px solid rgba(255, 255, 255, .1);
     border-radius: var(--radius);
+    overflow: hidden;
+    text-align: left;
+}
+
+/* 顶部搜索行 */
+.dl-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.dl-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+.dl-search svg {
+    position: absolute;
+    left: 10px;
+    width: 13px;
+    height: 13px;
+    color: rgba(255, 255, 255, .4);
+    pointer-events: none;
+}
+
+.dl-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 12px 0 29px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 16px;
+    background-color: rgba(0, 0, 0, .25);
+    color: #fff;
+    font-family: inherit;
+    font-size: .8rem;
+    outline: none;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.dl-search input::placeholder {
+    color: rgba(255, 255, 255, .35);
+}
+
+.dl-search input:focus {
+    border-color: rgba(246, 196, 83, .6);
+    background-color: rgba(0, 0, 0, .35);
+}
+
+/* 去掉 type=search 自带的叉号，保持和站点其他输入框一致 */
+.dl-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.dl-count {
+    flex: 0 0 auto;
+    font-size: .74rem;
+    color: rgba(255, 255, 255, .45);
+    white-space: nowrap;
+}
+
+/* 列表本体：超过高度就自己滚，别把面板撑长 */
+.dl-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 15rem;
+    overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, .3) transparent;
 }
 
-.tree-container::-webkit-scrollbar {
+.dl-list::-webkit-scrollbar {
     width: 6px;
 }
 
-.tree-container::-webkit-scrollbar-thumb {
+.dl-list::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, .28);
     border-radius: 3px;
 }
 
-.tree-root,
-.tree-children {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-/* 子级缩进 + 左侧竖线；overflow 给折叠动画用 */
-.tree-children {
-    margin-left: 11px;
-    padding-left: 11px;
-    border-left: 1px solid rgba(255, 255, 255, .14);
-    overflow: hidden;
-}
-
-.tree-item {
-    position: relative;
-    margin-top: 4px;
-}
-
-/* 竖线上接出来的小横线，做出分支感 */
-.tree-children .tree-item::before {
-    content: "";
-    position: absolute;
-    left: -11px;
-    top: 14px;
-    width: 11px;
-    height: 1px;
-    background-color: rgba(255, 255, 255, .14);
-}
-
-/* 文件夹行和文件行共用一套排版 */
-.tree-label,
-.tree-file {
+/* 一行 = 图标 + 名字/说明 + 两个按钮 */
+.dl-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 26px;
-    padding: 2px 8px;
+    gap: 10px;
+    padding: 8px;
     border-radius: var(--radius-sm);
-    font-size: .82rem;
-    color: #fff;
-    cursor: pointer;
-    user-select: none;
-    text-decoration: none;
-    transition: background-color .2s ease, color .2s ease;
+    transition: background-color .2s ease;
 }
 
-.tree-label:hover,
-.tree-file:hover {
-    background-color: rgba(255, 255, 255, .1);
+.dl-item+.dl-item {
+    margin-top: 2px;
 }
 
-.tree-file:hover {
+.dl-item:hover {
+    background-color: rgba(255, 255, 255, .07);
+}
+
+.dl-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background-color: rgba(246, 196, 83, .12);
     color: #f6c453;
 }
 
-/* 名字太长时省略，不撑破容器 */
-.tree-name {
+.dl-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* min-width:0 是让里面的长文件名能触发省略号而不是撑破整行 */
+.dl-meta {
+    flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dl-name {
     overflow: hidden;
+    font-size: .84rem;
+    color: #fff;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+.dl-name:hover {
+    color: #f6c453;
+}
+
+.dl-sub {
+    overflow: hidden;
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .42);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.tree-icon {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-    color: rgba(255, 255, 255, .55);
-    transition: color .2s ease;
+.dl-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-/* 默认显示「闭合」图标，展开时换成「打开」 */
-.folder-open-icon {
-    display: none;
+.dl-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 13px;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: .74rem;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
 }
 
-.folder-closed-icon {
-    display: block;
-}
-
-.tree-toggle:checked~.tree-label .folder-open-icon {
-    display: block;
+.dl-btn:hover {
+    border-color: rgba(246, 196, 83, .5);
+    background-color: rgba(246, 196, 83, .12);
     color: #f6c453;
 }
 
-.tree-toggle:checked~.tree-label .folder-closed-icon {
-    display: none;
+.dl-btn:active {
+    transform: scale(.96);
 }
 
-/* checkbox 本身藏起来，但保留在文档流里好让兄弟选择器生效 */
-.tree-toggle {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
+/* 主按钮：深底琥珀字，跟站点其他主按钮同一套 */
+.dl-btn.primary {
+    border-color: #1c1c1c;
+    background-color: #1c1c1c;
+    color: #f6c453;
 }
 
-/* 折叠动画：grid-template-rows 从 0fr 到 1fr */
-.tree-children-wrapper {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows .3s ease-in-out;
+.dl-btn.primary:hover {
+    border-color: rgba(246, 196, 83, .5);
+    background-color: #2b2b2b;
+    color: #f6c453;
 }
 
-.tree-toggle:checked~.tree-children-wrapper {
-    grid-template-rows: 1fr;
-}
-
-/* 文件大小靠右 */
-.tree-size {
-    margin-left: auto;
-    padding-left: 8px;
-    font-size: .7rem;
-    color: rgba(255, 255, 255, .45);
-}
-
-.tree-empty {
-    margin: 0;
-    padding: .4em .2em;
+/* 空列表 / 搜不到的提示 */
+.dl-empty {
+    padding: 18px 8px;
     font-size: .78rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, .6);
+    line-height: 1.8;
+    text-align: center;
+    color: rgba(255, 255, 255, .5);
+}
+
+.dl-empty code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, .08);
+    font-family: ui-monospace, Consolas, monospace;
+    color: #f6c453;
 }
 /* ---------- 复制提示条 toast：独立于按钮，挂在按钮下方 ---------- */
 /* 绝对定位，脱离文档流，所以不会把导航栏或按钮撑开、挤动 */
@@ -731,16 +804,21 @@ nav ul li .nav-tool-empty:hover {
         font-size: .7rem;
     }
 
-    /* 文件夹树在小屏更矮，字号收一点 */
-    .tree-container {
+    /* 下载列表在小屏更矮，字号收一点；「复制链接」让位给下载 */
+    .dl-box {
         width: 100%;
-        max-height: 10rem;
-        padding: 10px 12px;
     }
 
-    .tree-label,
-    .tree-file {
-        font-size: .78rem;
+    .dl-list {
+        max-height: 11rem;
+    }
+
+    .dl-name {
+        font-size: .8rem;
+    }
+
+    .dl-actions .dl-btn.ghost {
+        display: none;
     }
 }
 

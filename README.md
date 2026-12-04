@@ -16,11 +16,28 @@
 ├── assets/
 │   ├── answerbook-bg.png      # 答案之书背景图
 │   └── fonts/SmileySans-Oblique.ttf   # 得意黑（deyihei）
+├── files/                     # Projects 里可下载的文件都放这儿
+│   └── hello.txt              # 示例文件，验证过下载链路就可以删
 ├── .nojekyll                  # 让 Pages 跳过 Jekyll 处理
 └── README.md
 ```
 
 tools 标签下鼠标悬停会展开工具菜单，点哪一项就在当前页面内切换到对应工具（iframe 嵌入，不是跳页）。
+
+## 往 Projects 下载区加文件
+
+1. 把文件丢进 `files/` 目录（pdf、zip、图片都行，单文件别超过 100 MB，GitHub 硬限制）。
+2. 打开 `index.html`，找到 `const FILES = [...]`，照格式加一行：
+
+```js
+{ name: "红石时钟笔记.pdf", path: "files/红石时钟笔记.pdf", desc: "1.7 到 1.21 的时序总结", size: "2.4 MB", date: "2026-11" }
+```
+
+`desc`、`size`、`date` 都可以省。`size` 不写也没关系，页面会用 HEAD 请求自己问一次文件大小；本地 `file://` 下问不到就不显示。
+
+3. 提交推送，刷新页面即可。
+
+文件名和说明会一起参与顶部搜索框的匹配。
 
 ## 本地预览
 
@@ -55,6 +72,6 @@ git push -u origin main
 
 ## 已知限制
 
-- **Projects 目录树**依赖本机的 `serve-lan.ps1`（`启动局域网预览.bat`）提供 `/__list.json` 接口。静态托管时该接口不存在，Projects 标签里会显示"读不到目录列表"，其余部分不受影响。
+- Projects 是纯静态的文件清单，靠 `index.html` 里的 `FILES` 数组驱动，不调用 GitHub API，所以新增文件要手动登记一行（好处是不会被 API 限流，也不用配 token）。
 - 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
 - 字体约 2.5 MB，首次访问会稍慢；命中缓存后就没了。

@@ -102,11 +102,22 @@
 
         <section class="panel">
             <h2 class="panel-title">Projects</h2>
-            <p class="panel-desc">点文件夹展开，点文件保存到本地</p>
-            <div class="tree-container">
-                <ul class="tree-root" id="tree-root">
-                    <li class="tree-empty">加载中…</li>
-                </ul>
+            <p class="panel-desc">文件都躺在仓库的 files/ 目录里，点「下载」直接取</p>
+
+            <div class="dl-box">
+                <div class="dl-head">
+                    <label class="dl-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                        <input id="dl-search" type="search" placeholder="搜索文件名或说明…" autocomplete="off"
+                            aria-label="搜索可下载的文件">
+                    </label>
+                    <span class="dl-count" id="dl-count"></span>
+                </div>
+                <ul class="dl-list" id="dl-list"></ul>
             </div>
         </section>
 
@@ -332,122 +343,163 @@
         setInterval(tickClock, 1000);
 
 
-        // ---------- Projects 面板：文件夹树，点文件夹展开，点文件下载 ----------
-        const treeRoot = document.getElementById("tree-root");
+        // ---------- Projects 面板：仓库里的文件，点一下直接下载 ----------
+        // 加一个下载项 = 文件丢进仓库的 files/ 目录 + 在下面 FILES 里加一行：
+        //   { name: "文件名", path: "files/文件名", desc: "一句说明", size: "12.4 MB" }
+        // size 和 desc、date 都能省；size 不写页面会自己 HEAD 问一次服务器。
+        const FILES = [
+            {
+                name: "hello.txt",
+                path: "files/hello.txt",
+                desc: "示例文件，确认下载没问题后删掉这行和这个文件"
+            }
+        ];
 
-        const FOLDER_CLOSED_SVG =
-            '<svg class="tree-icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path></svg>';
-        const FOLDER_OPEN_SVG =
-            '<svg class="tree-icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path><path d="M2 10h20"></path></svg>';
+        const dlList = document.getElementById("dl-list");
+        const dlCount = document.getElementById("dl-count");
+        const dlSearch = document.getElementById("dl-search");
+
         const FILE_SVG =
-            '<svg class="tree-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
 
-        let treeSeq = 0;
-
+        // 字节数格式化：跟着大小换单位，别让几个 G 的包显示成四位数 MB
         function formatSize(bytes) {
-            if (!bytes) return "0 B";
-            if (bytes < 1024) return bytes + " B";
-            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-        }
-
-        async function fetchList(path) {
-            const query = path ? "?path=" + encodeURIComponent(path) : "";
-            const res = await fetch("/__list.json" + query);
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-        }
-
-        // 文件节点：整行就是下载链接，点一下存到本地
-        function makeFileNode(item) {
-            const li = document.createElement("li");
-            li.className = "tree-item";
-
-            const link = document.createElement("a");
-            link.className = "tree-file";
-            link.href = item.href;
-            link.download = item.name;
-            link.title = item.name + " · " + formatSize(item.size);
-            link.innerHTML = FILE_SVG + '<span class="tree-name"></span><span class="tree-size"></span>';
-            link.querySelector(".tree-name").textContent = item.name;
-            link.querySelector(".tree-size").textContent = formatSize(item.size);
-
-            li.appendChild(link);
-            return li;
-        }
-
-        // 文件夹节点：checkbox 控制展开，展开时才去拉子目录
-        function makeDirNode(item, depth) {
-            const li = document.createElement("li");
-            li.className = "tree-item";
-
-            const toggle = document.createElement("input");
-            toggle.type = "checkbox";
-            toggle.className = "tree-toggle";
-            toggle.id = "tree-node-" + treeSeq++;
-
-            const label = document.createElement("label");
-            label.className = "tree-label";
-            label.htmlFor = toggle.id;
-            label.innerHTML = FOLDER_CLOSED_SVG + FOLDER_OPEN_SVG + '<span class="tree-name"></span>';
-            label.querySelector(".tree-name").textContent = item.name;
-
-            const wrapper = document.createElement("div");
-            wrapper.className = "tree-children-wrapper";
-            const childUl = document.createElement("ul");
-            childUl.className = "tree-children";
-            wrapper.appendChild(childUl);
-
-            let loaded = false;
-
-            async function load() {
-                if (loaded) return;
-                loaded = true;
-                try {
-                    await fillList(childUl, item.path, depth + 1);
-                } catch (err) {
-                    childUl.innerHTML = '<li class="tree-empty">读取失败</li>';
-                }
+            if (!bytes) return "";
+            const units = ["B", "KB", "MB", "GB"];
+            let n = bytes;
+            let i = 0;
+            while (n >= 1024 && i < units.length - 1) {
+                n = n / 1024;
+                i++;
             }
-
-            toggle.addEventListener("change", () => {
-                if (toggle.checked) load();
-            });
-
-            li.appendChild(toggle);
-            li.appendChild(label);
-            li.appendChild(wrapper);
-
-            // 第一层文件夹默认展开，省一次点击
-            if (depth === 0) {
-                toggle.checked = true;
-                load();
-            }
-
-            return li;
+            return (i === 0 ? n : n.toFixed(n >= 10 ? 0 : 1)) + " " + units[i];
         }
 
-        async function fillList(ul, path, depth) {
-            const items = await fetchList(path);
+        // 没写 size 就自己问一下：HEAD 只取响应头，不下载正文
+        async function probeSize(item) {
+            if (item.size) return;
+            try {
+                const res = await fetch(item.path, { method: "HEAD", cache: "no-store" });
+                const len = res.headers.get("content-length");
+                if (res.ok && len) item.size = formatSize(Number(len));
+            } catch (err) {
+                /* file:// 或别的原因拿不到，就当没写，不影响下载本身 */
+            }
+        }
 
-            if (!items || !items.length) {
-                ul.innerHTML = '<li class="tree-empty">空目录</li>';
+        function absoluteLink(path) {
+            try {
+                return new URL(path, location.href).href;
+            } catch (err) {
+                return path;
+            }
+        }
+
+        function subtitleOf(item) {
+            return [item.desc, item.size, item.date].filter(Boolean).join(" · ");
+        }
+
+        // 搜索时文件名和说明一起匹配，省得记不住文件名
+        function matched(item, keyword) {
+            if (!keyword) return true;
+            return (item.name + " " + (item.desc || "")).toLowerCase().includes(keyword.toLowerCase());
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, (ch) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function renderList() {
+            if (!dlList) return;
+
+            const keyword = (dlSearch.value || "").trim();
+            const shown = FILES.filter((item) => matched(item, keyword));
+
+            dlList.innerHTML = "";
+
+            if (!FILES.length) {
+                dlList.innerHTML =
+                    '<li class="dl-empty">还没有文件。<br>把文件丢进仓库的 <code>files/</code> 目录，' +
+                    '再在 <code>index.html</code> 的 <code>FILES</code> 里登记一行，就会出现在这里。</li>';
+                dlCount.textContent = "";
                 return;
             }
 
-            ul.innerHTML = "";
-            items.forEach((item) => {
-                ul.appendChild(item.isDir ? makeDirNode(item, depth) : makeFileNode(item));
+            if (!shown.length) {
+                dlList.innerHTML = '<li class="dl-empty">没找到名字里带「' + escapeHtml(keyword) + "」的文件</li>";
+                dlCount.textContent = "0 / " + FILES.length;
+                return;
+            }
+
+            shown.forEach((item) => {
+                const li = document.createElement("li");
+                li.className = "dl-item";
+
+                const icon = document.createElement("span");
+                icon.className = "dl-icon";
+                icon.innerHTML = FILE_SVG;
+
+                const meta = document.createElement("div");
+                meta.className = "dl-meta";
+
+                const nameLink = document.createElement("a");
+                nameLink.className = "dl-name";
+                nameLink.href = item.path;
+                nameLink.setAttribute("download", item.name);
+                nameLink.title = item.name;
+                nameLink.textContent = item.name;
+
+                const sub = document.createElement("span");
+                sub.className = "dl-sub";
+                sub.textContent = subtitleOf(item) || "—";
+
+                meta.appendChild(nameLink);
+                meta.appendChild(sub);
+
+                const actions = document.createElement("div");
+                actions.className = "dl-actions";
+
+                const copyBtn = document.createElement("button");
+                copyBtn.className = "dl-btn ghost";
+                copyBtn.type = "button";
+                copyBtn.textContent = "复制链接";
+                copyBtn.addEventListener("click", async () => {
+                    const ok = await copyToClipboard(absoluteLink(item.path));
+                    showToast(ok ? "链接已复制" : "复制失败，请手动选中链接", !ok);
+                });
+
+                const dlBtn = document.createElement("a");
+                dlBtn.className = "dl-btn primary";
+                dlBtn.href = item.path;
+                dlBtn.setAttribute("download", item.name);
+                dlBtn.textContent = "下载";
+
+                actions.appendChild(copyBtn);
+                actions.appendChild(dlBtn);
+
+                li.appendChild(icon);
+                li.appendChild(meta);
+                li.appendChild(actions);
+                dlList.appendChild(li);
             });
+
+            dlCount.textContent = keyword
+                ? shown.length + " / " + FILES.length
+                : "共 " + FILES.length + " 个文件";
         }
 
-        // 工具视图都由单选框驱动，这里没有额外的初始化逻辑
+        if (dlList) {
+            if (dlSearch) dlSearch.addEventListener("input", renderList);
 
-        if (treeRoot) {
-            fillList(treeRoot, "", 0).catch(() => {
-                treeRoot.innerHTML =
-                    '<li class="tree-empty">读不到目录列表：目录树由本地「启动局域网预览.bat」提供的接口生成，纯静态托管时不显示</li>';
-            });
+            renderList();
+            // 大小是异步问的，拿到之后再重画一次；拿不到就保持「—」
+            Promise.all(FILES.map(probeSize)).then(renderList);
         }
 
         // 点 tools 菜单里的任一小工具时，顺手把导航切到 tools 那一格。
