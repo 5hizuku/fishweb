@@ -70,6 +70,31 @@ git push -u origin main
 
 如果仓库名就叫 `<用户名>.github.io`，站点会落在根路径 `https://<用户名>.github.io/`。
 
+## 改完网页怎么同步上线
+
+这个文件夹本身就是一个 git 仓库，三种方式挑一种：
+
+**① 双击 `一键同步.bat`（最省事）**
+
+改完直接双击，它会自己 `add → commit → push`。第一次运行会问你一次仓库地址，之后就记住了。没有改动时会跳过提交，只推送。
+
+**② 命令行三行**
+
+```powershell
+cd F:\HTML\deploy
+git add -A
+git commit -m "改了答案之书的语料"
+git push
+```
+
+**③ GitHub Desktop / VS Code**
+
+把 `F:\HTML\deploy` 添加为本地仓库，改完在左侧看到改动 → 填一句 summary → `Commit to main` → `Push origin`。
+
+推送成功后 Pages 大约 **1 分钟**重建。刷新看不到变化就 `Ctrl+F5` 强刷，`file://` 本地打开的那份和线上是两份，本地改动不推送不会自动出现在线上。
+
+新增/删除 `files/` 里的文件同样走这套流程，记得顺手改 `FILES` 数组。
+
 ## 已知限制
 
 - Projects 是纯静态的文件清单，靠 `index.html` 里的 `FILES` 数组驱动，不调用 GitHub API，所以新增文件要手动登记一行（好处是不会被 API 限流，也不用配 token）。
