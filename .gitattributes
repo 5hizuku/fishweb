@@ -1,0 +1,11 @@
+# 一律按文件类型规范换行，避免 Windows 上提交后行尾被改来改去
+* text=auto
+
+# 批处理必须 CRLF，否则 cmd 里 goto 标签可能找不到
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制，别做换行转换
+*.png binary
+*.jpg binary
+*.ttf binary

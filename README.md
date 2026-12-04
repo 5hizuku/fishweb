@@ -50,25 +50,16 @@ python -m http.server 8080
 
 ## 部署到 GitHub Pages
 
-**方式一：网页上传（不需要命令行）**
+仓库：<https://github.com/5hizuku/fishweb>，远程 `origin` 已经配好、`main` 也已推送。
 
-1. 在 GitHub 新建一个仓库，比如 `thirty`。
-2. 把这个文件夹里的**全部内容**拖进仓库根目录（注意是文件本身，不要多套一层文件夹），提交。
-3. 仓库 → Settings → Pages → Source 选 `Deploy from a branch`，Branch 选 `main` / `(root)`，Save。
-4. 等一两分钟，访问 `https://<用户名>.github.io/thirty/`。
+**还差最后一步：开启 Pages（只需做一次）**
 
-**方式二：命令行（仓库已经初始化好，加个 remote 就能推）**
+1. 打开仓库 → **Settings** → 左侧 **Pages**
+2. Source 选 `Deploy from a branch`
+3. Branch 选 `main`，目录选 `/(root)`，点 **Save**
+4. 等一两分钟，站点地址是 <https://5hizuku.github.io/fishweb/>
 
-```powershell
-cd F:\HTML\deploy
-git remote add origin https://github.com/<用户名>/<仓库名>.git
-git branch -M main
-git push -u origin main
-```
-
-推送后同样在 Settings → Pages 里把 Source 指到 `main` / `(root)`。
-
-如果仓库名就叫 `<用户名>.github.io`，站点会落在根路径 `https://<用户名>.github.io/`。
+如果以后仓库改名，地址会跟着变成 `https://5hizuku.github.io/新名字/`；仓库名若叫 `5hizuku.github.io`，则落在根路径。
 
 ## 改完网页怎么同步上线
 
