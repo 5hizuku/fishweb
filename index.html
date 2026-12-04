@@ -12,10 +12,9 @@
     <input type="radio" name="nav" id="nav-home" checked>
     <input type="radio" name="nav" id="nav-projects">
     <input type="radio" name="nav" id="nav-about">
-    <input type="radio" name="nav" id="nav-litematica">
+    <input type="radio" name="nav" id="nav-tools">
     <!-- tools 下的每个小工具一个单选框：点菜单里哪一项，就切到哪一块视图 -->
-    <input type="radio" name="tool" id="tool-litematica" checked>
-    <input type="radio" name="tool" id="tool-answerbook">
+    <input type="radio" name="tool" id="tool-answerbook" checked>
     <input type="radio" name="tool" id="tool-palette">
     <input type="radio" name="tool" id="tool-ruler">
     <input type="radio" name="tool" id="tool-typing">
@@ -31,17 +30,10 @@
             <li>
                 <label for="nav-about">About</label>
             </li>
-            <!-- 第四格原来叫 Litematica（投影），现在收成 tools；悬停这一格，下面会展开工具栏（样式取自 Uiverse HARIPRASAD-2003） -->
+            <!-- 第四格：tools，悬停会展开工具菜单（样式取自 Uiverse HARIPRASAD-2003） -->
             <li class="nav-tools">
-                <label for="nav-litematica">tools</label>
+                <label for="nav-tools">tools</label>
                 <div class="nav-toolbar" role="menu" aria-label="工具列表">
-                    <label class="nav-tool" for="tool-litematica" role="menuitem">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590"
-                                d="M8 1 1.5 4.7v6.6L8 15l6.5-3.7V4.7L8 1Zm0 1.9 5.2 2.9L8 8.7 2.8 5.8 8 2.9ZM2.6 7.1l4.6 2.6v4.5l-4.6-2.6V7.1Zm6.2 7.1v-4.5l4.6-2.6v4.5L8.8 14.2Z" />
-                        </svg>
-                        <span>投影渲染</span>
-                    </label>
                     <label class="nav-tool" for="tool-answerbook" role="menuitem">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590"
@@ -203,12 +195,7 @@
         </section>
 
         <section class="panel panel-tools">
-            <!-- 视图一：投影渲染（原来的 Litematica 面板，内容原样不动） -->
-            <div class="tool-view" data-tool="litematica">
-                <!-- 投影渲染已迁到 tool_litematica.html；这里只留一个嵌进来的框，背景用主站自己的 -->
-                <iframe src="tool_litematica.html?embed=1" title="投影渲染" loading="lazy"></iframe>
-            </div>
-            <!-- 视图二～五：独立工具页用 iframe 嵌进来，加 ?embed=1 让它们藏掉自己的标题栏和返回键 -->
+            <!-- 视图一～五：独立工具页用 iframe 嵌进来，加 ?embed=1 让它们藏掉自己的标题栏和返回键 -->
             <div class="tool-view" data-tool="answerbook">
                 <iframe src="tool_answerbook.html?embed=1" title="答案之书" loading="lazy"></iframe>
             </div>
@@ -454,7 +441,7 @@
             });
         }
 
-        // 投影渲染已经搬到 tool_litematica.html，初始化也一并搬走了
+        // 工具视图都由单选框驱动，这里没有额外的初始化逻辑
 
         if (treeRoot) {
             fillList(treeRoot, "", 0).catch(() => {
@@ -467,7 +454,7 @@
         // 单选框只管「显示哪个工具视图」，不会自己切标签，所以这里补一刀
         document.querySelectorAll('.nav-tool[for^="tool-"]').forEach((item) => {
             item.addEventListener('click', () => {
-                const toolsTab = document.getElementById('nav-litematica');
+                const toolsTab = document.getElementById('nav-tools');
                 if (toolsTab) toolsTab.checked = true;
             });
         });

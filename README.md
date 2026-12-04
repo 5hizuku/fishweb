@@ -8,7 +8,6 @@
 .
 ├── index.html                 # 站点入口（Home / Projects / About / tools 四个标签）
 ├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
-├── tool_litematica.html       # 投影渲染（.litematic 文件解析与绘制）
 ├── tool_answerbook.html       # 答案之书
 ├── tool_palette.html          # 配色生成器
 ├── tool_ruler.html            # 屏幕尺子
@@ -20,6 +19,8 @@
 ├── .nojekyll                  # 让 Pages 跳过 Jekyll 处理
 └── README.md
 ```
+
+tools 标签下鼠标悬停会展开工具菜单，点哪一项就在当前页面内切换到对应工具（iframe 嵌入，不是跳页）。
 
 ## 本地预览
 
@@ -54,7 +55,6 @@ git push -u origin main
 
 ## 已知限制
 
-- **Projects 目录树**和**投影渲染的解析/上传/渲染**依赖本机的 `serve-lan.ps1`（`启动局域网预览.bat`）提供 `/__list.json`、`/__upload`、`/__render` 等接口。
-  静态托管时这些接口不存在：Projects 会显示"读不到目录列表"，投影渲染页在上传 .litematic 时会提示需要本机服务。其余工具不受影响。
-- 答案之书背景图已改为本地 `assets/answerbook-bg.png`，不再外链，托管后不会因为防盗链裂图。
+- **Projects 目录树**依赖本机的 `serve-lan.ps1`（`启动局域网预览.bat`）提供 `/__list.json` 接口。静态托管时该接口不存在，Projects 标签里会显示"读不到目录列表"，其余部分不受影响。
+- 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
 - 字体约 2.5 MB，首次访问会稍慢；命中缓存后就没了。

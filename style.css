@@ -111,7 +111,7 @@ nav ul li label {
 #nav-home:checked ~ nav label[for="nav-home"],
 #nav-projects:checked ~ nav label[for="nav-projects"],
 #nav-about:checked ~ nav label[for="nav-about"],
-#nav-litematica:checked ~ nav label[for="nav-litematica"] {
+#nav-tools:checked ~ nav label[for="nav-tools"] {
     color: #1a1206;
 }
 
@@ -147,7 +147,7 @@ input[type="radio"] {
     transform: translateX(calc(var(--nav-item-width) * 2));
 }
 
-#nav-litematica:checked~nav::after {
+#nav-tools:checked~nav::after {
     transform: translateX(calc(var(--nav-item-width) * 3));
 }
 
@@ -264,7 +264,6 @@ nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
 
 /* 当前所在的工具：不再写死类名，跟着工具单选框的状态走。
    五条选择器分别对应「哪个 tool-* 被选中」，命中哪条就高亮哪一行 */
-#tool-litematica:checked ~ nav .nav-tool[for="tool-litematica"],
 #tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"],
 #tool-palette:checked ~ nav .nav-tool[for="tool-palette"],
 #tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"],
@@ -274,7 +273,6 @@ nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
     color: #f6c453;
 }
 
-#tool-litematica:checked ~ nav .nav-tool[for="tool-litematica"]::before,
 #tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"]::before,
 #tool-palette:checked ~ nav .nav-tool[for="tool-palette"]::before,
 #tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"]::before,
@@ -283,7 +281,6 @@ nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
     opacity: 1;
 }
 
-#tool-litematica:checked ~ nav .nav-tool[for="tool-litematica"] svg path,
 #tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"] svg path,
 #tool-palette:checked ~ nav .nav-tool[for="tool-palette"] svg path,
 #tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"] svg path,
@@ -304,12 +301,12 @@ nav ul li .nav-tool-empty:hover {
 
 /* tools 被选中时，标签文字被压成深色（压在琥珀滑块上）——
    这条规则会连带命中工具栏里那个 for 相同的 label，所以要单独把颜色压回来 */
-#nav-litematica:checked ~ nav .nav-toolbar .nav-tool {
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool {
     color: #e9e9e9;
 }
 
 /* 选中 tools 时，当前行仍要保留琥珀色，不能被上一条压掉 */
-#nav-litematica:checked ~ nav .nav-toolbar .nav-tool[for="tool-litematica"] {
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool[for="tool-answerbook"] {
     color: #f6c453;
 }
 
@@ -327,7 +324,6 @@ nav ul li .nav-tool-empty:hover {
     gap: 10px;
 }
 
-#tool-litematica:checked ~ .content .tool-view[data-tool="litematica"],
 #tool-answerbook:checked ~ .content .tool-view[data-tool="answerbook"],
 #tool-palette:checked ~ .content .tool-view[data-tool="palette"],
 #tool-ruler:checked ~ .content .tool-view[data-tool="ruler"],
@@ -347,26 +343,23 @@ nav ul li .nav-tool-empty:hover {
     background: transparent;
 }
 
-/* 投影渲染的工作台比另外几个工具高，单给它一档高度 */
-.panel-tools .tool-view[data-tool="litematica"] iframe {
-    height: min(88vh, 1040px);
-}
+/* 某个工具的工作台特别高时，可以在这里单独放宽 iframe 高度 */
 
-#nav-litematica:checked ~ nav .nav-toolbar .nav-tool-empty {
+#nav-tools:checked ~ nav .nav-toolbar .nav-tool-empty {
     color: rgba(255, 255, 255, .4);
 }
 
 /* ---------- 内容区：完全透明，直接露出页面网格背景 ---------- */
 .content {
     width: 100%;
-    /* 高度跟随最高的面板：Litematica 加设置区后比 About 高，固定高度会裁掉内容 */
+    /* 高度跟随最高的面板：固定高度会裁掉内容 */
     height: auto;
     min-height: 460px;
     margin-top: 24px;
     background: transparent;  /* 完全透明；想要半透明就换回 rgba(255,255,255,.06) */
     border: none;             /* 去掉描边，否则仍能看到框的轮廓 */
     border-radius: var(--nav-item-padding);
-    box-shadow: none;         /* 去掉投影，否则透明也显得有底 */
+    box-shadow: none;         /* 去掉外阴影，否则透明也显得有底 */
     overflow: hidden;
     display: flex;
 }
@@ -432,7 +425,7 @@ nav ul li .nav-tool-empty:hover {
     transform: translateX(-200%);
 }
 
-#nav-litematica:checked~.content .panel {
+#nav-tools:checked~.content .panel {
     transform: translateX(-300%);
 }
 
