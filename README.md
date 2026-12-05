@@ -6,8 +6,9 @@
 
 ```
 .
-├── index.html                 # 站点入口（Home / Projects / About / tools 四个标签）
+├── index.html                 # 站点入口（Home / Projects / Posts / tools 四个标签）
 ├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
+├── article.css                # 文章正文排版（站内阅读视图和 posts/ 里的独立文章页共用）
 ├── tool_answerbook.html       # 答案之书
 ├── tool_palette.html          # 配色生成器
 ├── tool_ruler.html            # 屏幕尺子
@@ -18,11 +19,42 @@
 │   └── fonts/SmileySans-Oblique.ttf   # 得意黑（deyihei）
 ├── files/                     # Projects 里可下载的文件都放这儿
 │   └── hello.txt              # 示例文件，验证过下载链路就可以删
+├── posts/                     # 文章：一个文件夹就是文章里的一个分类
+│   ├── math/
+│   │   ├── monge.html         # 蒙日定理
+│   │   └── homothety.html     # 位似
+│   └── notes/
+│       └── hello.html         # 这个博客是怎么搭起来的
 ├── .nojekyll                  # 让 Pages 跳过 Jekyll 处理
 └── README.md
 ```
 
 tools 标签下鼠标悬停会展开工具菜单，点哪一项就在当前页面内切换到对应工具（iframe 嵌入，不是跳页）。
+
+Posts 标签按文件夹归类文章，鼠标移到文件夹上会自动展开，点一下文件夹也能锁定展开（触屏用）。
+
+## 加一篇文章
+
+1. 在 `posts/` 下按分类建文件夹（分类就是文件夹名），复制任意一篇当模板，正文写在 `<article class="post-body">` 里面。
+2. 打开 `index.html`，找到 `const POSTS = [...]`，照格式登记一行：
+
+```js
+{
+    folder: "math",                 // posts/ 下的子目录名
+    folderTitle: "数学",            // 列表里显示的分类名
+    slug: "monge",                  // 文件名（不含 .html）
+    title: "蒙日定理：三个圆的切线交点为什么共线",
+    date: "2026-11",
+    tags: ["几何", "位似"],          // 参与搜索匹配
+    excerpt: "一句话摘要"
+}
+```
+
+3. 提交推送。
+
+文章页是自包含的完整网页，单独打开也能看；站内阅读时页面用 `fetch` 把它取回来，只把 `.post-body` 注入面板，所以样式只用维护 `article.css` 一份。
+
+文章有固定链接，可以收藏或分享：`https://5hizuku.github.io/fishweb/#/post/分类/文件名`，例如 `#/post/math/monge`。直接打开这个链接会自动切到 Posts 标签并展开对应文章。
 
 ## 往 Projects 下载区加文件
 
@@ -89,5 +121,7 @@ git push
 ## 已知限制
 
 - Projects 是纯静态的文件清单，靠 `index.html` 里的 `FILES` 数组驱动，不调用 GitHub API，所以新增文件要手动登记一行（好处是不会被 API 限流，也不用配 token）。
+- Posts 同理，靠 `POSTS` 数组登记，不扫描目录 —— 纯静态站点在 `file://` 下读不了目录，扫描也办不到。
+- 本地双击 `index.html`（`file://`）时，浏览器会拦掉文章页的 `fetch`，阅读区只显示一个「直接打开原文」的链接；推到 Pages 上就正常，因为同源了。想本地看完整效果，用下面的静态服务。
 - 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
 - 字体约 2.5 MB，首次访问会稍慢；命中缓存后就没了。

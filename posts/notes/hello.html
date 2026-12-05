@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>这个博客是怎么搭起来的</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>这个博客是怎么搭起来的</h1>
+            <p class="post-meta">2026-12 · 随笔 / 前端</p>
+
+            <p class="post-lead">没有框架，没有构建，没有 node_modules。一个 index.html、一个 style.css，加上几篇文章，就是全部。</p>
+
+            <h2>为什么不用框架</h2>
+            <p>一开始只是想练 HTML 和 CSS。上了框架之后，改一个标题要先跑一次构建，调一个间距要翻三层配置——练手的目的就被淹掉了。于是反过来：能一把梭的就不拆，能写死的就不动态生成。</p>
+            <p>好处很直接：<strong>双击就能看</strong>。改完保存、刷新，结束。零依赖也意味着零版本冲突，两年后回来看这个仓库，它还是能跑。</p>
+
+            <h2>页面是怎么切的</h2>
+            <p>导航不是路由，是一排单选按钮。四个面板横向排开，哪个按钮被选中，内容区就整体位移过去：</p>
+            <pre><code>#nav-about:checked ~ .content .panel {
+    transform: translateX(-200%);
+}</code></pre>
+            <p>没有 JS 参与，浏览器自己就把状态管好了，连后退键都不用操心。缺点也很明显：状态全在 URL 外面，分享一个页面过去，打开永远是首页。</p>
+
+            <h2>文章为什么是独立文件</h2>
+            <p>最早的想法是把正文塞进一个 JSON 里，页面读出来渲染。听着干净，但一放到 GitHub Pages 上就出问题：多一个请求、多一份数据，而且写长文时在一行 JSON 里塞 HTML 纯属自虐。</p>
+            <p>现在改成每篇文章一个 <code>posts/&lt;文件夹&gt;/&lt;文件名&gt;.html</code>：</p>
+            <ul>
+                <li>它自己就是一个完整网页，单独打开也能看，样式来自根目录那份 <code>article.css</code>。</li>
+                <li>站内阅读时用 <code>fetch</code> 取回来，只把里面的 <code>.post-body</code> 抠出来注入面板。</li>
+                <li>文章按文件夹分类，鼠标移到文件夹上自动展开，点一下也能锁定展开（触屏没 hover）。</li>
+            </ul>
+            <p>代价是本地用 <code>file://</code> 直接双击时，浏览器会拦掉跨文件请求，正文取不到——这时阅读区会给一个「直接打开原文」的链接兜底。推到 Pages 上就没这问题，因为同源了。</p>
+
+            <h2>加一篇文章要做的事</h2>
+            <ol>
+                <li>在 <code>posts/</code> 下按分类建文件夹，扔一个 html 进去，正文写在 <code>&lt;article class="post-body"&gt;</code> 里面。</li>
+                <li>在 <code>index.html</code> 的 <code>POSTS</code> 数组里登记一行：文件夹、文件名、标题、日期、标签。</li>
+                <li>跑一次 <code>一键同步.bat</code>，提交、推送。</li>
+            </ol>
+            <p>三步，没有第四步。这大概就是「够用」的样子。</p>
+
+            <p class="post-note">下一篇想写：怎么把工具页也做成可以单独分享的深链接。</p>
+        </article>
+    </div>
+</body>
+
+</html>

@@ -889,14 +889,13 @@ nav ul li .nav-tool-empty:hover {
     }
 }
 
-/* ---------- About 面板：名片卡（改造自 Uiverse by andrew-demchenk0）+ 右侧天气 / 技能预留位 ---------- */
-.about-layout {
+/* ---------- Home 底部：关于我（原 About 页那张名片卡，改造自 Uiverse by andrew-demchenk0） ---------- */
+.home-about {
     display: flex;
-    align-items: flex-start;
     justify-content: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    margin-top: 2px;
+    margin-top: auto;      /* 贴着面板底部，窗口高时不会被顶到中间 */
+    padding-top: 2.5rem;
+    width: 100%;
 }
 
 /* 名片卡：白底 + 硬阴影，整体照源码保留 */
@@ -1085,328 +1084,313 @@ nav ul li .nav-tool-empty:hover {
     background: #059669;
 }
 
-/* ---------- 右栏：天气卡 + 技能矩形预留位 ---------- */
-.about-side {
-    width: 200px;        /* 与名片卡同宽，左右两条边对得齐 */
-    min-height: 346px;   /* 留够天气卡悬停展开后的高度，展开时不跳 */
+/* ---------- Posts 面板：文件夹分类 + 文章阅读 ---------- */
+.panel-posts {
+    justify-content: flex-start;
+}
+
+/* 这层不撑满的话，里面 .post-box 的 100% 会退化成内容宽度，列表会缩成一条 */
+.post-index {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .75rem;
-}
-
-/* ---------- 天气卡（改造自 Uiverse by Novaxlo 的 card-time-cloud） ---------- */
-/* 组件内部全用 em 排版，这里把字号压到 12px 让它适配侧栏宽度 */
-.card-time-cloud {
-    position: relative;
-    border-radius: var(--radius);
-    width: 200px;
-    height: 7.5em;
-    z-index: 2;
-    border: solid .1em lightgrey;
-    transition: .5s all ease-in-out;
-    box-shadow: 0 0 rgba(0, 0, 0, .25);
-    overflow: hidden;
-    font-size: 12px;
-    flex: 0 0 auto;
-}
-
-/* 遮住下半部分的浅色板 */
-.card-time-cloud-front {
-    width: 20em;
-    height: 12.5em;
-    background: lightgray;
-    border-radius: var(--radius);
-    position: absolute;
-    z-index: 2;
-    top: 95%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    transition: .5s all ease-in-out;
-}
-
-/* 灰底层，悬停时虚化 */
-.card-time-cloud-back {
-    width: 20em;
-    height: 12.5em;
-    background: rgb(136, 135, 141);
-    border-radius: var(--radius);
-    position: absolute;
-    z-index: 1;
-    top: 57.5%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    transition: .5s all ease-in-out;
-}
-
-.card-time-cloud:hover {
-    margin-bottom: 1em;
-    box-shadow: 0 1em rgba(0, 0, 0, .25);
-    height: 14em;
-}
-
-.card-time-cloud:hover .card-time-cloud-front {
-    top: 105%;
-}
-
-.card-time-cloud:hover .card-time-cloud-back {
-    filter: blur(1em);
-}
-
-/* 慢转的云团，虚化后当背景 */
-.card-time-cloud-back svg {
-    position: absolute;
-    z-index: 1;
-    top: -5em;
-    left: -2.5em;
-    width: 25em;
-    height: auto;
-    opacity: 50%;
-    animation: rotate-cloud 15s linear infinite;
-    filter: blur(1.5em);
-}
-
-@keyframes rotate-cloud {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-/* 雨丝：默认停在云里，悬停才落 */
-.card-time-cloud-rain {
-    width: .15em;
-    height: 2em;
-    background: linear-gradient(lightgray, #4a4b5500);
-    z-index: 1;
-    position: absolute;
-    top: -5em;
-    transform: rotate(-20deg) translate(-2em);
-}
-
-.card-time-cloud:hover .card-time-cloud-rain {
-    animation: rain-effect 1s linear infinite;
-}
-
-@keyframes rain-effect {
-    0% {
-        top: -5em;
-        left: 0;
-        opacity: 50%;
-    }
-
-    90% {
-        top: 12.5em;
-        left: 6em;
-        opacity: 0%;
-    }
-
-    100% {
-        top: -5em;
-        left: 0;
-        opacity: 0%;
-    }
-}
-
-/* 十根雨丝各自错开位置 */
-.card-time-cloud-rain:nth-child(2) {
-    transform: rotate(-20deg) translate(-.5em);
-}
-
-.card-time-cloud-rain:nth-child(3) {
-    transform: rotate(-20deg) translate(1.5em);
-}
-
-.card-time-cloud-rain:nth-child(4) {
-    transform: rotate(-20deg) translate(3em);
-}
-
-.card-time-cloud-rain:nth-child(5) {
-    transform: rotate(-20deg) translate(4.5em);
-}
-
-.card-time-cloud-rain:nth-child(6) {
-    transform: rotate(-20deg) translate(6em);
-}
-
-.card-time-cloud-rain:nth-child(7) {
-    transform: rotate(-20deg) translate(8.5em);
-}
-
-.card-time-cloud-rain:nth-child(8) {
-    transform: rotate(-20deg) translate(10em);
-}
-
-.card-time-cloud-rain:nth-child(9) {
-    transform: rotate(-20deg) translate(12em);
-}
-
-.card-time-cloud-rain:nth-child(10) {
-    transform: rotate(-20deg) translate(14em);
-}
-
-/* 错峰落雨 */
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(2),
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(6) {
-    animation: rain-effect 1s linear infinite .25s;
-}
-
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(3),
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(7) {
-    animation: rain-effect 1s linear infinite .45s;
-}
-
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(4),
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(8) {
-    animation: rain-effect 1s linear infinite .35s;
-}
-
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(5),
-.card-time-cloud:hover .card-time-cloud-rain:nth-child(9) {
-    animation: rain-effect 1s linear infinite .7s;
-}
-
-/* 星期 */
-.card-time-cloud-day {
-    /* 源码是 rgb(136,135,141)，压在浅灰底上太糊，收深一档保证看得清 */
-    color: #5a5a66;
-    position: absolute;
-    z-index: 3;
-    top: 1.25em;
-    left: .5em;
-    margin: 0;
-    font-size: 1.5em;
-    font-weight: bold;
-    transition: .5s all ease-in-out;
-}
-
-/* 日期 */
-.card-time-cloud-day-number {
-    color: #5a5a66;
-    position: absolute;
-    z-index: 3;
-    top: 3em;
-    left: .65em;
-    margin: 0;
-    font-size: 1.25em;
-    transition: .5s all ease-in-out;
-    font-weight: 500;
-}
-
-/* 时分 */
-.card-time-cloud-hour {
-    color: #5a5a66;
-    position: absolute;
-    z-index: 3;
-    top: 1.25em;
-    right: .5em;
-    margin: 0;
-    font-size: 1.5em;
-    font-weight: bold;
-    transition: .5s all ease-in-out;
-}
-
-.card-time-cloud:hover .card-time-cloud-hour {
-    top: .5em;
-    font-size: 3em;
-}
-
-.card-time-cloud:hover .card-time-cloud-day,
-.card-time-cloud:hover .card-time-cloud-day-number,
-.card-time-cloud:hover .card-time-cloud-hour {
-    color: #4a4b55;
-}
-
-/* 温度计图标：悬停放大转到右下角 */
-.card-time-cloud-icon svg {
-    position: absolute;
-    z-index: 4;
-    top: 4em;
-    right: .6em;
-    transform: rotate(0deg);
-    width: 1.5em;
-    height: auto;
-    transition: .5s all ease-in-out;
-}
-
-.card-time-cloud:hover .card-time-cloud-icon svg {
-    top: 7.25em;
-    right: -1.75em;
-    width: 7.5em;
-    height: auto;
-    transform: rotate(-35deg);
-}
-
-.card-time-cloud:active {
-    transition: .25s all ease-in-out;
-    transform: scale(.95);
-}
-
-.card-time-cloud:active .card-time-cloud-front {
-    transition: .25s all ease-in-out;
-    top: 120%;
-    background-color: #4a4b55;
-}
-
-.card-time-cloud:active .card-time-cloud-icon svg {
-    transition: .25s all ease-in-out;
-    top: 8em;
-    transform: rotate(-25deg);
-    stroke: #4a4b55;
-}
-
-/* ---------- 技能：矩形预留位，等以后填创意组件 ---------- */
-.about-skills {
-    position: relative;
     width: 100%;
-    height: 154px;   /* 90(天气) + 12(间距) + 154 = 256，和名片卡等高 */
+}
+
+/* display:flex 会盖掉 [hidden] 的 display:none，得显式补一条 */
+.post-index[hidden] {
+    display: none;
+}
+
+.post-box {
+    width: min(100%, 34rem);
+    margin-top: 4px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-align: left;
+}
+
+.post-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem .6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* 搜索框复用下载区那套 .dl-search，只是让它在文章栏里占满 */
+.post-head .dl-search {
+    flex: 1;
+    width: auto;
+}
+
+.post-tree {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 17rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .28) transparent;
+}
+
+.post-tree::-webkit-scrollbar {
+    width: 6px;
+}
+
+.post-tree::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .28);
+    border-radius: 3px;
+}
+
+.post-folder {
+    position: relative;
+}
+
+.post-folder + .post-folder {
+    margin-top: 2px;
+}
+
+/* 文件夹行（label 驱动 checkbox，点一下也能锁定展开，触屏没有 hover 时用它） */
+.pf-toggle {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.pf-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    font-size: .86rem;
+    color: #fff;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.pf-row:hover,
+.pf-toggle:focus-visible + .pf-row {
+    background: rgba(255, 255, 255, .07);
+    color: #f6c453;
+}
+
+.pf-icon {
+    width: 15px;
+    height: 15px;
     flex: 0 0 auto;
+    color: #f6c453;
+}
+
+.pf-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pf-count {
+    font-size: .72rem;
+    color: rgba(255, 255, 255, .42);
+}
+
+.pf-caret {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    color: rgba(255, 255, 255, .35);
+    transition: transform .25s ease, color .25s ease;
+}
+
+/* 展开/收起：grid 0fr→1fr，高度能过渡，不会突跳 */
+.pf-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .28s ease;
+}
+
+.pf-body > .pf-list {
+    overflow: hidden;
+}
+
+.pf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 鼠标移到文件夹上自动展开；点过之后（checked）保持展开 */
+.post-folder:hover .pf-body,
+.pf-toggle:checked ~ .pf-body,
+.post-folder.force-open .pf-body {
+    grid-template-rows: 1fr;
+}
+
+.post-folder:hover .pf-caret,
+.pf-toggle:checked ~ .pf-row .pf-caret,
+.post-folder.force-open .pf-caret {
+    transform: rotate(90deg);
+    color: #f6c453;
+}
+
+.pf-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px 7px 26px;
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
+    color: #e6e6e6;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.pf-list a::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .3);
+    transition: background-color .2s ease;
+}
+
+.pf-list a:hover {
+    background: rgba(246, 196, 83, .12);
+    color: #f6c453;
+}
+
+.pf-list a:hover::before {
+    background: #f6c453;
+}
+
+.ptitle {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdate {
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .4);
+}
+
+.post-empty {
+    padding: 1.2rem .8rem;
+    text-align: center;
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .45);
+}
+
+/* 阅读视图 */
+.post-reader {
+    width: min(100%, 40rem);
     display: flex;
     flex-direction: column;
+    align-self: center;
+    text-align: left;
+}
+
+.post-reader[hidden] {
+    display: none;
+}
+
+.post-reader-bar {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: .4rem;
-    border: 1px dashed rgba(255, 255, 255, .28);
-    border-radius: var(--radius);
-    background:
-        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0/100% 24px,
-        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0/24px 100%,
-        rgba(255, 255, 255, .03);
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
-/* 预留位中间的小图标：一个加号 */
-.about-skills::before {
-    content: "+";
-    font-size: 1.4rem;
-    line-height: 1;
-    color: rgba(255, 255, 255, .3);
+.post-back {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: #1c1c1c;
+    color: #f6c453;
+    font-size: .76rem;
+    text-decoration: none;
+    transition: background-color .2s ease;
 }
 
-.about-slot-label {
-    font-size: .66rem;
-    letter-spacing: .06em;
-    color: rgba(255, 255, 255, .5);
+.post-back:hover {
+    background: #2b2b2b;
 }
 
-/* ---------- 小屏：名片卡在上，天气卡与技能位在下 ---------- */
+.post-reader-meta {
+    font-size: .72rem;
+    color: rgba(255, 255, 255, .45);
+}
+
+.post-fallback {
+    margin: 0;
+    padding: .9rem 1rem;
+    border: 1px dashed rgba(246, 196, 83, .45);
+    border-radius: var(--radius-sm);
+    background: rgba(246, 196, 83, .07);
+    font-size: .8rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, .72);
+}
+
+.post-fallback[hidden] {
+    display: none;
+}
+
+.post-fallback a {
+    color: #f6c453;
+    word-break: break-all;
+}
+
+/* 本地 file:// 兜底时那个「打开原文」按钮 */
+.post-fallback .post-open-link {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: #1c1c1c;
+    font-size: .76rem;
+    text-decoration: none;
+    transition: background-color .2s ease;
+}
+
+.post-fallback .post-open-link:hover {
+    background: #2b2b2b;
+}
+
+.post-loading {
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .45);
+}
+
+/* ---------- 小屏：文章栏收到满宽，名片卡缩一点 ---------- */
 @media (max-width: 40rem) {
-    .about-layout {
-        flex-direction: column;
-        align-items: center;
-        gap: 1rem;
-        min-height: 0;
+    .home-about {
+        padding-top: 1.75rem;
     }
 
-    .about-side {
-        width: 200px;
-        min-height: 0;
+    .post-tree {
+        max-height: 15rem;
     }
 
-    .about-skills {
-        height: 90px;
+    .post-reader-bar {
+        flex-wrap: wrap;
     }
 }
-

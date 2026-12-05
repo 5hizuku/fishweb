@@ -1,0 +1,267 @@
+/* ============================================================
+   文章正文排版：这一份同时给两个地方用
+   1) index.html 的站内阅读视图（.post-body 注入进来）
+   2) posts/<文件夹>/<文章>.html 独立打开时的整页
+   因为 css 里的 url() 按 css 自己的位置解析，字体和图都写根目录相对路径
+   ============================================================ */
+
+@font-face {
+    font-family: deyihei;
+    src: url(assets/fonts/SmileySans-Oblique.ttf);
+    font-display: swap;
+}
+
+/* ---------- 正文 ---------- */
+.post-body {
+    color: rgba(255, 255, 255, .85);
+    font-family: Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+    font-size: 16px;
+    line-height: 1.85;
+    letter-spacing: .01em;
+    word-break: break-word;
+}
+
+.post-body>*:first-child {
+    margin-top: 0;
+}
+
+.post-body>*:last-child {
+    margin-bottom: 0;
+}
+
+.post-body h1 {
+    margin: 0 0 .35em;
+    font-family: deyihei, "Songti SC", serif;
+    font-size: 1.85rem;
+    line-height: 1.35;
+    font-weight: 400;
+    letter-spacing: .01em;
+    color: #fff;
+}
+
+.post-body h2 {
+    margin: 2em 0 .7em;
+    padding-bottom: .35em;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    font-family: deyihei, "Songti SC", serif;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    font-weight: 400;
+    color: #fff;
+}
+
+.post-body h3 {
+    margin: 1.6em 0 .6em;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.post-body p {
+    margin: 0 0 1.05em;
+}
+
+/* 文章开头那行「日期 · 分类」 */
+.post-body .post-meta {
+    margin: 0 0 1.6em;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    color: rgba(255, 255, 255, .42);
+}
+
+.post-body .post-lead {
+    margin: 0 0 1.6em;
+    padding: 1em 1.1em;
+    border-left: 3px solid #f6c453;
+    border-radius: 0 8px 8px 0;
+    background: rgba(246, 196, 83, .07);
+    font-size: .95rem;
+    color: rgba(255, 255, 255, .72);
+}
+
+.post-body a {
+    color: #f6c453;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(246, 196, 83, .35);
+}
+
+.post-body a:hover {
+    border-bottom-color: #f6c453;
+}
+
+.post-body strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.post-body em {
+    color: rgba(255, 255, 255, .92);
+}
+
+.post-body ul,
+.post-body ol {
+    margin: 0 0 1.1em;
+    padding-left: 1.35em;
+}
+
+.post-body li {
+    margin: .3em 0;
+}
+
+.post-body li::marker {
+    color: rgba(246, 196, 83, .75);
+}
+
+.post-body blockquote {
+    margin: 1.3em 0;
+    padding: .2em 0 .2em 1em;
+    border-left: 3px solid rgba(246, 196, 83, .8);
+    color: rgba(255, 255, 255, .68);
+}
+
+.post-body blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.post-body code {
+    padding: .12em .4em;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .09);
+    font-family: "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
+    font-size: .86em;
+    color: #f7d79a;
+}
+
+.post-body pre {
+    margin: 1.3em 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 10px;
+    background: #0d121c;
+    font-size: .82rem;
+    line-height: 1.7;
+}
+
+.post-body pre code {
+    padding: 0;
+    background: none;
+    color: rgba(255, 255, 255, .82);
+    font-size: inherit;
+}
+
+.post-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto;
+    border-radius: 10px;
+}
+
+.post-body figure {
+    margin: 1.4em 0;
+}
+
+.post-body figcaption {
+    margin-top: .6em;
+    text-align: center;
+    font-size: .76rem;
+    color: rgba(255, 255, 255, .42);
+}
+
+.post-body hr {
+    height: 0;
+    margin: 2em 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+}
+
+.post-body table {
+    width: 100%;
+    margin: 1.3em 0;
+    border-collapse: collapse;
+    font-size: .86rem;
+}
+
+.post-body th,
+.post-body td {
+    padding: .55em .7em;
+    border: 1px solid rgba(255, 255, 255, .12);
+    text-align: left;
+}
+
+.post-body th {
+    background: rgba(255, 255, 255, .05);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* 公式（MathJax 之类没接，这里只给手写的行间公式留个版式） */
+.post-body .formula {
+    margin: 1.3em 0;
+    padding: .3em 0;
+    text-align: center;
+    font-family: Georgia, "Songti SC", serif;
+    font-size: 1.02rem;
+    color: #fff;
+}
+
+/* 文末的注 / 小结 */
+.post-body .post-note {
+    margin: 1.6em 0 0;
+    padding-top: .9em;
+    border-top: 1px dashed rgba(255, 255, 255, .14);
+    font-size: .8rem;
+    color: rgba(255, 255, 255, .45);
+}
+
+/* ---------- 独立打开时（posts/<文件夹>/<文章>.html）的整页外壳 ---------- */
+body.post-page {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #0b1020;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+}
+
+.post-page .post-wrap {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 56px 20px 80px;
+}
+
+.post-page-back {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 15px;
+    background: #1c1c1c;
+    color: #f6c453;
+    font-family: deyihei, system-ui, sans-serif;
+    font-size: .78rem;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+
+.post-page-back:hover {
+    background: #2b2b2b;
+}
+
+@media (max-width: 40rem) {
+    .post-page .post-wrap {
+        padding: 52px 16px 64px;
+    }
+
+    .post-body h1 {
+        font-size: 1.5rem;
+    }
+}
