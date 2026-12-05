@@ -135,6 +135,37 @@ git push
 
 新增/删除 `files/` 里的文件同样走这套流程，记得顺手改 `FILES` 数组。
 
+## 本地后台（可选）
+
+仓库外还有一个本地写作后台 `F:\HTML\admin`，它直接操作这个 `deploy` 仓库，不会把后台代码发布到 Pages。适合不想手改 `index.html` 的时候用。
+
+启动：
+
+```powershell
+# 第一次
+cd F:\HTML\admin
+npm install
+
+# 以后双击 F:\HTML\启动后台.bat，或者
+cd F:\HTML\admin
+npm start
+```
+
+然后打开 <http://127.0.0.1:8787/>。后台同时把本站挂到 `/site/`，所以文章预览和线上用的是同一套 `article.css`。
+
+四个页面：
+
+- **文章**：左边是现有的 `POSTS` 列表，右边写 Markdown，带实时预览。保存时会生成 `posts/<分类>/<slug>.html`，同时把 Markdown 源文件存到 `posts/<分类>/<slug>.md`，并只更新 `POSTS` 里对应的那一条。文章图片会上传到 `posts/<分类>/<slug>.assets/`，Markdown 里写成 `![说明](<slug>.assets/文件名)`。
+- **文件**：拖拽上传到 `files/`，自动登记 `FILES`；已有文件可以改说明或取消登记（取消登记不会删物理文件）。
+- **发布**：看 `git status` / 变更列表 / 最近提交，填一句提交说明后可以“保存并提交”或“保存并发布”（`add → commit → push`）。
+- **设置**：当前站点路径、分支、远端、Node 版本等运行信息。
+
+注意：
+
+- Markdown 源文件会跟仓库一起提交，也会公开在 GitHub/Pages 上；不想公开就把 `posts/**/*.md` 加进 `.gitignore`，或者把源文件放到仓库外。
+- 后台和 `一键同步.bat` 操作的是同一个仓库，不要同时跑，避免 git 锁冲突。
+- 后台只监听 `127.0.0.1`，不要把它暴露到公网。
+
 ## 已知限制
 
 - Projects 是纯静态的文件清单，靠 `index.html` 里的 `FILES` 数组驱动，不调用 GitHub API，所以新增文件要手动登记一行（好处是不会被 API 限流，也不用配 token）。
