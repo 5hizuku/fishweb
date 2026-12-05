@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>04 JavaScript 基础语法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>04 JavaScript 基础语法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. JavaScript 是什么</h2>
+<p>JavaScript（简称 JS）负责页面<strong>行为</strong>：响应点击、修改内容、校验输入、和服务器交换数据。延续前三篇的分工：</p>
+<ul>
+<li><strong>HTML</strong>：结构（这是什么内容）</li>
+<li><strong>CSS</strong>：外观（长什么样）</li>
+<li><strong>JavaScript</strong>：行为（做什么事、怎么响应）</li>
+</ul>
+<p>JS 由浏览器直接解释执行，不需要编译；代码一行一行按顺序运行。</p>
+<h2>2. 脚本写在哪里</h2>
+<h3>方式一：外部 <code>.js</code> 文件（项目推荐）</h3>
+<p>HTML 里用 <code>&lt;script src&gt;</code> 引入：</p>
+<pre><code class="language-html">&lt;body&gt;
+  &lt;h1&gt;页面标题&lt;/h1&gt;
+  &lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p><code>script.js</code> 里直接写 JS 代码，多个页面可以共用。</p>
+<h3>方式二：写在 HTML 里的 <code>&lt;script&gt;</code> 标签</h3>
+<pre><code class="language-html">&lt;script&gt;
+  alert(&quot;你好，世界&quot;);
+&lt;/script&gt;
+</code></pre>
+<p>要点：</p>
+<ul>
+<li><code>&lt;script&gt;</code> 通常放在 <code>&lt;/body&gt;</code> 前，这样脚本执行时页面元素已经加载好，才能选中它们</li>
+<li>如果脚本必须放在 <code>&lt;head&gt;</code> 里，给标签加 <code>defer</code>，让它等 HTML 解析完再执行</li>
+<li>初学不建议把事件直接写进 HTML 属性（如 <code>onclick=&quot;...&quot;</code>），统一用后面讲的 <code>addEventListener</code></li>
+</ul>
+<h2>3. 变量与常量</h2>
+<pre><code class="language-js">let age = 16;        // 变量：后面可以重新赋值
+const name = &quot;小明&quot;; // 常量：绑定后不能重新赋值
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>声明</th>
+<th>能否重新赋值</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>let</code></td>
+<td>能</td>
+<td>值会变化的变量，如计数、输入结果</td>
+</tr>
+<tr>
+<td><code>const</code></td>
+<td>不能</td>
+<td>固定不变的值；对象、数组本身仍可改内部元素</td>
+</tr>
+<tr>
+<td><code>var</code></td>
+<td>能</td>
+<td>旧写法，新项目统一用 <code>let</code> / <code>const</code></td>
+</tr>
+</tbody></table>
+<p>命名规则：</p>
+<ul>
+<li>只能用字母、数字、下划线 <code>_</code>、美元符 <code>$</code>，不能以数字开头</li>
+<li>区分大小写，<code>Age</code> 和 <code>age</code> 是两个名字</li>
+<li>见名知意，如 <code>userName</code>、<code>itemCount</code></li>
+</ul>
+<h2>4. 基本数据类型</h2>
+<pre><code class="language-js">const text = &quot;你好&quot;;        // 字符串 string
+const count = 10;           // 数字 number
+const isOk = true;          // 布尔 boolean：true / false
+const list = [&quot;苹果&quot;, &quot;香蕉&quot;]; // 数组 array
+const user = { name: &quot;小明&quot;, age: 16 }; // 对象 object
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字符串 <code>string</code></td>
+<td><code>&quot;你好&quot;</code>、<code>&#39;你好&#39;</code>、<code>`你好`</code></td>
+<td>单引号、双引号、反引号都可以</td>
+</tr>
+<tr>
+<td>数字 <code>number</code></td>
+<td><code>16</code>、<code>3.14</code></td>
+<td>整数和小数都是 number</td>
+</tr>
+<tr>
+<td>布尔 <code>boolean</code></td>
+<td><code>true</code>、<code>false</code></td>
+<td>只有两个值</td>
+</tr>
+<tr>
+<td>数组 <code>array</code></td>
+<td><code>[1, 2, 3]</code></td>
+<td>一组有序的值，下标从 0 开始</td>
+</tr>
+<tr>
+<td>对象 <code>object</code></td>
+<td><code>{ name: &quot;小明&quot; }</code></td>
+<td>键值对集合</td>
+</tr>
+<tr>
+<td><code>null</code> / <code>undefined</code></td>
+<td><code>null</code></td>
+<td>空值；未赋值的变量是 <code>undefined</code>，初学先认得</td>
+</tr>
+</tbody></table>
+<p>用 <code>typeof</code> 查看一个值的类型：</p>
+<pre><code class="language-js">console.log(typeof count); // number
+</code></pre>
+<h2>5. 运算符</h2>
+<h3>算术与赋值</h3>
+<pre><code class="language-js">const sum = 1 + 2;    // 加
+const diff = 5 - 2;   // 减
+const prod = 3 * 4;   // 乘
+const quot = 6 / 2;   // 除
+const rem = 7 % 3;    // 取余
+
+let n = 10;
+n += 5;  // 等价于 n = n + 5，其他 -=、*= 同理
+</code></pre>
+<h3>比较</h3>
+<pre><code class="language-js">const isAdult = age &gt;= 18;
+const same = count === 10;   // 严格相等：值和类型都相同
+const different = count !== 10;
+</code></pre>
+<ul>
+<li>初学一律用 <code>===</code>（严格相等）和 <code>!==</code>，不要用 <code>==</code>，避免隐式转换带来的意外结果</li>
+<li>比较结果是布尔值 <code>true</code> / <code>false</code></li>
+</ul>
+<h3>逻辑</h3>
+<pre><code class="language-js">const both = isOk &amp;&amp; count &gt; 0; // &amp;&amp; 与：两边都为真才为真
+const either = isOk || count &gt; 0; // || 或：一边为真就为真
+const notOk = !isOk;            // ! 非：取反
+</code></pre>
+<h3>字符串拼接</h3>
+<pre><code class="language-js">const full = &quot;你好&quot; + &quot;，世界&quot;;       // 用 + 拼接
+const message = `年龄是 ${age} 岁`;  // 模板字符串：反引号里用 ${变量} 插入
+</code></pre>
+<h2>6. 常用语句</h2>
+<h3>if 判断</h3>
+<pre><code class="language-js">if (age &gt;= 18) {
+  console.log(&quot;成年&quot;);
+} else if (age &gt;= 12) {
+  console.log(&quot;青少年&quot;);
+} else {
+  console.log(&quot;儿童&quot;);
+}
+</code></pre>
+<p>条件成立执行 <code>if</code> 里的代码块；不成立再看 <code>else if</code>；都不成立执行 <code>else</code>。</p>
+<h3>for 循环</h3>
+<pre><code class="language-js">for (let i = 0; i &lt; 3; i++) {
+  console.log(i); // 依次输出 0、1、2
+}
+</code></pre>
+<p>遍历数组更常用 <code>forEach</code>：</p>
+<pre><code class="language-js">list.forEach(function (item) {
+  console.log(item);
+});
+</code></pre>
+<h3>函数</h3>
+<pre><code class="language-js">function greet(name) {
+  return &quot;你好，&quot; + name;
+}
+
+const msg = greet(&quot;小明&quot;); // msg 的值是 &quot;你好，小明&quot;
+</code></pre>
+<p>常用的箭头函数写法：</p>
+<pre><code class="language-js">const add = (a, b) =&gt; a + b;
+const double = (x) =&gt; x * 2;
+</code></pre>
+<h3>输出与注释</h3>
+<pre><code class="language-js">// 单行注释
+
+/*
+  多行注释
+  可以写好几行
+*/
+
+console.log(&quot;打印到浏览器控制台&quot;);
+alert(&quot;弹出一个提示框&quot;);
+</code></pre>
+<h2>7. DOM 入门</h2>
+<p>浏览器把 HTML 读成一棵可以用 JS 操作的树，这棵树叫 <strong>DOM</strong>。JS 通过 DOM 选中元素、改内容、响应事件。</p>
+<h3>选中元素</h3>
+<pre><code class="language-js">const title = document.querySelector(&quot;h1&quot;);      // 标签选择器
+const box = document.querySelector(&quot;.hlwd_box&quot;); // 类选择器，前面加点
+const nick = document.querySelector(&quot;#nick&quot;);    // id 选择器，前面加 #
+</code></pre>
+<p>选择器写法和 CSS 一致：标签名直接写，类前面 <code>.</code>，id 前面 <code>#</code>。</p>
+<h3>改内容与样式</h3>
+<pre><code class="language-js">title.textContent = &quot;新标题&quot;;              // 改纯文本
+title.innerHTML = &quot;&lt;strong&gt;加粗文字&lt;/strong&gt;&quot;; // 改 HTML 结构
+box.style.color = &quot;red&quot;;                  // 改内联样式
+</code></pre>
+<h3>绑定点击事件</h3>
+<pre><code class="language-js">const btn = document.querySelector(&quot;button&quot;);
+
+btn.addEventListener(&quot;click&quot;, function () {
+  alert(&quot;按钮被点到了&quot;);
+});
+</code></pre>
+<h3>一个完整小例子</h3>
+<pre><code class="language-html">&lt;h1 id=&quot;title&quot;&gt;原标题&lt;/h1&gt;
+&lt;button id=&quot;changeBtn&quot;&gt;改标题&lt;/button&gt;
+
+&lt;script&gt;
+  const title = document.querySelector(&quot;#title&quot;);
+  const btn = document.querySelector(&quot;#changeBtn&quot;);
+
+  btn.addEventListener(&quot;click&quot;, function () {
+    title.textContent = &quot;标题已经被改掉了&quot;;
+  });
+&lt;/script&gt;
+</code></pre>
+<h2>8. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脚本写在 <code>&lt;head&gt;</code> 且没加 <code>defer</code></td>
+<td>执行时元素还没加载，选不到 DOM</td>
+<td>脚本放到 <code>&lt;/body&gt;</code> 前，或加 <code>defer</code></td>
+</tr>
+<tr>
+<td>对 <code>const</code> 重新赋值</td>
+<td>常量不能重新绑定</td>
+<td>会变的值改用 <code>let</code></td>
+</tr>
+<tr>
+<td>用 <code>==</code> 比较</td>
+<td>隐式转换容易出意外结果</td>
+<td>用 <code>===</code> / <code>!==</code></td>
+</tr>
+<tr>
+<td>选择器漏写 <code>.</code> 或 <code>#</code></td>
+<td><code>querySelector</code> 匹配不到元素</td>
+<td>类用 <code>.类名</code>，id 用 <code>#id</code>，和 CSS 一致</td>
+</tr>
+<tr>
+<td>变量没声明就直接用</td>
+<td>报 <code>ReferenceError</code></td>
+<td>先 <code>let</code> / <code>const</code> 声明，再赋值使用</td>
+</tr>
+<tr>
+<td>字符串引号只写了一个</td>
+<td>语法错误，整段脚本不执行</td>
+<td>成对写引号，多行字符串用反引号</td>
+</tr>
+<tr>
+<td>把函数调用写成 <code>greet</code> 忘了加 <code>()</code></td>
+<td>拿到的是函数本身而不是返回值</td>
+<td>调用时写 <code>greet(&quot;小明&quot;)</code></td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：脚本的两种放置方式；<code>let</code> / <code>const</code>；基本数据类型；算术、比较、逻辑运算符与字符串拼接；<code>if</code>、<code>for</code>、<code>forEach</code>、函数与箭头函数；<code>console.log</code> / <code>alert</code>；<code>querySelector</code>、<code>textContent</code>、<code>innerHTML</code>、<code>style</code>、<code>addEventListener</code>；初学常见错误。</p>
+<p><strong>未覆盖（留给后续）</strong>：数组常用方法（<code>map</code> / <code>filter</code> / <code>push</code>）；对象的读写与遍历；事件对象与常见事件；<code>JSON</code>；异步 <code>Promise</code> / <code>async</code>；模块化与调试技巧。HTML、CSS、JS 三条主线的基础语法到此已收集完，后续可再补一篇 JavaScript 常用进阶写法。</p>
+</article>
+    </div>
+</body>
+
+</html>

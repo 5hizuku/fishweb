@@ -1130,7 +1130,7 @@ nav ul li .nav-tool-empty:hover {
     list-style: none;
     margin: 0;
     padding: 6px;
-    max-height: 17rem;
+    max-height: 22rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -1387,7 +1387,7 @@ nav ul li .nav-tool-empty:hover {
     }
 
     .post-tree {
-        max-height: 15rem;
+        max-height: 18rem;
     }
 
     .post-reader-bar {

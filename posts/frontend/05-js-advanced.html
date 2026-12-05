@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>05 JavaScript 常用进阶写法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>05 JavaScript 常用进阶写法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>上一篇（04）已经讲完变量、数据类型、运算符、语句和 DOM 基础。这一篇补上日常写页面最常碰到的进阶写法：<strong>数组方法、对象操作、事件细节、JSON、异步入门</strong>。仍然只记最常用的写法，冷门 API 不展开。</p>
+<h2>2. 数组常用方法</h2>
+<p>数组回顾：<code>[1, 2, 3]</code>，下标从 <code>0</code> 开始，<code>length</code> 是元素个数。</p>
+<h3>增删：<code>push</code> / <code>pop</code></h3>
+<pre><code class="language-js">const fruits = [&quot;苹果&quot;, &quot;香蕉&quot;, &quot;橙子&quot;];
+
+fruits.push(&quot;葡萄&quot;); // 末尾追加，返回新长度
+fruits.pop();        // 末尾删除并返回被删的元素
+</code></pre>
+<h3>遍历：<code>forEach</code></h3>
+<pre><code class="language-js">fruits.forEach(function (item, index) {
+  console.log(index, item);
+});
+</code></pre>
+<h3>变换：<code>map</code></h3>
+<p>逐个加工原数组的每一项，<strong>返回一个新数组</strong>，不改原数组：</p>
+<pre><code class="language-js">const lengths = fruits.map(function (item) {
+  return item.length;
+});
+
+// 箭头函数简写
+const upper = fruits.map((item) =&gt; item.toUpperCase());
+</code></pre>
+<h3>过滤：<code>filter</code></h3>
+<p>留下满足条件的项，返回新数组：</p>
+<pre><code class="language-js">const big = fruits.filter(function (item) {
+  return item.length &gt; 1;
+});
+</code></pre>
+<h3>查找：<code>find</code> / <code>includes</code></h3>
+<pre><code class="language-js">const found = fruits.find(function (item) {
+  return item === &quot;香蕉&quot;;
+}); // 找到第一个匹配项；找不到返回 undefined
+
+const has = fruits.includes(&quot;苹果&quot;); // 布尔值：是否包含某项
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>push</code></td>
+<td>末尾追加元素</td>
+<td>新长度</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>删除末尾元素</td>
+<td>被删的元素</td>
+</tr>
+<tr>
+<td><code>forEach</code></td>
+<td>遍历每一项</td>
+<td>无返回</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>逐项变换</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>按条件过滤</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td>找第一个匹配项</td>
+<td>该项或 <code>undefined</code></td>
+</tr>
+<tr>
+<td><code>includes</code></td>
+<td>判断是否包含</td>
+<td><code>true</code> / <code>false</code></td>
+</tr>
+</tbody></table>
+<p>注意：<code>map</code>、<code>filter</code> 返回的是<strong>新数组</strong>，要用变量接住；它们不会改动原来的数组。</p>
+<h2>3. 对象操作</h2>
+<h3>读、改、加</h3>
+<pre><code class="language-js">const user = { name: &quot;小明&quot;, age: 16 };
+
+user.age = 17;        // 改已有属性
+user.city = &quot;青海&quot;;   // 新增属性
+const n = user.name;  // 读属性
+</code></pre>
+<p>键名不确定时，用方括号读取动态键：</p>
+<pre><code class="language-js">const key = &quot;name&quot;;
+console.log(user[key]); // 等价于 user[&quot;name&quot;]
+</code></pre>
+<h3>遍历对象</h3>
+<pre><code class="language-js">Object.keys(user).forEach(function (k) {
+  console.log(k, user[k]);
+});
+
+Object.values(user);   // 所有值组成的数组
+Object.entries(user);  // [键, 值] 对组成的数组
+</code></pre>
+<h3>常用简写</h3>
+<p>属性名和变量同名时可以省略重复写：</p>
+<pre><code class="language-js">const name = &quot;小明&quot;;
+const age = 16;
+
+const user = { name, age }; // 等价于 { name: name, age: age }
+</code></pre>
+<p>对象里的方法也可以简写：</p>
+<pre><code class="language-js">const user = {
+  name: &quot;小明&quot;,
+  sayHi() {
+    console.log(&quot;你好，我是&quot; + this.name);
+  }
+};
+</code></pre>
+<h2>4. 事件对象与常见事件</h2>
+<p><code>addEventListener</code> 的回调会收到一个事件对象 <code>event</code>：</p>
+<pre><code class="language-js">btn.addEventListener(&quot;click&quot;, function (event) {
+  console.log(event.type);    // &quot;click&quot;
+  console.log(event.target);  // 实际被点到的元素
+});
+</code></pre>
+<h3>常见事件名</h3>
+<table>
+<thead>
+<tr>
+<th>事件名</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>click</code></td>
+<td>鼠标点击</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>输入框内容变化时实时触发</td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>输入框失去焦点或选项改变后触发</td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>表单提交时触发</td>
+</tr>
+<tr>
+<td><code>mouseover</code> / <code>mouseout</code></td>
+<td>鼠标移入 / 移出元素</td>
+</tr>
+<tr>
+<td><code>keydown</code></td>
+<td>按下键盘按键时</td>
+</tr>
+</tbody></table>
+<h3>读取输入框的值</h3>
+<pre><code class="language-js">const input = document.querySelector(&quot;input&quot;);
+
+input.addEventListener(&quot;input&quot;, function (event) {
+  console.log(event.target.value); // 输入框当前内容
+});
+</code></pre>
+<h3>阻止默认行为</h3>
+<p>链接跳转、表单提交等浏览器默认动作，可以用 <code>preventDefault()</code> 阻止：</p>
+<pre><code class="language-js">form.addEventListener(&quot;submit&quot;, function (event) {
+  event.preventDefault(); // 阻止表单刷新页面
+});
+</code></pre>
+<p>区分两个常用属性：</p>
+<ul>
+<li><code>event.target</code>：实际触发事件的元素（可能是子元素）</li>
+<li><code>event.currentTarget</code>：绑定了监听器的那个元素</li>
+</ul>
+<h2>5. JSON</h2>
+<p>JSON 是前后端传数据最常用的文本格式。对象和 JSON 字符串之间用两个方法互转：</p>
+<pre><code class="language-js">const user = { name: &quot;小明&quot;, age: 16 };
+
+const text = JSON.stringify(user); // 对象 -&gt; JSON 字符串
+const obj = JSON.parse(text);      // JSON 字符串 -&gt; 对象
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>JSON 里的键必须用双引号，字符串也用双引号</li>
+<li><code>JSON.parse</code> 遇到非法字符串会抛错，解析前先判空</li>
+<li>常配合 <code>localStorage</code> 保存页面数据：</li>
+</ul>
+<pre><code class="language-js">localStorage.setItem(&quot;user&quot;, JSON.stringify(user));
+
+const saved = localStorage.getItem(&quot;user&quot;);
+const user2 = saved ? JSON.parse(saved) : null;
+</code></pre>
+<h2>6. 异步入门</h2>
+<p>像请求接口、读文件这类操作不会立刻完成，如果一直等它，页面就会卡住。异步就是「先继续做别的，结果回来后再处理」。</p>
+<h3>Promise</h3>
+<p>Promise 表示一个「将来才会有结果」的操作：</p>
+<pre><code class="language-js">fetch(&quot;/api/users&quot;)
+  .then(function (response) {
+    return response.json();
+  })
+  .then(function (data) {
+    console.log(data);
+  });
+</code></pre>
+<h3>async / await</h3>
+<p><code>async</code> 标记一个异步函数，<code>await</code> 等待一个 Promise 有结果再往下走，写法比链式 <code>.then</code> 更直观：</p>
+<pre><code class="language-js">async function loadUsers() {
+  const response = await fetch(&quot;/api/users&quot;);
+  const data = await response.json();
+  console.log(data);
+}
+</code></pre>
+<p>注意：</p>
+<ul>
+<li><code>await</code> 只能写在 <code>async</code> 函数里面</li>
+<li>可能失败的异步操作用 <code>try ... catch</code> 捕获错误：</li>
+</ul>
+<pre><code class="language-js">async function loadUsers() {
+  try {
+    const response = await fetch(&quot;/api/users&quot;);
+    const data = await response.json();
+    console.log(data);
+  } catch (error) {
+    console.log(&quot;加载失败&quot;, error);
+  }
+}
+</code></pre>
+<p>初学阶段先认得这套结构、能读懂别人写的异步代码即可。</p>
+<h2>7. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>map</code> / <code>filter</code> 结果没接住</td>
+<td>以为原数组被改了</td>
+<td>用新变量接收返回的新数组</td>
+</tr>
+<tr>
+<td>动态键用 <code>user.key</code> 读取</td>
+<td>当成了字面键名</td>
+<td>用 <code>user[key]</code> 方括号写法</td>
+</tr>
+<tr>
+<td><code>JSON.parse(null)</code> 直接解析</td>
+<td>空值解析报错</td>
+<td>解析前先判断是否为空</td>
+</tr>
+<tr>
+<td><code>await</code> 写在普通函数里</td>
+<td>语法错误</td>
+<td>放进 <code>async function</code></td>
+</tr>
+<tr>
+<td>分不清 <code>target</code> 和 <code>currentTarget</code></td>
+<td>取错元素</td>
+<td><code>target</code> 是实际触发元素，<code>currentTarget</code> 是绑监听的元素</td>
+</tr>
+<tr>
+<td>表单提交后页面直接刷新</td>
+<td>没拦默认行为</td>
+<td>回调里加 <code>event.preventDefault()</code></td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>push</code> / <code>pop</code> / <code>forEach</code> / <code>map</code> / <code>filter</code> / <code>find</code> / <code>includes</code>；对象读写、动态键、<code>Object.keys/values/entries</code>、对象与方法简写；事件对象 <code>event</code>、常见事件、输入取值、<code>preventDefault</code>；<code>JSON.stringify</code> / <code>JSON.parse</code> 与 <code>localStorage</code> 搭配；Promise 与 <code>async/await</code> 入门、<code>try/catch</code>。</p>
+<p><strong>未覆盖（留给后续）</strong>：<code>reduce</code> / <code>sort</code> / <code>flat</code> 等数组方法；<code>class</code> 类与继承；模块化 <code>import</code> / <code>export</code>；正则表达式；更多浏览器存储与接口细节；断点调试技巧。</p>
+</article>
+    </div>
+</body>
+
+</html>

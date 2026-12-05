@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12 CSS 进阶写法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>12 CSS 进阶写法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>02、03、08 已经覆盖 CSS 基础、布局常用写法和 Grid / 媒体查询 / 过渡动画入门，09 讲过 CSS 变量和伪元素。这一篇继续往深走一层，全部是<strong>日常写页面真正会用到的 CSS</strong>：选择器进阶、Grid 精细布局、响应式细节与流体尺寸、动画进阶、常用组件样式速查。</p>
+<p>本篇内容比前几篇更密，建议按小节逐段配着代码试。</p>
+<h2>2. 选择器进阶</h2>
+<p>02 只讲了标签、类、id 和简单组合。下面这些在真实页面里出现频率很高。</p>
+<h3>组合关系</h3>
+<pre><code class="language-css">/* 后代：list 里任意层级的 li 都命中 */
+.list li { color: #333; }
+
+/* 子元素：只管 list 的直接子级 li */
+.list &gt; li { padding: 6px 0; }
+
+/* 相邻兄弟：紧跟在 h2 后面的那一个 p */
+h2 + p { margin-top: 8px; }
+
+/* 一般兄弟：h2 后面所有同级 p */
+h2 ~ p { line-height: 1.7; }
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>A B</code></td>
+<td>后代元素（空格）</td>
+</tr>
+<tr>
+<td><code>A &gt; B</code></td>
+<td>直接子元素</td>
+</tr>
+<tr>
+<td><code>A + B</code></td>
+<td>下一个相邻兄弟</td>
+</tr>
+<tr>
+<td><code>A ~ B</code></td>
+<td>后面所有同级兄弟</td>
+</tr>
+</tbody></table>
+<h3>结构位置伪类</h3>
+<pre><code class="language-css">li:first-child { font-weight: bold; }
+li:last-child { border-bottom: none; }
+
+li:nth-child(2n) { background: #f7f7f7; }   /* 偶数行，表格斑马纹常用 */
+li:nth-child(odd) { background: #fff; }     /* 奇数行 */
+
+li:not(:last-child) { margin-bottom: 8px; } /* 除最后一个之外都加间距 */
+</code></pre>
+<h3><code>:is</code> 与 <code>:where</code></h3>
+<p>一处同时选中多个条件，少写重复：</p>
+<pre><code class="language-css">/* 旧的重复写法 */
+h1 { color: #08c; }
+h2 { color: #08c; }
+h3 { color: #08c; }
+
+/* 合并写法 */
+:is(h1, h2, h3) { color: #08c; }
+</code></pre>
+<p><code>:where</code> 用法一样，区别是它的<strong>优先级恒为 0</strong>，适合写不易被覆盖的基础样式。</p>
+<h3>属性选择器与表单状态</h3>
+<pre><code class="language-css">input[type=&quot;text&quot;] { border: 1px solid #ccc; }
+
+a[target=&quot;_blank&quot;]::after { content: &quot; ↗&quot;; }
+
+input:focus { outline: 2px solid #08c; }
+input:disabled { background: #f2f2f2; color: #999; }
+input:checked + label { color: #08c; }
+</code></pre>
+<ul>
+<li><code>:focus</code>：获得焦点时</li>
+<li><code>:disabled</code>：被禁用时</li>
+<li><code>:checked</code>：单选/复选框选中时，可配合相邻兄弟选择器改变旁边文字样式</li>
+</ul>
+<h3>优先级提醒</h3>
+<p>优先级从高到低：行内样式 &gt; <code>id</code> &gt; <code>class</code> / 属性 / 伪类 &gt; 标签 &gt; 通配符。同优先级时<strong>后写的覆盖先写的</strong>。不要靠堆 <code>!important</code> 解决问题，优先想清楚是选择器写得过重。</p>
+<h2>3. Grid 精细布局</h2>
+<p>08 讲了 <code>repeat</code>、<code>1fr</code>、<code>gap</code>、跨列，这里补显式线号、命名区域和自适应列数。</p>
+<h3>按列线号显式摆放</h3>
+<p>网格的列线从 1 开始编号，<code>grid-column: 1 / 3</code> 表示「从第 1 条线到第 3 条线」，也就是占两列：</p>
+<pre><code class="language-css">.wrap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.item-a { grid-column: 1 / 3; }  /* 占第 1、2 列 */
+.item-b { grid-column: 3 / 5; }  /* 占第 3、4 列 */
+.item-c { grid-row: 2; }         /* 固定放到第 2 行 */
+</code></pre>
+<p>也可以用 <code>span</code> 写法表示跨度：<code>grid-column: span 2</code>。</p>
+<h3><code>grid-template-areas</code> 命名区域</h3>
+<p>整页分区不用一堆定位，直接给区域起名字：</p>
+<pre><code class="language-css">.layout {
+  display: grid;
+  height: 100vh;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: 60px 1fr 40px;
+  grid-template-areas:
+    &quot;header header&quot;
+    &quot;sidebar main&quot;
+    &quot;footer footer&quot;;
+  gap: 12px;
+}
+
+.layout .header { grid-area: header; }
+.layout .sidebar { grid-area: sidebar; }
+.layout .main { grid-area: main; }
+.layout .footer { grid-area: footer; }
+</code></pre>
+<p>规则：每个区域用一个连续的词组成矩形块，<code>.</code> 表示留空。</p>
+<h3>自适应列数：<code>auto-fit</code> 与 <code>minmax</code></h3>
+<p>不写死列数，让卡片自己排：</p>
+<pre><code class="language-css">.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+</code></pre>
+<ul>
+<li><code>minmax(180px, 1fr)</code>：每列最窄 180px，空间富余时按 <code>1fr</code> 一起放大</li>
+<li><code>auto-fit</code>：自动算列数，并让已有卡片撑满整行</li>
+<li><code>auto-fill</code>：同样自动算列数，但<strong>保留空轨道</strong>，卡片不会被撑宽</li>
+</ul>
+<p>一句话区分：想要卡片铺满整行用 <code>auto-fit</code>，想要固定卡片宽度、右侧留白用 <code>auto-fill</code>。</p>
+<h3>隐式行与整体对齐</h3>
+<pre><code class="language-css">.card-list {
+  grid-auto-rows: 120px;    /* 没显式定义的行，统一高度 */
+  justify-content: center;  /* 整个网格在容器里水平居中 */
+  align-content: center;    /* 整体垂直居中 */
+  place-items: center;      /* 同时设置 justify-items 与 align-items */
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>justify-items</code> / <code>align-items</code></td>
+<td>网格内<strong>每个子项</strong>自己在格子里怎么对齐</td>
+</tr>
+<tr>
+<td><code>justify-content</code> / <code>align-content</code></td>
+<td><strong>整个网格</strong>在容器里怎么摆</td>
+</tr>
+</tbody></table>
+<p>这两个容易混：<code>items</code> 管格子内部，<code>content</code> 管整个网格。</p>
+<h2>4. 响应式与流体尺寸</h2>
+<p>08 只写了断点写法，这里补「不靠断点也能自适应」的写法。</p>
+<h3>流体字号与间距：<code>clamp</code></h3>
+<pre><code class="language-css">h1 {
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.section {
+  padding: clamp(16px, 4vw, 48px);
+}
+</code></pre>
+<p><code>clamp(最小值, 理想值, 最大值)</code>：理想值随视口变化，但不越过上下限。比写三个媒体查询干净得多。</p>
+<p>还有两个单边限制：</p>
+<pre><code class="language-css">.box { width: min(90%, 720px); }  /* 不超过 720px，同时最多占 90% */
+.box { width: max(320px, 50%); }  /* 至少 320px */
+</code></pre>
+<h3>响应式图片（必写三条）</h3>
+<pre><code class="language-css">img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+</code></pre>
+<ul>
+<li><code>max-width: 100%</code>：图片不会撑破容器</li>
+<li><code>height: auto</code>：宽度变化时高度按比例跟随，不变形</li>
+<li><code>display: block</code>：去掉图片底部的行内空隙</li>
+</ul>
+<p>固定比例的图片框用 <code>object-fit</code> 控制裁剪方式：</p>
+<pre><code class="language-css">.thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;   /* 固定 16:9 比例，不需要 padding 撑高技巧 */
+  object-fit: cover;      /* 铺满并裁掉多余部分 */
+  border-radius: 8px;
+}
+
+.thumb-contain { object-fit: contain; } /* 完整显示，可能留白 */
+</code></pre>
+<h3>断点组合与用户偏好</h3>
+<pre><code class="language-css">/* 只在平板区间生效 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sidebar { display: none; }
+}
+
+/* 深色模式 */
+@media (prefers-color-scheme: dark) {
+  body { background: #111; color: #eee; }
+}
+
+/* 用户在系统里要求减少动画时，关掉动画 */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</code></pre>
+<p><code>prefers-reduced-motion</code> 是好习惯，对晕动敏感的用户更友好。</p>
+<h3>文字溢出与截断</h3>
+<p>单行省略号：</p>
+<pre><code class="language-css">.title {
+  max-width: 100%;
+  white-space: nowrap;      /* 不换行 */
+  overflow: hidden;         /* 超出裁掉 */
+  text-overflow: ellipsis;  /* 末尾显示省略号 */
+}
+</code></pre>
+<p>多行截断（常用于卡片简介）：</p>
+<pre><code class="language-css">.desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;    /* 最多两行 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+</code></pre>
+<p>注意：单行省略必须同时具备三个属性，少一个都不生效。</p>
+<h2>5. 动画进阶</h2>
+<p>08 讲了 <code>transition</code> 和单段 <code>@keyframes</code>，这里补多帧、延时、方向、填充和暂停。</p>
+<h3>百分比多帧关键帧</h3>
+<pre><code class="language-css">@keyframes bounce {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(-14px); }
+  70%  { transform: translateY(4px); }
+  100% { transform: translateY(0); }
+}
+
+.ball {
+  animation: bounce 0.8s ease-in-out infinite;
+}
+</code></pre>
+<p>百分比写法比 <code>from</code> / <code>to</code> 灵活，能控制中间节奏。</p>
+<h3><code>animation</code> 各个子属性</h3>
+<pre><code class="language-css">.toast {
+  animation-name: fadeUp;
+  animation-duration: 0.4s;
+  animation-delay: 0.2s;
+  animation-timing-function: ease;
+  animation-iteration-count: 1;      /* 数字表示播放几次，infinite 表示一直循环 */
+  animation-direction: alternate;    /* 来回播放；normal 是每次从头 */
+  animation-fill-mode: both;         /* 播放前后都保留首尾帧样式 */
+  animation-play-state: running;     /* paused 可暂停 */
+}
+</code></pre>
+<p>简写顺序（名称必须存在，其余按习惯排）：</p>
+<pre><code class="language-css">.toast {
+  animation: fadeUp 0.4s ease 0.2s 1 alternate both;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>子属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>animation-delay</code></td>
+<td>延迟多久开始</td>
+</tr>
+<tr>
+<td><code>animation-iteration-count</code></td>
+<td>播放次数</td>
+</tr>
+<tr>
+<td><code>animation-direction</code></td>
+<td>每次播放的方向</td>
+</tr>
+<tr>
+<td><code>animation-fill-mode</code></td>
+<td>播放前后是否保留首尾帧</td>
+</tr>
+<tr>
+<td><code>animation-play-state</code></td>
+<td>运行还是暂停</td>
+</tr>
+</tbody></table>
+<p><code>fill-mode: both</code> 最常用：动画结束停在最后一帧，不会「闪回」原样。</p>
+<h3>用 <code>steps()</code> 做逐格效果</h3>
+<pre><code class="language-css">@keyframes typing {
+  from { width: 0; }
+  to   { width: 8ch; }
+}
+
+.typing {
+  width: 8ch;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typing 1.6s steps(8) forwards;
+}
+</code></pre>
+<p><code>steps(8)</code> 让宽度分 8 次跳变而不是平滑过渡，就有了打字机效果。</p>
+<h3>过渡的细粒度控制</h3>
+<pre><code class="language-css">.btn {
+  transition-property: background-color, transform;
+  transition-duration: 0.25s, 0.15s;  /* 对应上面两个属性，各自时长 */
+  transition-delay: 0s, 0.1s;
+  transition-timing-function: ease, ease-out;
+}
+</code></pre>
+<p>简写时用逗号分隔多组：</p>
+<pre><code class="language-css">.btn {
+  transition: background-color 0.25s ease, transform 0.15s ease-out 0.1s;
+}
+</code></pre>
+<p>只给个别属性加过渡，比 <code>all</code> 更可控，避免布局属性被意外补间。</p>
+<h2>6. 常用组件样式速查</h2>
+<p>这一节是「写了就能用」的片段，按自己项目改颜色和圆角即可。</p>
+<h3>居中三种写法</h3>
+<pre><code class="language-css">/* 1. Flex：最推荐 */
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 2. Grid：一行搞定 */
+.center {
+  display: grid;
+  place-items: center;
+}
+
+/* 3. 绝对定位：弹窗、遮罩层常用 */
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+</code></pre>
+<h3>按钮</h3>
+<pre><code class="language-css">.btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover { background: #f2f2f2; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary {
+  background: #08c;
+  border-color: #08c;
+  color: #fff;
+}
+</code></pre>
+<p><code>cursor: not-allowed</code> 让禁用态在鼠标上也有反馈。</p>
+<h3>卡片</h3>
+<pre><code class="language-css">.card {
+  padding: 16px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+</code></pre>
+<h3>吸顶导航</h3>
+<p>03 提过 <code>sticky</code>，这里给出完整可用写法：</p>
+<pre><code class="language-css">.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+}
+
+.page {
+  overflow: visible; /* 父级不要设 overflow: hidden，否则吸顶会失效 */
+}
+</code></pre>
+<p><code>sticky</code> 失效最常见的原因是父级写了 <code>overflow: hidden</code> / <code>auto</code>。</p>
+<h3>一行多元素两端对齐</h3>
+<pre><code class="language-css">.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+</code></pre>
+<p><code>space-between</code> 加 <code>gap</code>，左侧一组、右侧一组自动分开，比手动调 margin 稳。</p>
+<h2>7. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>justify-items</code> 与 <code>justify-content</code> 混用</td>
+<td>整体没居中或子项没居中</td>
+<td><code>items</code> 管子项、<code>content</code> 管整个网格</td>
+</tr>
+<tr>
+<td><code>auto-fill</code> 以为是 <code>auto-fit</code></td>
+<td>卡片没铺满，右侧有空白</td>
+<td>需要撑满用 <code>auto-fit</code></td>
+</tr>
+<tr>
+<td>图片只设 <code>width: 100%</code></td>
+<td>宽高比失真</td>
+<td>配 <code>height: auto</code></td>
+</tr>
+<tr>
+<td><code>max-width</code> 漏写导致图片撑破容器</td>
+<td>移动端横向溢出</td>
+<td><code>img { max-width: 100%; }</code></td>
+</tr>
+<tr>
+<td>单行省略少了某个属性</td>
+<td>不出现省略号</td>
+<td><code>overflow</code>、<code>text-overflow</code>、<code>white-space</code> 三个都要</td>
+</tr>
+<tr>
+<td>吸顶导航不生效</td>
+<td>父级有 <code>overflow</code></td>
+<td>去掉父级 <code>overflow: hidden</code></td>
+</tr>
+<tr>
+<td>动画结束又弹回原位</td>
+<td>漏了填充模式</td>
+<td><code>animation-fill-mode: both</code></td>
+</tr>
+<tr>
+<td>过渡写 <code>all</code></td>
+<td>布局属性也被补间，卡顿</td>
+<td>只写需要过渡的具体属性</td>
+</tr>
+<tr>
+<td><code>transition</code> 写在 <code>:hover</code> 里</td>
+<td>移出时无过渡</td>
+<td>写在元素基础状态上</td>
+</tr>
+<tr>
+<td>用 <code>!important</code> 压制样式</td>
+<td>维护困难</td>
+<td>检查选择器优先级是否过重</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：组合选择器（后代/子/兄弟）、<code>nth-child</code>、<code>not</code>、<code>is</code> / <code>where</code>、属性选择器与表单状态伪类、优先级规则；Grid 列线显式摆放、<code>grid-template-areas</code>、<code>auto-fit</code> / <code>auto-fill</code> + <code>minmax</code>、<code>grid-auto-rows</code>、<code>items</code> 与 <code>content</code> 区别；<code>clamp</code> / <code>min</code> / <code>max</code>、响应式图片三件套、<code>object-fit</code>、<code>aspect-ratio</code>、断点组合、<code>prefers-color-scheme</code>、<code>prefers-reduced-motion</code>、单行与多行文本截断；多帧关键帧、<code>animation</code> 各子属性与简写、<code>steps()</code> 打字机、过渡的细粒度控制；居中、按钮、卡片、吸顶导航、两端对齐组件写法。</p>
+<p><strong>未覆盖（留给后续）</strong>：CSS 预处理（Sass / Less 嵌套与混入）；容器查询 <code>@container</code>；<code>grid</code> 子网格 <code>subgrid</code>；复杂多列排版与图文混排；SVG 复杂路径；canvas 动画与像素操作；以及 JS 深入专题（正则捕获组与 <code>replace</code>、原型链、<code>Promise.all</code>、框架与工程化）。</p>
+</article>
+    </div>
+</body>
+
+</html>

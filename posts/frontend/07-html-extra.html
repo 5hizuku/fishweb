@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>07 HTML 补充写法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>07 HTML 补充写法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>01 已经讲过文档骨架、文本标签、列表、表格、链接图片和基础表单。这一篇补齐当时留下的 HTML 基础内容：<strong>语义化标签、多媒体（音频 / 视频）、<code>iframe</code> 内嵌页面、表单的 <code>name</code> 与提交细节</strong>。</p>
+<h2>2. 语义化标签</h2>
+<h3>为什么要用语义标签</h3>
+<p>不要整页都用 <code>&lt;div&gt;</code> 堆区块。有含义的标签能让读屏软件、搜索引擎和后续维护的人更快看懂结构；外观仍然交给 CSS。</p>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>header</code></td>
+<td>页头，或某个区块的头部</td>
+</tr>
+<tr>
+<td><code>nav</code></td>
+<td>导航链接区域</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>页面主体内容，一页只放一个</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>按主题分组的一块内容</td>
+</tr>
+<tr>
+<td><code>article</code></td>
+<td>独立完整的内容，如一篇文章、一张卡片</td>
+</tr>
+<tr>
+<td><code>aside</code></td>
+<td>侧边栏或与主体相关的附加内容</td>
+</tr>
+<tr>
+<td><code>footer</code></td>
+<td>页脚，或某个区块的底部</td>
+</tr>
+</tbody></table>
+<h3>页面结构示例</h3>
+<pre><code class="language-html">&lt;body&gt;
+  &lt;header&gt;
+    &lt;span&gt;网站名&lt;/span&gt;
+    &lt;nav&gt;
+      &lt;a href=&quot;#home&quot;&gt;首页&lt;/a&gt;
+      &lt;a href=&quot;#news&quot;&gt;新闻&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;h1&gt;文章标题&lt;/h1&gt;
+      &lt;p&gt;正文内容……&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;aside&gt;相关链接&lt;/aside&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;版权信息&lt;/footer&gt;
+&lt;/body&gt;
+</code></pre>
+<p>注意：语义标签默认没有特殊视觉样式，长得和 <code>div</code> 一样；纯布局分组仍然可以用 <code>div</code>。</p>
+<h2>3. 多媒体：<code>audio</code> 与 <code>video</code></h2>
+<h3>基本写法</h3>
+<pre><code class="language-html">&lt;audio src=&quot;demo.mp3&quot; controls loop&gt;&lt;/audio&gt;
+
+&lt;video src=&quot;demo.mp4&quot; controls width=&quot;640&quot; poster=&quot;cover.jpg&quot;&gt;&lt;/video&gt;
+</code></pre>
+<p>常用属性：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>controls</code></td>
+<td>显示播放 / 暂停等控件，不写就没有按钮</td>
+</tr>
+<tr>
+<td><code>loop</code></td>
+<td>播放结束后循环</td>
+</tr>
+<tr>
+<td><code>muted</code></td>
+<td>默认静音</td>
+</tr>
+<tr>
+<td><code>autoplay</code></td>
+<td>自动播放（多数浏览器会限制带声音的自动播放）</td>
+</tr>
+<tr>
+<td><code>poster</code></td>
+<td>视频播放前显示的封面图（仅视频）</td>
+</tr>
+<tr>
+<td><code>width</code> / <code>height</code></td>
+<td>显示尺寸</td>
+</tr>
+</tbody></table>
+<h3>多种格式备选</h3>
+<pre><code class="language-html">&lt;video controls width=&quot;640&quot;&gt;
+  &lt;source src=&quot;demo.mp4&quot; type=&quot;video/mp4&quot;&gt;
+  &lt;source src=&quot;demo.webm&quot; type=&quot;video/webm&quot;&gt;
+  你的浏览器不支持视频播放。
+&lt;/video&gt;
+</code></pre>
+<p>浏览器按顺序识别第一个能播放的格式；标签里的文字是不支持时显示的提示。</p>
+<h2>4. <code>iframe</code> 内嵌页面</h2>
+<p><code>iframe</code> 可以把另一个网页嵌进当前页面的一块区域：</p>
+<pre><code class="language-html">&lt;iframe
+  src=&quot;https://example.com&quot;
+  width=&quot;800&quot;
+  height=&quot;500&quot;
+  title=&quot;示例页面说明&quot;&gt;
+&lt;/iframe&gt;
+</code></pre>
+<ul>
+<li><code>src</code>：要嵌入的页面地址</li>
+<li><code>title</code>：给读屏软件朗读的说明，建议填写</li>
+<li><code>width</code> / <code>height</code>：内嵌区域尺寸</li>
+<li>能不能被嵌入，还取决于对方站点的设置；初学了解基本写法即可</li>
+</ul>
+<h2>5. 表单 <code>name</code> 与提交细节</h2>
+<p>01 已经认识了输入控件，这里补充提交时数据怎么带上。</p>
+<h3><code>id</code> 和 <code>name</code> 的区别</h3>
+<ul>
+<li><code>id</code>：用于 <code>label for</code> 关联、CSS 选择器和 JS 选中元素</li>
+<li><code>name</code>：表单提交时按 <code>name=值</code> 发送给服务器；<strong>要提交的字段必须写 <code>name</code></strong></li>
+</ul>
+<h3>完整表单示例</h3>
+<pre><code class="language-html">&lt;form action=&quot;/submit&quot; method=&quot;post&quot;&gt;
+  &lt;label for=&quot;nick&quot;&gt;昵称&lt;/label&gt;
+  &lt;input id=&quot;nick&quot; name=&quot;nick&quot; type=&quot;text&quot; required&gt;
+
+  &lt;input type=&quot;radio&quot; name=&quot;gender&quot; value=&quot;male&quot;&gt; 男
+  &lt;input type=&quot;radio&quot; name=&quot;gender&quot; value=&quot;female&quot;&gt; 女
+
+  &lt;button type=&quot;submit&quot;&gt;提交&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<p>要点：</p>
+<ul>
+<li><code>action</code>：表单提交到哪个地址；<code>method</code>：提交方式，常用 <code>get</code> / <code>post</code></li>
+<li>一组单选按钮必须用<strong>同一个 <code>name</code></strong>，这样才会互斥</li>
+<li><code>value</code>：控件真正提交出去的值；<code>required</code>：必填校验</li>
+<li>按钮 <code>type</code>：<code>submit</code> 触发表单提交；<code>button</code> 只是普通按钮，不提交表单</li>
+<li>用 JS 收集数据时，先在提交事件里 <code>event.preventDefault()</code> 阻止默认刷新（写法见 05 篇）</li>
+</ul>
+<h2>6. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整页都用 <code>div</code> 分区块</td>
+<td>结构没有语义，读屏和维护都困难</td>
+<td>页头、导航、主体、页脚改用对应语义标签</td>
+</tr>
+<tr>
+<td><code>video</code> / <code>audio</code> 漏写 <code>controls</code></td>
+<td>用户看不到播放按钮</td>
+<td>需要手动播放就加上 <code>controls</code></td>
+</tr>
+<tr>
+<td><code>iframe</code> 没写 <code>title</code></td>
+<td>读屏软件无法说明内嵌内容</td>
+<td>补上 <code>title</code> 描述</td>
+</tr>
+<tr>
+<td>字段只写 <code>id</code> 不写 <code>name</code></td>
+<td>提交时该字段数据丢失</td>
+<td>要提交的输入框补 <code>name</code></td>
+</tr>
+<tr>
+<td>一组单选按钮 <code>name</code> 各不相同</td>
+<td>可以同时选中多个</td>
+<td>同组单选使用相同 <code>name</code></td>
+</tr>
+<tr>
+<td>表单里的普通按钮没写 <code>type</code></td>
+<td>默认按 <code>submit</code> 触发提交</td>
+<td>纯按钮写 <code>type=&quot;button&quot;</code></td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>header</code> / <code>nav</code> / <code>main</code> / <code>section</code> / <code>article</code> / <code>aside</code> / <code>footer</code> 语义标签及页面结构；<code>audio</code> / <code>video</code> 常用属性与多 <code>source</code> 备选；<code>iframe</code> 基本写法；表单 <code>name</code> 与 <code>id</code> 的区别、<code>action</code> / <code>method</code>、单选同名、<code>required</code>、按钮类型。</p>
+<p><strong>未覆盖（留给后续）</strong>：自定义表单校验与正则校验；其余 HTML5 输入类型细节；<code>canvas</code> / <code>svg</code> 入门；CSS Grid 网格、响应式 <code>@media</code> 媒体查询、过渡与动画（下一篇回补 CSS 遗留内容）。</p>
+</article>
+    </div>
+</body>
+
+</html>

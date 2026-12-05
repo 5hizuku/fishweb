@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08 CSS 补充写法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>08 CSS 补充写法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>03 已经讲过 <code>display</code>、Flex 弹性布局、<code>position</code> 定位、浮动和 <code>z-index</code>。这一篇补齐当时留下的 CSS 基础内容：<strong>Grid 网格布局、响应式 <code>@media</code> 媒体查询、过渡 <code>transition</code>、变换 <code>transform</code> 与 <code>@keyframes</code> 动画入门</strong>。</p>
+<h2>2. Grid 网格布局</h2>
+<h3>Grid 和 Flex 的区别</h3>
+<ul>
+<li>Flex 主要处理<strong>一行或一列</strong>的排列</li>
+<li>Grid 同时管理<strong>行和列</strong>两个方向，适合做卡片网格、整页分区</li>
+</ul>
+<h3>基本写法</h3>
+<pre><code class="language-html">&lt;div class=&quot;card-list&quot;&gt;
+  &lt;div class=&quot;card&quot;&gt;1&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;2&lt;/div&gt;
+  &lt;div class=&quot;card&quot;&gt;3&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<pre><code class="language-css">.card-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+</code></pre>
+<ul>
+<li><code>display: grid</code>：把容器变成网格容器</li>
+<li><code>grid-template-columns</code>：定义每一列的宽度</li>
+<li><code>1fr</code>：平分剩余空间（fr 是网格专用单位）</li>
+<li><code>repeat(3, 1fr)</code>：等价于写三遍 <code>1fr 1fr 1fr</code>，即三列等宽</li>
+<li><code>gap</code>：列与列、行与行之间的间距；也可用 <code>row-gap</code>、<code>column-gap</code> 分别设置</li>
+</ul>
+<h3>对齐与跨列</h3>
+<pre><code class="language-css">.card-list {
+  display: grid;
+  justify-items: center; /* 子项水平对齐 */
+  align-items: center;    /* 子项垂直对齐 */
+}
+
+.card-wide {
+  grid-column: span 2; /* 该子项横跨两列 */
+}
+</code></pre>
+<p>常用属性速查：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>grid-template-columns</code></td>
+<td>设置列的数量和宽度</td>
+</tr>
+<tr>
+<td><code>grid-template-rows</code></td>
+<td>设置行的高度</td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td>行列间距</td>
+</tr>
+<tr>
+<td><code>justify-items</code></td>
+<td>子项水平对齐方式</td>
+</tr>
+<tr>
+<td><code>align-items</code></td>
+<td>子项垂直对齐方式</td>
+</tr>
+<tr>
+<td><code>grid-column: span N</code></td>
+<td>子项横跨 N 列</td>
+</tr>
+</tbody></table>
+<h2>3. 响应式：<code>@media</code> 媒体查询</h2>
+<p>同一套 HTML，根据屏幕宽度切换不同样式。通常先写小屏（手机）的基础样式，再用断点逐层覆盖。</p>
+<pre><code class="language-css">.card-list {
+  grid-template-columns: 1fr; /* 手机：一列 */
+}
+
+@media (min-width: 768px) {
+  .card-list {
+    grid-template-columns: repeat(2, 1fr); /* 平板：两列 */
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-list {
+    grid-template-columns: repeat(3, 1fr); /* 桌面：三列 */
+  }
+}
+</code></pre>
+<h3>常用判断方式</h3>
+<ul>
+<li><code>min-width: 768px</code>：视口宽度<strong>大于等于</strong> 768px 时生效（从小到大叠加，最常用）</li>
+<li><code>max-width: 767px</code>：视口宽度<strong>小于等于</strong> 767px 时生效</li>
+<li>断点只是参考习惯：常见分界是手机 <code>&lt;768px</code>、平板 <code>768~1023px</code>、桌面 <code>≥1024px</code>，具体数值按项目定</li>
+</ul>
+<h3>别忘了 viewport</h3>
+<p>手机上正确缩放，需要在 HTML 的 <code>&lt;head&gt;</code> 里加：</p>
+<pre><code class="language-html">&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+</code></pre>
+<h2>4. <code>transition</code> 过渡</h2>
+<p>让属性变化平滑完成，而不是瞬间跳变，常用于悬停反馈：</p>
+<pre><code class="language-css">.btn {
+  background: #333;
+  transition: background 0.3s ease;
+}
+
+.btn:hover {
+  background: #08c;
+}
+</code></pre>
+<p>写法：<code>transition: 属性名 时长 缓动方式;</code></p>
+<ul>
+<li>属性名：要过渡哪个属性，写 <code>all</code> 表示所有可过渡属性</li>
+<li>时长：常用 <code>0.2s ~ 0.5s</code></li>
+<li>缓动方式：<code>ease</code>、<code>linear</code>、<code>ease-in-out</code></li>
+<li>过渡要写在<strong>基础状态</strong>的元素上；触发条件可以是 <code>:hover</code>、类名切换或 JS 改样式</li>
+</ul>
+<h2>5. <code>transform</code> 变换</h2>
+<p>对元素做位移、缩放、旋转、倾斜，只改变视觉呈现，不挤占文档流里的原有空间：</p>
+<pre><code class="language-css">.box {
+  transform: translate(10px, 20px); /* 向右 10px、向下 20px */
+  transform: scale(1.2);            /* 放大到 1.2 倍 */
+  transform: rotate(45deg);          /* 顺时针旋转 45 度 */
+}
+</code></pre>
+<p>多个变换可以写在一起：</p>
+<pre><code class="language-css">.box {
+  transform: translate(10px, 0) scale(1.1);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>translate(x, y)</code></td>
+<td>位移</td>
+</tr>
+<tr>
+<td><code>scale(倍数)</code></td>
+<td>缩放</td>
+</tr>
+<tr>
+<td><code>rotate(角度)</code></td>
+<td>旋转</td>
+</tr>
+<tr>
+<td><code>skew(角度)</code></td>
+<td>倾斜（了解即可）</td>
+</tr>
+</tbody></table>
+<h2>6. <code>@keyframes</code> 动画入门</h2>
+<p>过渡只处理一次状态变化；动画可以分多个阶段、重复播放。</p>
+<h3>定义关键帧</h3>
+<pre><code class="language-css">@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</code></pre>
+<p><code>from</code> 就是开始状态，<code>to</code> 是结束状态；需要中间过程时也可以用 <code>0%</code>、<code>50%</code>、<code>100%</code>。</p>
+<h3>应用到元素</h3>
+<pre><code class="language-css">.card {
+  animation: fadeUp 0.4s ease both;
+}
+</code></pre>
+<p>写法：<code>animation: 动画名 时长 缓动 填充模式;</code></p>
+<p>让动画一直循环：</p>
+<pre><code class="language-css">.spinner {
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</code></pre>
+<h2>7. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>二维卡片网格硬套 Flex</td>
+<td>一行排不下多行结构</td>
+<td>行列一起排用 Grid，一维排列用 Flex</td>
+</tr>
+<tr>
+<td>写了媒体查询但手机仍按桌面宽度缩放</td>
+<td>漏了 viewport 设置</td>
+<td><code>&lt;head&gt;</code> 加 <code>viewport</code> 元信息</td>
+</tr>
+<tr>
+<td><code>transition</code> 只写在 <code>:hover</code> 里</td>
+<td>离开时没有过渡效果</td>
+<td>过渡写在元素基础状态上</td>
+</tr>
+<tr>
+<td>以为 <code>transform</code> 会在文档流里占新位置</td>
+<td>后面的元素没挪开</td>
+<td>变换只改视觉，原空间仍然保留</td>
+</tr>
+<tr>
+<td><code>animation</code> 名字和 <code>@keyframes</code> 对不上</td>
+<td>动画不生效</td>
+<td>两处名称保持一致</td>
+</tr>
+<tr>
+<td>动画漏写时长</td>
+<td>变成瞬时完成</td>
+<td>补上 <code>animation</code> 的时长</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：Grid 的 <code>display</code>、<code>grid-template-columns</code>、<code>1fr</code>、<code>repeat</code>、<code>gap</code>、对齐与跨列；<code>@media</code> 的 <code>min-width</code> / <code>max-width</code>、常用断点与 <code>viewport</code>；<code>transition</code> 过渡；<code>transform</code> 的 <code>translate</code> / <code>scale</code> / <code>rotate</code>；<code>@keyframes</code> 与 <code>animation</code> 基础写法、循环播放。</p>
+<p><strong>未覆盖（留给后续）</strong>：Grid 按行号显式布局、<code>auto-fill</code> / <code>auto-fit</code>；复杂响应式（图片、字体适配）；多帧动画、延时与暂停；CSS 变量、伪元素、预处理写法。JS 深入专题（正则进阶、原型链、Promise 组合、框架与工程化）仍为可选续篇。</p>
+</article>
+    </div>
+</body>
+
+</html>

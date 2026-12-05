@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>09 前端基础拾遗</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>09 前端基础拾遗</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>01 ~ 08 已经覆盖 HTML、CSS、JavaScript 的主线基础。这一篇补几类仍是入门常用、但前面没有展开的写法：<strong>HTML5 常见输入类型与基础校验、CSS 变量、伪元素、SVG / canvas 入门</strong>。JS 的深入理论（原型链、框架工程化等）另列为可选续篇，本篇不展开。</p>
+<h2>2. HTML5 常见输入类型与基础校验</h2>
+<p>01 已经认识了基础输入控件，这里补充日常表单里常用的 <code>input</code> 类型：</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code> 取值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text</code></td>
+<td>单行文本</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>密码（掩码显示）</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>邮箱，自带基础格式校验</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>网址链接</td>
+</tr>
+<tr>
+<td><code>tel</code></td>
+<td>电话号码（格式校验较弱）</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>数字输入</td>
+</tr>
+<tr>
+<td><code>range</code></td>
+<td>滑块选择</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>取色器</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>日期选择</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>上传文件</td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>搜索框</td>
+</tr>
+</tbody></table>
+<h3>下拉选项与自动补全</h3>
+<pre><code class="language-html">&lt;select name=&quot;city&quot;&gt;
+  &lt;option value=&quot;&quot;&gt;请选择&lt;/option&gt;
+  &lt;option value=&quot;bj&quot;&gt;北京&lt;/option&gt;
+  &lt;option value=&quot;sh&quot;&gt;上海&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;datalist id=&quot;fruits&quot;&gt;
+  &lt;option value=&quot;苹果&quot;&gt;&lt;/option&gt;
+  &lt;option value=&quot;香蕉&quot;&gt;&lt;/option&gt;
+&lt;/datalist&gt;
+&lt;input list=&quot;fruits&quot; name=&quot;fruit&quot; placeholder=&quot;输入或选择水果&quot;&gt;
+</code></pre>
+<ul>
+<li><code>select</code> + <code>option</code>：固定下拉选项</li>
+<li><code>datalist</code>：给输入框提供候选提示，<code>input</code> 通过 <code>list</code> 关联它的 <code>id</code></li>
+</ul>
+<h3>基础校验属性</h3>
+<pre><code class="language-html">&lt;form&gt;
+  &lt;input type=&quot;email&quot; name=&quot;mail&quot; required placeholder=&quot;邮箱&quot;&gt;
+  &lt;input type=&quot;text&quot; name=&quot;code&quot; pattern=&quot;[0-9]{6}&quot; title=&quot;请输入六位数字&quot;&gt;
+  &lt;input type=&quot;number&quot; name=&quot;age&quot; min=&quot;0&quot; max=&quot;120&quot;&gt;
+  &lt;button type=&quot;submit&quot;&gt;提交&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>required</code></td>
+<td>必填，不填不能提交</td>
+</tr>
+<tr>
+<td><code>pattern</code></td>
+<td>用正则校验格式（正则写法见 06 篇）</td>
+</tr>
+<tr>
+<td><code>min</code> / <code>max</code></td>
+<td>数字或日期的上下限</td>
+</tr>
+<tr>
+<td><code>minlength</code> / <code>maxlength</code></td>
+<td>文本最短 / 最长长度</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>格式不符时的提示说明</td>
+</tr>
+</tbody></table>
+<p>校验不通过时，浏览器会给出默认提示；用 JS 做自定义错误提示属于后续专题。</p>
+<h2>3. CSS 变量（自定义属性）</h2>
+<p>把反复使用的颜色、间距抽到一处统一定义，方便整体修改：</p>
+<pre><code class="language-css">:root {
+  --main-color: #08c;
+  --gap: 16px;
+}
+
+.card {
+  color: var(--main-color);
+  gap: var(--gap);
+}
+</code></pre>
+<ul>
+<li>变量名必须以两个横杠开头：<code>--main-color</code></li>
+<li>引用写法：<code>var(--变量名)</code>，可带回退值：<code>var(--main-color, #333)</code></li>
+<li>定义在 <code>:root</code> 表示全局；写在某个选择器内，作用域只限于该元素及其后代</li>
+<li>换主题或改配色时，只改变量值，不用逐处替换</li>
+</ul>
+<h2>4. 伪元素 <code>::before</code> / <code>::after</code></h2>
+<p>伪元素不写在 HTML 里，由 CSS 自动生成在元素内容的前面或后面：</p>
+<pre><code class="language-css">.note::before {
+  content: &quot;※ &quot;;
+}
+
+.note::after {
+  content: &quot;&quot;;
+  display: block;
+}
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>伪元素必须写 <code>content</code> 属性，哪怕是空字符串 <code>&quot;&quot;</code>，否则不会显示</li>
+<li>双冒号 <code>::before</code> / <code>::after</code> 是<strong>伪元素</strong>；单冒号 <code>:hover</code>、<code>:first-child</code> 是<strong>伪类</strong>（02 篇讲过）</li>
+<li>常用来做小图标、装饰线条，不会往 HTML 里增加额外节点</li>
+</ul>
+<h2>5. SVG 与 canvas 入门</h2>
+<h3>SVG：矢量图形</h3>
+<p>用标签直接画图形，放大不会失真，适合图标、简单插图：</p>
+<pre><code class="language-html">&lt;svg width=&quot;120&quot; height=&quot;80&quot; viewBox=&quot;0 0 120 80&quot;&gt;
+  &lt;rect x=&quot;10&quot; y=&quot;10&quot; width=&quot;100&quot; height=&quot;60&quot; fill=&quot;#08c&quot;&gt;&lt;/rect&gt;
+  &lt;circle cx=&quot;60&quot; cy=&quot;40&quot; r=&quot;20&quot; fill=&quot;#ffffff&quot;&gt;&lt;/circle&gt;
+&lt;/svg&gt;
+</code></pre>
+<p>常用图形：<code>rect</code> 矩形、<code>circle</code> 圆、<code>line</code> 直线、<code>path</code> 路径；<code>fill</code> 填充色，<code>stroke</code> 描边色。</p>
+<h3>canvas：位图画布</h3>
+<p>一块画布，靠 JavaScript 逐像素绘制，适合游戏、动态图表：</p>
+<pre><code class="language-html">&lt;canvas id=&quot;board&quot; width=&quot;300&quot; height=&quot;150&quot;&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById(&quot;board&quot;).getContext(&quot;2d&quot;);
+  ctx.fillStyle = &quot;#08c&quot;;
+  ctx.fillRect(10, 10, 100, 60);
+&lt;/script&gt;
+</code></pre>
+<p>两者区别：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>特点</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SVG</td>
+<td>图形是标签，可以被选中和搜索，放大不失真</td>
+<td>图标、Logo、静态插图</td>
+</tr>
+<tr>
+<td>canvas</td>
+<td>由脚本逐像素绘制，依赖 JS 上下文</td>
+<td>动画、游戏、数据图表</td>
+</tr>
+</tbody></table>
+<p>初学先认得两种入口和基本写法即可。</p>
+<h2>6. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pattern</code> 写了正则但没写 <code>title</code></td>
+<td>校验失败时用户看不懂原因</td>
+<td>补上 <code>title</code> 说明要求</td>
+</tr>
+<tr>
+<td>伪元素漏写 <code>content</code></td>
+<td>伪元素根本不显示</td>
+<td>加上 <code>content</code>，没有内容也写空字符串</td>
+</tr>
+<tr>
+<td>变量名写成 <code>main-color</code></td>
+<td>不以 <code>--</code> 开头，不被识别</td>
+<td>定义为 <code>--main-color</code>，引用 <code>var(--main-color)</code></td>
+</tr>
+<tr>
+<td>放大 SVG 图标觉得发糊</td>
+<td>把矢量图当成了位图</td>
+<td>图标插图优先用 SVG</td>
+</tr>
+<tr>
+<td>没取上下文就往 canvas 绘图</td>
+<td>找不到绘图接口</td>
+<td>先 <code>getContext(&quot;2d&quot;)</code> 拿到 <code>ctx</code></td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：常用 <code>input</code> 类型、<code>select</code> / <code>datalist</code>、<code>required</code> / <code>pattern</code> / <code>min</code> / <code>max</code> 等基础校验；CSS 变量定义与 <code>var()</code> 引用；伪元素 <code>::before</code> / <code>::after</code>；SVG 基本图形与 canvas 入门，以及二者区别。</p>
+<p><strong>未覆盖（留给后续）</strong>：用 JS 做自定义表单校验与错误提示；SVG <code>path</code> 复杂路径；canvas 动画与像素操作；Grid 进阶、复杂响应式与动画进阶；JS 深入专题（正则捕获组与 <code>replace</code>、原型链、<code>Promise.all</code>、浏览器 <code>BOM</code>、框架与工程化）。</p>
+</article>
+    </div>
+</body>
+
+</html>

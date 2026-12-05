@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14 CSS 文字排版与遮罩混合进阶</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>14 CSS 文字排版与遮罩混合进阶</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>12、13 已经写过选择器进阶、Grid 精细布局、渐变阴影、<code>filter</code> 滤镜、<code>:has()</code>、<code>@container</code>、现代单位和滚动写法。这一篇继续补日常写页面还会用到的 CSS 细节：<strong>文字排版的常用属性、动画的多阶段与暂停、<code>mask</code> 遮罩、<code>mix-blend-mode</code> 混合模式、<code>subgrid</code> 子网格</strong>。</p>
+<p>和前几篇一样，先认常用写法，冷门参数不展开。</p>
+<h2>2. 文字排版常用属性</h2>
+<h3>换行与断词</h3>
+<pre><code class="language-css">.text {
+  overflow-wrap: break-word; /* 长单词/长 URL 放不下时才换行，不轻易拆词 */
+  word-break: normal;        /* 默认按语言规则断词 */
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>overflow-wrap</code></td>
+<td>内容溢出时是否允许在词内部断开，常用 <code>break-word</code></td>
+</tr>
+<tr>
+<td><code>word-break</code></td>
+<td>中文/英文/日文的断行规则，<code>keep-all</code> 表示不打断单词</td>
+</tr>
+<tr>
+<td><code>white-space</code></td>
+<td>控制空格和换行：<code>nowrap</code> 不换行、<code>pre</code> 保留空白</td>
+</tr>
+</tbody></table>
+<h3>避免标题出现孤词</h3>
+<pre><code class="language-css">.title {
+  text-wrap: balance; /* 两行标题字数尽量均分，不会最后一行只剩一个词 */
+}
+
+.article p {
+  text-wrap: pretty; /* 正文尽量避免末尾出现孤零零一行 */
+}
+</code></pre>
+<p><code>balance</code> 适合标题；<code>pretty</code> 适合长段落。这两个属性浏览器已普遍支持，不支持时会按默认排版，不会报错。</p>
+<h3>字距、词距与大小写</h3>
+<pre><code class="language-css">.tagline {
+  letter-spacing: 0.15em;  /* 字与字的间距，英文小标题常用 */
+  word-spacing: 0.3em;      /* 词与词的间距 */
+  text-transform: uppercase; /* 大小写：uppercase 全大写、lowercase 全小写、capitalize 首字母 */
+  text-decoration: underline;
+  text-decoration-color: #08c;
+  text-decoration-thickness: 2px;
+}
+</code></pre>
+<ul>
+<li><code>letter-spacing</code> 对中文也生效，做字间距拉开时常用</li>
+<li><code>text-transform</code> 只改变显示形式，不改写源码里的文字</li>
+<li>下划线的颜色、粗细可以单独控制，不必跟着文字颜色走</li>
+</ul>
+<h3>行高与行宽</h3>
+<pre><code class="language-css">.text {
+  line-height: 1.7;        /* 行高，建议正文 1.6 ~ 1.8 */
+  max-width: 68ch;         /* 限制一行字符数，阅读更舒适（ch 见 13 篇） */
+}
+</code></pre>
+<p>行高写倍数最稳妥，字号变化时行高跟着等比缩放。</p>
+<h2>3. 动画进阶：多阶段、延时、暂停</h2>
+<p>08、12 讲过 <code>@keyframes</code> 入门和基础过渡。这里补完整的动画控制属性。</p>
+<h3>百分比多阶段关键帧</h3>
+<pre><code class="language-css">@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.badge {
+  animation: pulse 2s ease-in-out 0.3s infinite alternate;
+}
+</code></pre>
+<h3>动画子属性速查</h3>
+<pre><code class="language-css">.badge {
+  animation-name: pulse;
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+  animation-delay: 0.3s;        /* 延时多久开始 */
+  animation-iteration-count: infinite; /* 次数：数字或 infinite */
+  animation-direction: alternate; /* normal 每次从头；alternate 来回播放 */
+  animation-fill-mode: both;    /* 播放前后都保留首尾帧 */
+  animation-play-state: running; /* paused 暂停，配合 JS 控制 */
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>常用取值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>animation-delay</code></td>
+<td>时长</td>
+<td>推迟开始时间</td>
+</tr>
+<tr>
+<td><code>animation-iteration-count</code></td>
+<td>数字 / <code>infinite</code></td>
+<td>播放几次</td>
+</tr>
+<tr>
+<td><code>animation-direction</code></td>
+<td><code>normal</code> / <code>alternate</code> / <code>reverse</code></td>
+<td>播放方向</td>
+</tr>
+<tr>
+<td><code>animation-fill-mode</code></td>
+<td><code>both</code> / <code>forwards</code> / <code>backwards</code></td>
+<td>首尾帧是否保留</td>
+</tr>
+<tr>
+<td><code>animation-play-state</code></td>
+<td><code>running</code> / <code>paused</code></td>
+<td>运行或暂停</td>
+</tr>
+</tbody></table>
+<p>简写顺序里，延时写在时长<strong>后面</strong>：<code>animation: 名称 时长 缓动 延时 次数 方向 填充模式;</code>。</p>
+<h3>用 JS 暂停 / 恢复</h3>
+<pre><code class="language-js">const badge = document.querySelector(&quot;.badge&quot;);
+
+badge.addEventListener(&quot;mouseenter&quot;, () =&gt; {
+  badge.style.animationPlayState = &quot;paused&quot;;
+});
+
+badge.addEventListener(&quot;mouseleave&quot;, () =&gt; {
+  badge.style.animationPlayState = &quot;running&quot;;
+});
+</code></pre>
+<h2>4. <code>mask</code> 遮罩</h2>
+<p><code>mask</code> 用一张图或一个渐变，把元素的一部分“擦掉”，常见于图片渐隐边缘、特殊形状头像。</p>
+<h3>渐变遮罩：图片底部淡出</h3>
+<pre><code class="language-css">.banner img {
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-size: cover;
+}
+</code></pre>
+<ul>
+<li>遮罩里不透明的地方显示，透明的地方隐藏</li>
+<li>用渐变做遮罩，就能做出从上到下逐渐隐去的效果</li>
+</ul>
+<h3>用图片做遮罩轮廓</h3>
+<pre><code class="language-css">.icon-img {
+  mask-image: url(shape.svg);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+</code></pre>
+<h3>多点遮罩</h3>
+<pre><code class="language-css">.hero {
+  mask-image:
+    radial-gradient(circle at 20% 20%, #000, transparent 50%),
+    radial-gradient(circle at 80% 80%, #000, transparent 50%);
+}
+</code></pre>
+<p>浏览器前缀提示：旧版 Safari 需要 <code>-webkit-mask-image</code> 写法；现代浏览器直接用 <code>mask-image</code>。</p>
+<h2>5. <code>mix-blend-mode</code> 混合模式</h2>
+<p>混合模式决定上层图层与下层图层颜色怎么叠在一起，做图片叠文字、双色叠加时常用。</p>
+<pre><code class="language-css">.layer {
+  mix-blend-mode: multiply;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>取值</th>
+<th>效果</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>normal</code></td>
+<td>直接覆盖（默认）</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>multiply</code></td>
+<td>相乘变暗，去掉白色</td>
+<td>黑白图叠底色、去白底</td>
+</tr>
+<tr>
+<td><code>screen</code></td>
+<td>叠加变亮，去掉黑色</td>
+<td>光斑、火光、霓虹</td>
+</tr>
+<tr>
+<td><code>overlay</code></td>
+<td>对比增强</td>
+<td>纹理叠在底色上</td>
+</tr>
+<tr>
+<td><code>difference</code></td>
+<td>颜色相减</td>
+<td>双色反差效果</td>
+</tr>
+<tr>
+<td><code>darken</code> / <code>lighten</code></td>
+<td>取较暗 / 较亮值</td>
+<td>简单叠色</td>
+</tr>
+</tbody></table>
+<p>要点：</p>
+<ul>
+<li>混合只发生在<strong>同一叠放层级</strong>内，父子背景都要在叠放关系里才看得见效果</li>
+<li>想让某一层不参与混合，用隔离层或 <code>isolation: isolate</code></li>
+<li>混合模式不改变图层顺序，只改变颜色计算方式</li>
+</ul>
+<h2>6. <code>subgrid</code> 子网格入门</h2>
+<p>普通 Grid 里，卡片内部再排自己的网格；<code>subgrid</code> 让子网格<strong>对齐父级网格的轨道</strong>，多张卡片的文字、图片行高保持一致。</p>
+<pre><code class="language-html">&lt;div class=&quot;wrap&quot;&gt;
+  &lt;article class=&quot;card&quot;&gt;
+    &lt;h3&gt;标题一&lt;/h3&gt;
+    &lt;p&gt;说明文字&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;article class=&quot;card&quot;&gt;
+    &lt;h3&gt;标题二&lt;/h3&gt;
+    &lt;p&gt;说明文字&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/div&gt;
+</code></pre>
+<pre><code class="language-css">.wrap {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: subgrid; /* 继承父级的列轨道 */
+  gap: 12px;
+  grid-column: span 2;
+}
+</code></pre>
+<ul>
+<li>父级定义列轨道，子元素用 <code>subgrid</code> 复用这套轨道</li>
+<li>适合卡片列表、商品条目这种「多列对齐」的布局</li>
+<li>不写 <code>subgrid</code> 时，子网格自己另算轨道，卡片之间容易对不齐</li>
+</ul>
+<h2>7. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长英文链接不换行撑破容器</td>
+<td>单词无法断开</td>
+<td>加 <code>overflow-wrap: break-word</code></td>
+</tr>
+<tr>
+<td>两行标题末行只剩一个词</td>
+<td>排版难看</td>
+<td><code>text-wrap: balance</code></td>
+</tr>
+<tr>
+<td>动画只写 <code>animation: 名称</code></td>
+<td>漏时长，变成瞬时完成</td>
+<td>补上 <code>animation-duration</code></td>
+</tr>
+<tr>
+<td><code>animation-delay</code> 写在时长前面</td>
+<td>被当成时长解析</td>
+<td>简写里延时必须在时长后面</td>
+</tr>
+<tr>
+<td>想暂停动画却找不到入口</td>
+<td>状态写死</td>
+<td>用 <code>animation-play-state</code> + JS 切换</td>
+</tr>
+<tr>
+<td><code>mask-image</code> 用了不透明纯色</td>
+<td>整块都被遮住</td>
+<td>用渐变或 SVG 轮廓控制显示区域</td>
+</tr>
+<tr>
+<td>混合模式看不出效果</td>
+<td>图层没叠在同一组里</td>
+<td>检查父级背景与叠放顺序，必要时 <code>isolation</code></td>
+</tr>
+<tr>
+<td>卡片各行对不齐</td>
+<td>子网格另算轨道</td>
+<td>用 <code>subgrid</code> 复用父级列</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>overflow-wrap</code> / <code>word-break</code> / <code>white-space</code>；<code>text-wrap: balance</code> / <code>pretty</code>；<code>letter-spacing</code> / <code>word-spacing</code> / <code>text-transform</code> / <code>text-decoration</code>；行高与阅读行宽；百分比多阶段关键帧；<code>animation-delay</code> / <code>iteration-count</code> / <code>direction</code> / <code>fill-mode</code> / <code>play-state</code> 及 JS 暂停恢复；<code>mask-image</code> 渐变与图片遮罩、多点遮罩；<code>mix-blend-mode</code> 常用取值；<code>subgrid</code> 子网格对齐。</p>
+<p><strong>未覆盖（留给后续）</strong>：Sass / Less 预处理语法；<code>mask</code> 动画与复杂 SVG 轮廓；<code>mix-blend-mode</code> 全部组合与 <code>isolation</code> 深入；<code>anchor</code> 定位、<code>text-wrap: balance</code> 之外的最新排版特性；SVG <code>path</code> 复杂路径、canvas 动画与像素操作；以及 JS 深入专题（正则捕获组与 <code>replace</code>、原型链、<code>Promise.all</code>、<code>fetch</code> 进阶、框架与工程化）。</p>
+</article>
+    </div>
+</body>
+
+</html>

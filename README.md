@@ -23,8 +23,11 @@
 │   ├── math/
 │   │   ├── monge.html         # 蒙日定理
 │   │   └── homothety.html     # 位似
-│   └── notes/
-│       └── hello.html         # 这个博客是怎么搭起来的
+│   ├── notes/
+│   │   └── hello.html         # 这个博客是怎么搭起来的
+│   └── frontend/              # 前端笔记 00~16，由 ../../markdown 里的 md 转换而来
+├── tools/
+│   └── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/ 的脚本
 ├── .nojekyll                  # 让 Pages 跳过 Jekyll 处理
 └── README.md
 ```
@@ -55,6 +58,20 @@ Posts 标签按文件夹归类文章，鼠标移到文件夹上会自动展开�
 文章页是自包含的完整网页，单独打开也能看；站内阅读时页面用 `fetch` 把它取回来，只把 `.post-body` 注入面板，所以样式只用维护 `article.css` 一份。
 
 文章有固定链接，可以收藏或分享：`https://5hizuku.github.io/fishweb/#/post/分类/文件名`，例如 `#/post/math/monge`。直接打开这个链接会自动切到 Posts 标签并展开对应文章。
+
+### 从 markdown 批量生成（前端笔记）
+
+`posts/frontend/` 那 17 篇是脚本生成的，源头在仓库外的 `F:\HTML\markdown`。改了 md 之后重跑一次：
+
+```powershell
+cd F:\HTML\deploy\tools
+npm install marked --no-save
+node md2posts.mjs
+```
+
+脚本会重写 `posts/frontend/*.html`，并在最后打印一份现成的 `POSTS` 条目（直接粘到 `index.html` 的数组末尾即可，尾逗号合法）。编号到 slug 的映射写在脚本顶部的 `SLUGS` 里，新增 `17-xxx.md` 时先补一行映射。
+
+笔记里互相引用的 `xx.md` 链接会被改写成站内路由，所以在站内点「01 → 02」是原地切文章，不会跳转新标签页。
 
 ## 往 Projects 下载区加文件
 

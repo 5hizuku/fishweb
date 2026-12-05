@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15 HTML 补充元素与标签拾遗</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>15 HTML 补充元素与标签拾遗</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>01 写了基础标签，07 补了语义化布局、多媒体和表单提交，09 补了输入类型和基础校验。这一篇把剩下<strong>日常会用到、但前面没展开</strong>的 HTML 元素补齐：文本文档辅助元素、折叠面板、表单补充控件、进度指示和页面头部元信息。仍然只记常用写法，冷门元素不展开。</p>
+<h2>2. 文本与语义辅助元素</h2>
+<h3>2.1 高亮：<code>mark</code></h3>
+<p><code>&lt;mark&gt;</code> 给文字加背景高亮，表示“这里值得注意”。外观默认是黄底黑字，可以用 CSS 改颜色：</p>
+<pre><code class="language-html">&lt;p&gt;注意：密码 &lt;mark&gt;至少 8 位&lt;/mark&gt;，且不能和用户名相同。&lt;/p&gt;
+</code></pre>
+<h3>2.2 时间：<code>time</code></h3>
+<p><code>&lt;time&gt;</code> 用机器可读的 <code>datetime</code> 属性写日期时间，显示给人看的文字可以随便写：</p>
+<pre><code class="language-html">&lt;p&gt;发布于 &lt;time datetime=&quot;2026-11-14&quot;&gt;11 月 14 日&lt;/time&gt;。&lt;/p&gt;
+&lt;p&gt;会议时间：&lt;time datetime=&quot;2026-11-14T20:00&quot;&gt;今晚 8 点&lt;/time&gt;&lt;/p&gt;
+</code></pre>
+<ul>
+<li><code>datetime=&quot;YYYY-MM-DD&quot;</code>：日期</li>
+<li><code>datetime=&quot;YYYY-MM-DDTHH:MM&quot;</code>：日期加时间，<code>T</code> 是分隔符</li>
+</ul>
+<h3>2.3 缩写：<code>abbr</code></h3>
+<p><code>&lt;abbr&gt;</code> 标注缩写，<code>title</code> 属性放全称，鼠标悬停时显示：</p>
+<pre><code class="language-html">&lt;abbr title=&quot;HyperText Markup Language&quot;&gt;HTML&lt;/abbr&gt; 是网页的骨架语言。
+</code></pre>
+<h3>2.4 引用：<code>q</code>、<code>blockquote</code>、<code>cite</code></h3>
+<p>行内短引用用 <code>&lt;q&gt;</code>，浏览器会自动加上引号：</p>
+<pre><code class="language-html">&lt;p&gt;他说：&lt;q&gt;先把基础写熟，再谈框架。&lt;/q&gt;&lt;/p&gt;
+</code></pre>
+<p>独立的长引用用 <code>&lt;blockquote&gt;</code>，默认左右缩进：</p>
+<pre><code class="language-html">&lt;blockquote cite=&quot;https://example.com/book&quot;&gt;
+  &lt;p&gt;这是一段从别处引用过来的长文字，单独成段显示。&lt;/p&gt;
+&lt;/blockquote&gt;
+</code></pre>
+<p><code>&lt;cite&gt;</code> 标注作品名（书名、文章名），不是人名：</p>
+<pre><code class="language-html">&lt;p&gt;参考《&lt;cite&gt;HTML 与 CSS 基础教程&lt;/cite&gt;》第 3 章。&lt;/p&gt;
+</code></pre>
+<h3>2.5 代码：<code>code</code> 与 <code>pre</code></h3>
+<p>行内一小段代码用 <code>&lt;code&gt;</code>；需要保留换行和空格的整段代码用 <code>&lt;pre&gt;</code>：</p>
+<pre><code class="language-html">&lt;p&gt;在 JavaScript 里用 &lt;code&gt;console.log()&lt;/code&gt; 输出调试信息。&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;function greet(name) {
+  return &quot;Hello, &quot; + name;
+}
+&lt;/code&gt;&lt;/pre&gt;
+</code></pre>
+<p>注意：写在网页正文里展示的代码标签，尖括号要转义成 <code>&amp;lt;</code> 和 <code>&amp;gt;</code>，否则浏览器会把它当成真实标签解析。</p>
+<h3>2.6 图注：<code>figure</code> 与 <code>figcaption</code></h3>
+<p><code>&lt;figure&gt;</code> 把图片、代码片段等独立内容包起来，<code>&lt;figcaption&gt;</code> 是它的说明文字，两者是一对：</p>
+<pre><code class="language-html">&lt;figure&gt;
+  &lt;img src=&quot;flow.png&quot; alt=&quot;流程图&quot;&gt;
+  &lt;figcaption&gt;图 1：页面加载流程示意图&lt;/figcaption&gt;
+&lt;/figure&gt;
+</code></pre>
+<h3>2.7 联系信息：<code>address</code></h3>
+<p><code>&lt;address&gt;</code> 表示当前文章或页面的联系信息，默认斜体：</p>
+<pre><code class="language-html">&lt;address&gt;
+  联系邮箱：&lt;a href=&quot;mailto:thirtyfish@example.com&quot;&gt;thirtyfish@example.com&lt;/a&gt;&lt;br&gt;
+  中国 · 青海
+&lt;/address&gt;
+</code></pre>
+<p>注意：<code>&lt;address&gt;</code> 只用于联系信息，不要拿来包裹普通地址段落。</p>
+<h3>2.8 分隔线与换行</h3>
+<p><code>&lt;hr&gt;</code> 画一条水平分隔线（语义是主题切换），<code>&lt;br&gt;</code> 在段落内部强制换行：</p>
+<pre><code class="language-html">&lt;p&gt;第一段文字。&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;第二段文字。&lt;/p&gt;
+
+&lt;p&gt;第一行&lt;br&gt;第二行&lt;/p&gt;
+</code></pre>
+<p>不要用多个 <code>&lt;br&gt;</code> 制造间距，间距交给 CSS <code>margin</code>。</p>
+<h2>3. 折叠面板：<code>details</code> 与 <code>summary</code></h2>
+<p>纯 HTML 就能做可展开收起的区块，不需要 JS：</p>
+<pre><code class="language-html">&lt;details&gt;
+  &lt;summary&gt;点我展开常见问题&lt;/summary&gt;
+  &lt;p&gt;这里是默认隐藏的详细内容，点击标题后显示。&lt;/p&gt;
+&lt;/details&gt;
+</code></pre>
+<ul>
+<li><code>&lt;summary&gt;</code>：显示的标题行，点它切换开合</li>
+<li>不加任何属性时默认收起；写 <code>open</code> 属性则默认展开：</li>
+</ul>
+<pre><code class="language-html">&lt;details open&gt;
+  &lt;summary&gt;默认展开的折叠块&lt;/summary&gt;
+  &lt;p&gt;内容一开始就可见。&lt;/p&gt;
+&lt;/details&gt;
+</code></pre>
+<p>展开状态的样式可以用属性选择器控制：</p>
+<pre><code class="language-css">details[open] summary {
+  color: #6ee7b7;
+}
+</code></pre>
+<h2>4. 表单补充控件</h2>
+<h3>4.1 多行文本：<code>textarea</code></h3>
+<pre><code class="language-html">&lt;label for=&quot;bio&quot;&gt;个人简介&lt;/label&gt;
+&lt;textarea id=&quot;bio&quot; name=&quot;bio&quot; rows=&quot;4&quot; cols=&quot;40&quot; maxlength=&quot;200&quot; placeholder=&quot;介绍一下自己……&quot; readonly&gt;&lt;/textarea&gt;
+</code></pre>
+<p>常用属性：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rows</code></td>
+<td>可见行数</td>
+</tr>
+<tr>
+<td><code>cols</code></td>
+<td>可见列数（宽度）</td>
+</tr>
+<tr>
+<td><code>maxlength</code></td>
+<td>最多输入字符数</td>
+</tr>
+<tr>
+<td><code>placeholder</code></td>
+<td>占位提示文字</td>
+</tr>
+<tr>
+<td><code>readonly</code></td>
+<td>只读，不能改；<code>disabled</code> 则连提交都不带值</td>
+</tr>
+</tbody></table>
+<h3>4.2 表单分组：<code>fieldset</code> 与 <code>legend</code></h3>
+<pre><code class="language-html">&lt;fieldset&gt;
+  &lt;legend&gt;联系方式&lt;/legend&gt;
+  &lt;label&gt;邮箱 &lt;input type=&quot;email&quot; name=&quot;email&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;电话 &lt;input type=&quot;tel&quot; name=&quot;phone&quot;&gt;&lt;/label&gt;
+&lt;/fieldset&gt;
+</code></pre>
+<p><code>&lt;fieldset&gt;</code> 给一组控件加边框分组，<code>&lt;legend&gt;</code> 是这组的标题；外观可以用 CSS 去掉默认边框。</p>
+<h3>4.3 下拉分组：<code>optgroup</code></h3>
+<p>09 写过 <code>&lt;select&gt;</code>，选项很多时用 <code>&lt;optgroup&gt;</code> 分组：</p>
+<pre><code class="language-html">&lt;select name=&quot;city&quot;&gt;
+  &lt;optgroup label=&quot;省内&quot;&gt;
+    &lt;option value=&quot;xn&quot;&gt;西宁&lt;/option&gt;
+    &lt;option value=&quot;hy&quot;&gt;海晏&lt;/option&gt;
+  &lt;/optgroup&gt;
+  &lt;optgroup label=&quot;省外&quot;&gt;
+    &lt;option value=&quot;bj&quot;&gt;北京&lt;/option&gt;
+    &lt;option value=&quot;sh&quot;&gt;上海&lt;/option&gt;
+  &lt;/optgroup&gt;
+&lt;/select&gt;
+</code></pre>
+<p><code>optgroup</code> 本身不可选，只是分组标题。</p>
+<h3>4.4 关联标签的两种写法</h3>
+<p>方式一：<code>label</code> 用 <code>for</code> 指向控件 <code>id</code>：</p>
+<pre><code class="language-html">&lt;label for=&quot;nick&quot;&gt;昵称&lt;/label&gt;
+&lt;input id=&quot;nick&quot; name=&quot;nick&quot; type=&quot;text&quot;&gt;
+</code></pre>
+<p>方式二：直接把控件包在 <code>label</code> 里面，不用写 <code>for</code>：</p>
+<pre><code class="language-html">&lt;label&gt;昵称 &lt;input name=&quot;nick&quot; type=&quot;text&quot;&gt;&lt;/label&gt;
+</code></pre>
+<h3>4.5 输出结果：<code>output</code></h3>
+<p><code>&lt;output&gt;</code> 用来显示表单计算出的结果（配合 JS 写入值）：</p>
+<pre><code class="language-html">&lt;label&gt;数量 &lt;input type=&quot;number&quot; id=&quot;count&quot; value=&quot;1&quot;&gt;&lt;/label&gt;
+&lt;output id=&quot;total&quot; for=&quot;count&quot;&gt;1 份&lt;/output&gt;
+</code></pre>
+<p>初学阶段了解它是“显示结果的行内元素”即可，取值和写入在 JS 篇处理。</p>
+<h2>5. 状态指示：<code>progress</code> 与 <code>meter</code></h2>
+<h3>5.1 进度条：<code>progress</code></h3>
+<pre><code class="language-html">&lt;progress value=&quot;70&quot; max=&quot;100&quot;&gt;70%&lt;/progress&gt;
+</code></pre>
+<ul>
+<li><code>max</code>：总量，默认 100</li>
+<li><code>value</code>：当前进度</li>
+<li>标签里的文字是不支持该元素时的兜底显示</li>
+</ul>
+<h3>5.2 计量仪表：<code>meter</code></h3>
+<p><code>&lt;meter&gt;</code> 表示某个范围内的度量值，比如磁盘占用、分数：</p>
+<pre><code class="language-html">&lt;meter value=&quot;0.6&quot; min=&quot;0&quot; max=&quot;1&quot; low=&quot;0.2&quot; high=&quot;0.8&quot;&gt;60%&lt;/meter&gt;
+</code></pre>
+<ul>
+<li><code>min</code> / <code>max</code>：范围上下限</li>
+<li><code>low</code> / <code>high</code>：偏低、偏高区间的分界值，浏览器据此切换颜色</li>
+</ul>
+<p><code>progress</code> 表示“任务完成进度”，<code>meter</code> 表示“当前度量值”，二者不要混用。</p>
+<h2>6. 页面头部的元信息</h2>
+<p>这些内容写在 <code>&lt;head&gt;</code> 里，用户在页面上一般看不到，但浏览器和搜索引擎会用到。</p>
+<pre><code class="language-html">&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;一个练习前端基础的个人页面&quot;&gt;
+  &lt;title&gt;Thirtyfish 的练习页&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;test.css&quot;&gt;
+  &lt;link rel=&quot;icon&quot; href=&quot;favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;/head&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;meta charset=&quot;UTF-8&quot;&gt;</code></td>
+<td>声明字符编码，避免中文乱码，放在 <code>&lt;head&gt;</code> 最前面</td>
+</tr>
+<tr>
+<td><code>viewport</code> 的 <code>meta</code></td>
+<td>让页面宽度跟随设备宽度，手机端不缩小；响应式必备</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>搜索结果里显示的页面简介</td>
+</tr>
+<tr>
+<td><code>&lt;title&gt;</code></td>
+<td>标签页标题</td>
+</tr>
+<tr>
+<td><code>&lt;link rel=&quot;stylesheet&quot;&gt;</code></td>
+<td>引入外部 CSS</td>
+</tr>
+<tr>
+<td><code>&lt;link rel=&quot;icon&quot;&gt;</code></td>
+<td>标签页小图标</td>
+</tr>
+</tbody></table>
+<p><code>&lt;base&gt;</code> 可以统一规定页面内所有相对链接的基准地址，初学很少用到，了解即可：</p>
+<pre><code class="language-html">&lt;base href=&quot;https://example.com/&quot;&gt;
+</code></pre>
+<h2>7. 链接补充写法</h2>
+<h3>7.1 新窗口打开：<code>target</code> 与 <code>rel</code></h3>
+<pre><code class="language-html">&lt;a href=&quot;https://example.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;外部站点&lt;/a&gt;
+</code></pre>
+<ul>
+<li><code>target=&quot;_blank&quot;</code>：在新标签页打开</li>
+<li><code>rel=&quot;noopener noreferrer&quot;</code>：新页面拿不到原页面的 <code>window.opener</code>，是安全写法；外链开新窗口时建议一起加上</li>
+</ul>
+<h3>7.2 下载文件：<code>download</code></h3>
+<pre><code class="language-html">&lt;a href=&quot;demo.md&quot; download=&quot;demo.md&quot;&gt;下载笔记&lt;/a&gt;
+</code></pre>
+<p><code>download</code> 的值是保存下来的文件名；不写值则用原文件名。同源文件下载才稳定，跨域链接多数浏览器会忽略 <code>download</code>。</p>
+<h3>7.3 页内锚点</h3>
+<p><code>href=&quot;#元素id&quot;</code> 跳转到当前页内对应位置：</p>
+<pre><code class="language-html">&lt;nav&gt;
+  &lt;a href=&quot;#about&quot;&gt;关于我&lt;/a&gt;
+&lt;/nav&gt;
+&lt;section id=&quot;about&quot;&gt;……&lt;/section&gt;
+</code></pre>
+<p>页面里尽量不要写 <code>href=&quot;javascript:void(0)&quot;</code> 这类伪链接；不需要跳转就用 <code>&lt;button&gt;</code>。</p>
+<h2>8. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>展示代码时直接写尖括号</td>
+<td>被浏览器当成真实标签解析</td>
+<td>转义成 <code>&amp;lt;</code> <code>&amp;gt;</code></td>
+</tr>
+<tr>
+<td>用一串 <code>&lt;br&gt;</code> 拉开距离</td>
+<td>结构混乱、间距不可控</td>
+<td>用 CSS <code>margin</code> / <code>padding</code></td>
+</tr>
+<tr>
+<td><code>&lt;progress&gt;</code> 和 <code>&lt;meter&gt;</code> 混用</td>
+<td>语义不清</td>
+<td>任务进度用 <code>progress</code>，度量值用 <code>meter</code></td>
+</tr>
+<tr>
+<td>外链新窗口只写 <code>target=&quot;_blank&quot;</code></td>
+<td>缺少安全属性</td>
+<td>补上 <code>rel=&quot;noopener noreferrer&quot;</code></td>
+</tr>
+<tr>
+<td><code>&lt;details&gt;</code> 里漏掉 <code>&lt;summary&gt;</code></td>
+<td>部分浏览器标题显示异常</td>
+<td>折叠块的第一行写 <code>&lt;summary&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;textarea&gt;</code> 写成自闭合标签</td>
+<td>内容丢失</td>
+<td>必须写成 <code>&lt;textarea&gt;&lt;/textarea&gt;</code> 成对标签</td>
+</tr>
+<tr>
+<td>忘记写 <code>&lt;meta charset&gt;</code></td>
+<td>中文可能乱码</td>
+<td><code>&lt;head&gt;</code> 最前面补编码声明</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>mark</code> / <code>time</code> / <code>abbr</code> / <code>q</code> / <code>blockquote</code> / <code>cite</code> / <code>code</code> / <code>pre</code> / <code>figure</code> / <code>figcaption</code> / <code>address</code> / <code>hr</code> / <code>br</code> 文本与语义辅助元素；<code>details</code> / <code>summary</code> 折叠面板；<code>textarea</code> / <code>fieldset</code> / <code>legend</code> / <code>optgroup</code> / <code>output</code> 与 <code>label</code> 两种关联写法；<code>progress</code> / <code>meter</code> 状态指示；<code>head</code> 内 <code>meta</code> 编码、viewport、description、<code>title</code>、<code>link</code> 样式与图标、<code>base</code>；外链 <code>target</code> / <code>rel</code>、<code>download</code> 下载、页内锚点。</p>
+<p><strong>未覆盖（留给后续）</strong>：自定义 JS 表单校验与错误提示；<code>&lt;table&gt;</code> 高级排版、<code>&lt;map&gt;/&lt;area&gt;</code> 图像映射等冷门元素；CSS 预处理（Sass / Less）、SVG <code>path</code> 复杂路径、canvas 动画；JS 深入：DOM 节点增删改与事件委托、正则捕获组与 <code>replace</code>、原型链、<code>Promise.all</code>、<code>fetch</code> 进阶、框架与工程化。</p>
+</article>
+    </div>
+</body>
+
+</html>

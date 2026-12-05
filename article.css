@@ -194,6 +194,7 @@
     background: rgba(255, 255, 255, .05);
     color: #fff;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 /* 公式（MathJax 之类没接，这里只给手写的行间公式留个版式） */

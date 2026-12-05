@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 JavaScript 浏览器环境写法</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>10 JavaScript 浏览器环境写法</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>04 ~ 06 已经讲过 JS 语法、DOM、事件、异步、<code>class</code>、模块化和正则入门。这一篇补浏览器环境里最常用的基础接口：<strong><code>window</code>、<code>location</code>、<code>navigator</code>、<code>history</code>、定时器、窗口与滚动事件</strong>。原型链、框架工程化等深入内容仍另列为可选续篇，本篇不展开。</p>
+<h2>2. <code>window</code> 对象</h2>
+<p><code>window</code> 是浏览器里的全局对象，页面里的全局变量、函数都挂在它上面，调用时 <code>window.</code> 可以省略。</p>
+<pre><code class="language-js">const viewWidth = window.innerWidth;  // 视口宽度
+const viewHeight = window.innerHeight; // 视口高度
+
+window.scrollTo(0, 300); // 滚动到距顶部 300px 的位置
+</code></pre>
+<p>除了 04 篇讲过的 <code>alert</code>，还有两个简单弹窗：</p>
+<pre><code class="language-js">const ok = confirm(&quot;确定要提交吗？&quot;); // 点「确定」返回 true，「取消」返回 false
+const name = prompt(&quot;请输入昵称&quot;);     // 返回用户输入的字符串，取消返回 null
+</code></pre>
+<h2>3. <code>location</code> 地址栏信息</h2>
+<p><code>location</code> 用来读取和控制当前页面的网址：</p>
+<pre><code class="language-js">location.href;        // 完整网址（可读）
+location.pathname;   // 路径部分，如 /list
+location.search;      // ? 后面的查询字符串
+location.reload();    // 刷新当前页面
+
+location.href = &quot;/home&quot;; // 赋值后跳转到新地址
+</code></pre>
+<h2>4. <code>navigator</code> 与 <code>history</code></h2>
+<h3><code>navigator</code>：浏览器信息</h3>
+<pre><code class="language-js">const agent = navigator.userAgent; // 浏览器标识字符串，常用来粗略判断设备
+</code></pre>
+<h3><code>history</code>：浏览历史记录</h3>
+<pre><code class="language-js">history.back();    // 后退一步
+history.forward(); // 前进一步
+history.go(-2);    // 后退两步；写正数则前进
+</code></pre>
+<p><code>userAgent</code> 可以被修改，只作参考，不要把关键逻辑完全依赖它判断。</p>
+<h2>5. 定时器</h2>
+<h3><code>setTimeout</code>：延时执行一次</h3>
+<pre><code class="language-js">const timerId = setTimeout(() =&gt; {
+  console.log(&quot;1 秒后执行一次&quot;);
+}, 1000);
+
+clearTimeout(timerId); // 在触发前取消这个定时器
+</code></pre>
+<h3><code>setInterval</code>：每隔一段时间重复执行</h3>
+<pre><code class="language-js">const timerId = setInterval(() =&gt; {
+  console.log(&quot;每隔 1 秒执行一次&quot;);
+}, 1000);
+
+clearInterval(timerId); // 停止重复执行
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>时间单位是<strong>毫秒</strong>，<code>1000</code> 毫秒 = <code>1</code> 秒</li>
+<li>定时器回调是异步执行的，不会阻塞后面的代码</li>
+<li>启动时拿到返回的 <code>timerId</code>，不需要时用 <code>clearTimeout</code> / <code>clearInterval</code> 清除</li>
+</ul>
+<h2>6. 常用浏览器事件</h2>
+<pre><code class="language-js">window.addEventListener(&quot;load&quot;, () =&gt; {
+  console.log(&quot;页面资源全部加载完成&quot;);
+});
+
+window.addEventListener(&quot;DOMContentLoaded&quot;, () =&gt; {
+  console.log(&quot;DOM 解析完成&quot;);
+});
+
+window.addEventListener(&quot;resize&quot;, () =&gt; {
+  console.log(&quot;窗口尺寸变为&quot;, window.innerWidth);
+});
+
+window.addEventListener(&quot;scroll&quot;, () =&gt; {
+  console.log(&quot;页面发生滚动&quot;);
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>load</code></td>
+<td>页面资源（图片等）全部加载完成</td>
+</tr>
+<tr>
+<td><code>DOMContentLoaded</code></td>
+<td>HTML 解析完成、DOM 就绪</td>
+</tr>
+<tr>
+<td><code>resize</code></td>
+<td>窗口尺寸变化</td>
+</tr>
+<tr>
+<td><code>scroll</code></td>
+<td>页面或元素滚动</td>
+</tr>
+</tbody></table>
+<h2>7. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定时器不再需要却没清除</td>
+<td>回调残留、继续执行</td>
+<td>保存 <code>timerId</code>，用 <code>clearTimeout</code> / <code>clearInterval</code> 清除</td>
+</tr>
+<tr>
+<td>以为 <code>setTimeout</code> 里的代码立刻执行</td>
+<td>顺序理解错误</td>
+<td>回调是延时异步执行，后续代码先跑</td>
+</tr>
+<tr>
+<td>直接手写解析 <code>location.search</code></td>
+<td>容易写错键值拆分</td>
+<td>了解 <code>URLSearchParams</code> 来读取查询参数</td>
+</tr>
+<tr>
+<td>把 <code>userAgent</code> 当成可靠判断依据</td>
+<td>字符串可被修改</td>
+<td>只作粗略参考，关键逻辑不要完全依赖</td>
+</tr>
+<tr>
+<td><code>history.go</code> 步数符号写反</td>
+<td>后退/前进方向错</td>
+<td>负数后退，正数前进</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>window</code> 视口尺寸、滚动与补充弹窗；<code>location</code> 读取、跳转与刷新；<code>navigator.userAgent</code>；<code>history</code> 后退 / 前进；<code>setTimeout</code> / <code>setInterval</code> 及清除；<code>load</code> / <code>DOMContentLoaded</code> / <code>resize</code> / <code>scroll</code> 事件。</p>
+<p><strong>未覆盖（留给后续）</strong>：<code>URLSearchParams</code> 解析查询参数细节；<code>cookie</code> 与 <code>sessionStorage</code> 的区别；原型链与继承细节；正则捕获组与 <code>replace</code>；<code>Promise.all</code> 等组合异步；前端框架与工程化；Grid、复杂响应式与动画进阶。</p>
+</article>
+    </div>
+</body>
+
+</html>

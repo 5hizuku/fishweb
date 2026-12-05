@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11 浏览器存储与查询参数基础</title>
+    <link href="../../article.css" rel="stylesheet" />
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap">
+        <article class="post-body">
+            <h1>11 浏览器存储与查询参数基础</h1>
+            <p class="post-meta">2026-12 · 前端笔记</p>
+
+<h2>1. 这一篇接什么</h2>
+<p>05 已经讲过 <code>localStorage</code> 的存取，10 讲过 <code>location.search</code>。这一篇补配套的基础写法：<strong><code>sessionStorage</code> 用法、三种浏览器存储的区别、用 <code>URLSearchParams</code> 读取和拼接网址查询参数</strong>。原型链、正则捕获组、框架工程化等深入内容仍另列为可选续篇，本篇不展开。</p>
+<h2>2. <code>sessionStorage</code> 会话存储</h2>
+<p><code>sessionStorage</code> 的写法和 <code>localStorage</code> 几乎一样，区别在于数据只在<strong>当前标签页会话内</strong>有效，标签页关闭后自动清空。</p>
+<pre><code class="language-js">sessionStorage.setItem(&quot;draft&quot;, &quot;表单草稿内容&quot;);
+
+const draft = sessionStorage.getItem(&quot;draft&quot;);
+sessionStorage.removeItem(&quot;draft&quot;); // 删除某一条
+sessionStorage.clear();             // 清空本页全部会话存储
+</code></pre>
+<p>两个本地存储共用同一套 API：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>setItem(键, 值)</code></td>
+<td>存入一条数据</td>
+</tr>
+<tr>
+<td><code>getItem(键)</code></td>
+<td>读取一条，没有则返回 <code>null</code></td>
+</tr>
+<tr>
+<td><code>removeItem(键)</code></td>
+<td>删除某一条</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空全部</td>
+</tr>
+</tbody></table>
+<p>注意：本地存储<strong>只能存字符串</strong>，存对象前先 <code>JSON.stringify</code>，取出后再 <code>JSON.parse</code>（写法见 05 篇）。</p>
+<h2>3. 三种存储方式的区别</h2>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>生命周期</th>
+<th>作用域</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>localStorage</code></td>
+<td>长期保存，需手动清除</td>
+<td>同源下所有标签页共享</td>
+<td>偏好设置、可缓存的登录信息</td>
+</tr>
+<tr>
+<td><code>sessionStorage</code></td>
+<td>当前标签页关闭即清空</td>
+<td>仅限当前标签页</td>
+<td>临时表单草稿</td>
+</tr>
+<tr>
+<td><code>cookie</code></td>
+<td>可设置过期时间</td>
+<td>同源，会随请求自动发给服务器</td>
+<td>登录标识、服务端会话</td>
+</tr>
+</tbody></table>
+<p>补充了解：</p>
+<ul>
+<li>本地存储的可用容量一般比 <code>cookie</code> 大，具体数值不用强记</li>
+<li><code>cookie</code> 会在每次 HTTP 请求时自动带到服务器，不适合只在页面内使用的大数据</li>
+<li>网页端读取 <code>cookie</code> 用 <code>document.cookie</code>，写法较老，初学先认得概念即可</li>
+</ul>
+<h2>4. <code>URLSearchParams</code> 处理查询参数</h2>
+<p><code>location.search</code> 拿到的是形如 <code>?id=1&amp;tag=js&amp;tag=css</code> 的字符串，自己用 <code>split</code> 拆容易在编码、空值、重复键上出错，浏览器提供了专门的 <code>URLSearchParams</code>。</p>
+<pre><code class="language-js">const params = new URLSearchParams(location.search);
+
+params.get(&quot;id&quot;);     // 取单个值，没有该参数时返回 null
+params.has(&quot;id&quot;);     // 判断参数是否存在
+params.getAll(&quot;tag&quot;); // 同名多值，返回数组
+params.set(&quot;page&quot;, &quot;2&quot;); // 修改或新增一个参数
+params.toString();    // 拼回查询字符串
+</code></pre>
+<p>也可以从零构造一个查询串：</p>
+<pre><code class="language-js">const p = new URLSearchParams();
+p.set(&quot;keyword&quot;, &quot;前端&quot;);
+p.set(&quot;page&quot;, &quot;1&quot;);
+
+const url = &quot;/search?&quot; + p.toString();
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>中文和特殊字符会由它自动编码，不用手动处理</li>
+<li><code>get</code> 返回的永远是字符串，需要数字时自行用 <code>Number()</code> 转换</li>
+<li>同名多值不要用 <code>get</code>，用 <code>getAll</code> 取数组</li>
+</ul>
+<h2>5. 初学常见错误</h2>
+<table>
+<thead>
+<tr>
+<th>错误写法</th>
+<th>问题</th>
+<th>改正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接把对象存进本地存储</td>
+<td>被转成 <code>[object Object]</code></td>
+<td>先 <code>JSON.stringify</code>，取出再 <code>JSON.parse</code></td>
+</tr>
+<tr>
+<td>用 <code>sessionStorage</code> 保存长期数据</td>
+<td>关闭标签页就丢失</td>
+<td>长期保存改用 <code>localStorage</code></td>
+</tr>
+<tr>
+<td>手写 <code>split(&quot;&amp;&quot;)</code> 解析 <code>location.search</code></td>
+<td>编码、空值、重复键容易出错</td>
+<td>用 <code>URLSearchParams</code></td>
+</tr>
+<tr>
+<td>取到参数直接当数字参与运算</td>
+<td>参数是字符串</td>
+<td>先用 <code>Number()</code> 转换</td>
+</tr>
+<tr>
+<td>分不清 <code>cookie</code> 用途</td>
+<td>把页面大数据塞进 <code>cookie</code></td>
+<td>本地数据用 <code>localStorage</code> / <code>sessionStorage</code>，<code>cookie</code> 主要配合服务端</td>
+</tr>
+</tbody></table>
+<h2>本篇覆盖与未覆盖</h2>
+<p><strong>已覆盖</strong>：<code>sessionStorage</code> 的存入、读取、删除与清空；<code>localStorage</code> / <code>sessionStorage</code> / <code>cookie</code> 三者区别；<code>URLSearchParams</code> 的读取、判断、修改与拼接查询字符串。</p>
+<p><strong>未覆盖（留给后续）</strong>：<code>cookie</code> 的过期时间、作用域路径、<code>HttpOnly</code> 等细节；原型链与继承细节；正则捕获组与 <code>replace</code>；<code>Promise.all</code> 等组合异步；<code>fetch</code> 进阶；前端框架与工程化；Grid、复杂响应式与动画进阶。</p>
+</article>
+    </div>
+</body>
+
+</html>
