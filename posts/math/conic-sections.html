@@ -223,6 +223,25 @@
             <p>为什么：全部由 r = ep/(1 − e cos θ) 代入 θ 与 θ+π 相加、相乘得到。椭圆和抛物线没有额外条件；双曲线要满足同支条件 |cos θ| &lt; 1/e。</p>
             <p>还有一条统一的：过焦点弦两端的切线，交点落在该焦点对应的准线上。理由用极线看最清楚——弦 AB 过焦点 F，AB 的极点 Q 必在 F 的极线上，而焦点的极线就是准线。</p>
 
+            <figure>
+                <svg viewBox="0 0 520 300" role="img" aria-label="椭圆过右焦点的弦 AB 示意图"
+                    style="display:block;width:100%;max-width:520px;margin:0 auto">
+                    <ellipse cx="260" cy="150" rx="180" ry="110" fill="none" stroke="#f6c453" stroke-width="1.6" />
+                    <line x1="55" y1="150" x2="465" y2="150" stroke="rgba(255,255,255,.22)" stroke-dasharray="5 5" />
+                    <line x1="438.9" y1="137.3" x2="151.6" y2="237.8" stroke="#7fd1ff" stroke-width="1.5" />
+                    <circle cx="117.5" cy="150" r="3" fill="#7fd1ff" />
+                    <circle cx="402.5" cy="150" r="3" fill="#7fd1ff" />
+                    <circle cx="438.9" cy="137.3" r="3.6" fill="#f6c453" />
+                    <circle cx="151.6" cy="237.8" r="3.6" fill="#f6c453" />
+                    <text x="104" y="170" font-size="13" fill="rgba(255,255,255,.66)">F₁</text>
+                    <text x="409" y="170" font-size="13" fill="rgba(255,255,255,.66)">F₂</text>
+                    <text x="447" y="133" font-size="13" fill="rgba(255,255,255,.66)">A</text>
+                    <text x="134" y="254" font-size="13" fill="rgba(255,255,255,.66)">B</text>
+                    <text x="296" y="204" font-size="12" fill="rgba(255,255,255,.45)">过 F₂ 的弦</text>
+                </svg>
+                <figcaption>过焦点 F₂ 的弦 AB：1/|AF₂| + 1/|BF₂| 恒等于 2/(ep) = 2a/b²，与弦的倾斜角无关。</figcaption>
+            </figure>
+
             <h3>椭圆</h3>
             <ul>
                 <li><strong>焦半径</strong>：F₁ 是左焦点、F₂ 是右焦点，|PF₁| = a + ex₀，|PF₂| = a − ex₀。范围 [a−c, a+c]。</li>
@@ -272,6 +291,28 @@
                 <li>QF ⊥ AB，且 |QF|² = |AF|·|BF|；</li>
                 <li>面积 S = ½|AB|·|QF|（QF 就是 Q 到 AB 的高）。</li>
             </ul>
+
+            <figure>
+                <svg viewBox="0 0 420 380" role="img" aria-label="抛物线焦点弦与两条切线交于准线"
+                    style="display:block;width:100%;max-width:440px;margin:0 auto">
+                    <line x1="100" y1="45" x2="100" y2="340" stroke="rgba(255,255,255,.28)" stroke-dasharray="5 5" />
+                    <line x1="60" y1="190" x2="370" y2="190" stroke="rgba(255,255,255,.18)" stroke-dasharray="5 5" />
+                    <path d="M351.2 54 Q-111.4 190 351.2 326" fill="none" stroke="#f6c453" stroke-width="1.7" />
+                    <line x1="127.8" y1="210" x2="200" y2="110" stroke="#7fd1ff" stroke-width="1.5" />
+                    <line x1="100" y1="160" x2="200" y2="110" stroke="rgba(255,255,255,.5)" stroke-width="1.2" />
+                    <line x1="100" y1="160" x2="125" y2="210" stroke="rgba(255,255,255,.5)" stroke-width="1.2" />
+                    <circle cx="140" cy="190" r="3" fill="#7fd1ff" />
+                    <circle cx="100" cy="160" r="3.6" fill="#f16a6a" />
+                    <circle cx="200" cy="110" r="3.4" fill="#f6c453" />
+                    <circle cx="125" cy="210" r="3.4" fill="#f6c453" />
+                    <text x="106" y="52" font-size="12" fill="rgba(255,255,255,.45)">准线</text>
+                    <text x="147" y="208" font-size="13" fill="rgba(255,255,255,.66)">F</text>
+                    <text x="80" y="154" font-size="13" fill="rgba(255,255,255,.66)">Q</text>
+                    <text x="207" y="133" font-size="13" fill="rgba(255,255,255,.66)">A</text>
+                    <text x="107" y="232" font-size="13" fill="rgba(255,255,255,.66)">B</text>
+                </svg>
+                <figcaption>y² = 2px 的焦点弦 AB 与两端切线：交点 Q 落在准线上，QF ⊥ AB，∠AQB = 90°。</figcaption>
+            </figure>
             <p>椭圆有同样的结论：焦点弦两端切线交于该焦点对应的准线上，且交点与焦点的连线垂直于这条弦。抛物线也一样。双曲线只保住前一半——交点在准线上，但连线不再垂直于弦，别顺手把垂直条件搬过去。</p>
 
             <h3>切线条件速判</h3>
