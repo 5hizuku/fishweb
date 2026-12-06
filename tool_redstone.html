@@ -437,6 +437,7 @@
 
     <div class="toast" id="toast">已复制</div>
 
+    <script src="tool-common.js"></script>
     <script>
         /* 带 ?embed=1 打开（被 test.html 用 iframe 嵌进来）时，收掉自己的标题栏 */
         if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
@@ -452,7 +453,6 @@
         const fItems = $('f-items');
         const fRep = $('f-rep');
         const fExtra = $('f-extra');
-        const toastEl = $('toast');
 
         /* 秒数格式化：小于 1 分给两位小数，超过给「X 分 Y 秒」 */
         function fmtSec(ticks) {
@@ -597,37 +597,9 @@
         document.querySelectorAll('.result').forEach((box) => {
             box.addEventListener('click', () => {
                 const text = box.innerText.replace(/\s+\n/g, '\n').trim();
-                copy(text);
+                TOOL.copyWithToast(text);
             });
         });
-
-        function copy(text) {
-            const done = () => showToast('已复制');
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
-            } else {
-                fallback(text, done);
-            }
-        }
-
-        function fallback(text, done) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) { }
-            ta.remove();
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
-        }
 
         solve();
         forward();

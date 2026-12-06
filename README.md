@@ -6,9 +6,11 @@
 
 ```
 .
-├── index.html                 # 站点入口（Home / Projects / Posts / tools 四个标签）
+├── index.html                 # 站点入口（Home / Projects / Posts / tools 四个标签）+ POSTS / FILES 数据
+├── site.js                    # 站点交互：tools 菜单、文件列表、文章阅读与路由
 ├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
 ├── article.css                # 文章正文排版（站内阅读视图和 posts/ 里的独立文章页共用）
+├── tool-common.js             # 工具页共用的复制到剪贴板 / toast
 ├── tool_answerbook.html       # 答案之书
 ├── tool_palette.html          # 配色生成器
 ├── tool_ruler.html            # 屏幕尺子

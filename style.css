@@ -1,18 +1,23 @@
 /* ---------- 字体 ---------- */
 @font-face {
     font-family: deyihei;
-    src: url(assets/fonts/SmileySans-Oblique.ttf);
+    src: url(assets/fonts/SmileySans-Oblique.ttf) format("truetype");
+    font-display: swap;
 }
 
 /* ---------- 变量 ---------- */
 :root {
     font-size: 16px;
+    --bg: #0b1020;
+    --panel: #151b26;
+    --line: #2a3242;
+    --accent: #f6c453;
+    --accent-rgb: 246, 196, 83;
     --radius: 12px;        /* 大块面统一圆角：名片卡、天气卡、技能位、文件树 */
     --radius-sm: 8px;      /* 小控件统一圆角：按钮、提示条、树里的行 */
     --nav-item-width: 9rem;
     --nav-item-height: 2rem;
     --nav-item-padding: 1rem;
-    --nav-right-space: 3rem;   /* 导航栏最右边预留的宽度，想更宽改这里 */
     --transition-speed: .5s;
     --page-top-space: 7rem;    /* 给固定导航让位，内容从这里往下开始 */
     --text-color: #ffffff;
@@ -28,7 +33,7 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: deyihei, Helvetica, sans-serif; /* 全局字体：整站文字都用得意黑 */
-    background-color: #0b1020;
+    background-color: var(--bg);
     background-image:
         linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
@@ -54,9 +59,8 @@ nav {
     align-items: center;
 
     padding: var(--nav-item-padding);
-    /* 右侧额外留白由 .nav-reserve 撑开，这里不再重复加 padding-right */
-    background-color: #151b26;
-    border: 1px solid #2a3242;
+    background-color: var(--panel);
+    border: 1px solid var(--line);
     border-radius: var(--nav-item-height);
     box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
 
@@ -72,7 +76,7 @@ nav::after {
     left: var(--nav-item-padding);
     width: var(--nav-item-width);
     height: var(--nav-item-height);
-    background: #f6c453;
+    background: var(--accent);
     border-radius: calc(var(--nav-item-height) / 2);
     transition: transform var(--transition-speed) cubic-bezier(.42, 0, .68, 1.35);
     pointer-events: none;
@@ -110,18 +114,13 @@ nav ul li label {
 /* 选中项的字压在琥珀色滑块上，用深色保证对比 */
 #nav-home:checked ~ nav label[for="nav-home"],
 #nav-projects:checked ~ nav label[for="nav-projects"],
-#nav-about:checked ~ nav label[for="nav-about"],
+#nav-posts:checked ~ nav label[for="nav-posts"],
 #nav-tools:checked ~ nav label[for="nav-tools"] {
     color: #1a1206;
 }
 
-.nav-reserve {
-    width: var(--nav-right-space);
-    height: var(--nav-item-height);
-}
-
 /* ---------- 隐藏原生单选框（保留 label 点击能力） ---------- */
-input[type="radio"] {
+.nav-state {
     /* 用 fixed 而不是 absolute：body 是 flex + justify-content:center，
        absolute 的隐藏单选框会被排到页面垂直中心，点导航时浏览器为了
        把焦点滚进视口，会连带整页往下跳。fixed 后焦点永远在视口左上角。 */
@@ -143,7 +142,7 @@ input[type="radio"] {
     transform: translateX(var(--nav-item-width));
 }
 
-#nav-about:checked~nav::after {
+#nav-posts:checked~nav::after {
     transform: translateX(calc(var(--nav-item-width) * 2));
 }
 
@@ -158,7 +157,7 @@ nav ul li.nav-tools {
 }
 
 /* 工具栏本体：结构照 Uiverse 的 .input 组件，配色换成站点主题色
-   （深底 #151b26 + 描边 #2a3242 + 琥珀点缀 #f6c453），默认整块隐藏 */
+   （深底 + 描边 + 琥珀点缀，取 --panel / --line / --accent），默认整块隐藏 */
 .nav-toolbar {
     position: absolute;
     /* 100% 是 li 的高度（2rem）；再加 1.6rem 才跨过 nav 自己的 1rem 内边距，
@@ -169,8 +168,8 @@ nav ul li.nav-tools {
     flex-direction: column;
     width: 11rem;
     padding: .35rem;                 /* 组件里没有内边距，但菜单要留点呼吸位 */
-    background-color: #151b26;       /* 跟导航条同一个底色，菜单像是从导航上垂下来的 */
-    border: 1px solid #2a3242;
+    background-color: var(--panel);       /* 跟导航条同一个底色，菜单像是从导航上垂下来的 */
+    border: 1px solid var(--line);
     border-radius: 6px;
     box-shadow: 0 16px 34px rgba(0, 0, 0, .5);
     white-space: nowrap;
@@ -198,14 +197,23 @@ nav ul li.nav-tools {
     height: 1.9rem;
 }
 
-/* 悬停 tools 标签就展开。
-   第二行 .nav-toolbar:hover 是保险：指针已经移进工具栏里时，必须保持展开 */
+/* 展开菜单：桌面悬停；触摸/键盘走 .menu-open（JS 切换）或内部获得焦点。
+   最后一行 .nav-toolbar:hover 是保险：指针已经移进工具栏里时，必须保持展开 */
 nav ul li.nav-tools:hover .nav-toolbar,
+nav ul li.nav-tools.menu-open .nav-toolbar,
+nav ul li.nav-tools:focus-within .nav-toolbar,
 .nav-toolbar:hover {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, 0);
+}
+
+/* 菜单项和 tools 标签的键盘焦点框 */
+nav ul li > label:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 /* 工具栏里的一行（对应组件里的 .value）：左图标 + 文字，整行可点 */
@@ -249,15 +257,15 @@ nav ul li .nav-tool::before {
     left: -.35rem;                   /* 负值 = 正好落在工具栏外边缘，跟内边距同宽 */
     width: 5px;
     height: 80%;
-    background-color: #f6c453;
+    background-color: var(--accent);
     border-radius: 5px;
     opacity: 0;
     transition: opacity .18s ease;
 }
 
 /* 悬停 / 键盘聚焦：行底色变亮一档；空位不吃这个 hover */
-nav ul li .nav-tool:not(.nav-tool-empty):hover,
-nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
+nav ul li .nav-tool:hover,
+nav ul li .nav-tool:focus-visible {
     background-color: rgba(255, 255, 255, .06);
     outline: none;
 }
@@ -269,8 +277,8 @@ nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
 #tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"],
 #tool-typing:checked ~ nav .nav-tool[for="tool-typing"],
 #tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] {
-    background-color: rgba(246, 196, 83, .1);
-    color: #f6c453;
+    background-color: rgba(var(--accent-rgb), .1);
+    color: var(--accent);
 }
 
 #tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"]::before,
@@ -286,28 +294,7 @@ nav ul li .nav-tool:not(.nav-tool-empty):focus-visible {
 #tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"] svg path,
 #tool-typing:checked ~ nav .nav-tool[for="tool-typing"] svg path,
 #tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] svg path {
-    fill: #f6c453;
-}
-
-/* 空位：灰字、不可点，占位等以后填工具 */
-nav ul li .nav-tool-empty {
-    color: rgba(255, 255, 255, .4);
-    cursor: default;
-}
-
-nav ul li .nav-tool-empty:hover {
-    background-color: rgba(255, 255, 255, .04);
-}
-
-/* tools 被选中时，标签文字被压成深色（压在琥珀滑块上）——
-   这条规则会连带命中工具栏里那个 for 相同的 label，所以要单独把颜色压回来 */
-#nav-tools:checked ~ nav .nav-toolbar .nav-tool {
-    color: #e9e9e9;
-}
-
-/* 选中 tools 时，当前行仍要保留琥珀色，不能被上一条压掉 */
-#nav-tools:checked ~ nav .nav-toolbar .nav-tool[for="tool-answerbook"] {
-    color: #f6c453;
+    fill: var(--accent);
 }
 
 /* ---------- tools 面板：五个视图，单选框决定显示哪一个 ---------- */
@@ -344,10 +331,6 @@ nav ul li .nav-tool-empty:hover {
 }
 
 /* 某个工具的工作台特别高时，可以在这里单独放宽 iframe 高度 */
-
-#nav-tools:checked ~ nav .nav-toolbar .nav-tool-empty {
-    color: rgba(255, 255, 255, .4);
-}
 
 /* ---------- 内容区：完全透明，直接露出页面网格背景 ---------- */
 .content {
@@ -423,7 +406,7 @@ nav ul li .nav-tool-empty:hover {
     transform: translateX(-100%);
 }
 
-#nav-about:checked~.content .panel {
+#nav-posts:checked~.content .panel {
     transform: translateX(-200%);
 }
 
@@ -437,15 +420,15 @@ nav ul li .nav-tool-empty:hover {
     font-family: inherit;
     font-size: .8rem;
     font-weight: 800;
-    color: #f6c453;
-    fill: #f6c453;
+    color: var(--accent);
+    fill: var(--accent);
     background: #232a37;
     padding: .45em .8em;
     margin-left: .4em;
     display: flex;
     align-items: center;
     cursor: pointer;
-    border: 1px solid rgba(246, 196, 83, .35);
+    border: 1px solid rgba(var(--accent-rgb), .35);
     border-radius: var(--radius-sm);
     transition: background .3s ease-in-out, border-color .3s ease-in-out;
 }
@@ -468,7 +451,7 @@ nav ul li .nav-tool-empty:hover {
 
 .copy-btn:hover {
     background: #2c3444;
-    border-color: rgba(246, 196, 83, .7);
+    border-color: rgba(var(--accent-rgb), .7);
 }
 
 .copy-btn:hover .svg-wrapper {
@@ -479,7 +462,7 @@ nav ul li .nav-tool-empty:hover {
 /* 源码效果：悬停时图标放大并右移，文字淡出让位 */
 .copy-btn:hover svg {
     transform: translateX(1.2em) scale(1.1);
-    fill: #f6c453;
+    fill: var(--accent);
 }
 
 .copy-btn:active {
@@ -503,12 +486,12 @@ nav ul li .nav-tool-empty:hover {
 /* 点击后的反馈：写成后面，权重相同但顺序在后，能压过 :hover 的淡出 */
 .copy-btn.copied svg {
     transform: none;
-    fill: #f6c453;
+    fill: var(--accent);
 }
 
 .copy-btn.copied .label {
     opacity: 1;
-    color: #f6c453;   /* 琥珀色，表示复制成功；失败时也可在这里统一处理 */
+    color: var(--accent);   /* 琥珀色，表示复制成功；失败时也可在这里统一处理 */
 }
 
 /* ---------- Projects 面板：文件下载列表 ---------- */
@@ -567,7 +550,7 @@ nav ul li .nav-tool-empty:hover {
 }
 
 .dl-search input:focus {
-    border-color: rgba(246, 196, 83, .6);
+    border-color: rgba(var(--accent-rgb), .6);
     background-color: rgba(0, 0, 0, .35);
 }
 
@@ -628,8 +611,8 @@ nav ul li .nav-tool-empty:hover {
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    background-color: rgba(246, 196, 83, .12);
-    color: #f6c453;
+    background-color: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
 }
 
 .dl-icon svg {
@@ -657,7 +640,7 @@ nav ul li .nav-tool-empty:hover {
 }
 
 .dl-name:hover {
-    color: #f6c453;
+    color: var(--accent);
 }
 
 .dl-sub {
@@ -693,9 +676,9 @@ nav ul li .nav-tool-empty:hover {
 }
 
 .dl-btn:hover {
-    border-color: rgba(246, 196, 83, .5);
-    background-color: rgba(246, 196, 83, .12);
-    color: #f6c453;
+    border-color: rgba(var(--accent-rgb), .5);
+    background-color: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
 }
 
 .dl-btn:active {
@@ -706,13 +689,13 @@ nav ul li .nav-tool-empty:hover {
 .dl-btn.primary {
     border-color: #1c1c1c;
     background-color: #1c1c1c;
-    color: #f6c453;
+    color: var(--accent);
 }
 
 .dl-btn.primary:hover {
-    border-color: rgba(246, 196, 83, .5);
+    border-color: rgba(var(--accent-rgb), .5);
     background-color: #2b2b2b;
-    color: #f6c453;
+    color: var(--accent);
 }
 
 /* 空列表 / 搜不到的提示 */
@@ -729,7 +712,7 @@ nav ul li .nav-tool-empty:hover {
     border-radius: 4px;
     background-color: rgba(255, 255, 255, .08);
     font-family: ui-monospace, Consolas, monospace;
-    color: #f6c453;
+    color: var(--accent);
 }
 /* ---------- 复制提示条 toast：独立于按钮，挂在按钮下方 ---------- */
 /* 绝对定位，脱离文档流，所以不会把导航栏或按钮撑开、挤动 */
@@ -741,7 +724,7 @@ nav ul li .nav-tool-empty:hover {
     font-size: .75rem;
     line-height: 1.2;
     color: #1a1206;
-    background: #f6c453;
+    background: var(--accent);
     border-radius: var(--radius-sm);
     white-space: nowrap;
     box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
@@ -795,98 +778,6 @@ nav ul li .nav-tool-empty:hover {
 
 .toast.toast-error::after {
     background: rgba(43, 11, 11, .5);
-}
-
-/* 小屏时提示条贴着屏幕右边，避免溢出 */
-@media (max-width: 40rem) {
-    .toast {
-        right: -0.5rem;
-        font-size: .7rem;
-    }
-
-    /* 下载列表在小屏更矮，字号收一点；「复制链接」让位给下载 */
-    .dl-box {
-        width: 100%;
-    }
-
-    .dl-list {
-        max-height: 11rem;
-    }
-
-    .dl-name {
-        font-size: .8rem;
-    }
-
-    .dl-actions .dl-btn.ghost {
-        display: none;
-    }
-}
-
-/* ---------- 窄屏适配：导航要放得下 ---------- */
-/* 写在文件最后，避免被前面的 .copy-btn 规则覆盖 */
-@media (max-width: 40rem) {
-    :root {
-        --nav-item-width: 4.6rem;   /* 收窄四格，否则整条导航会超出屏幕 */
-        --nav-item-padding: .6rem;
-        --nav-right-space: 1rem;
-    }
-
-    nav ul li {
-        font-size: .82rem;
-    }
-
-    /* 窄屏工具栏改成竖排，并且贴着 tools 标签的右边对齐，
-       否则横向三格会顶到屏幕外 */
-    .nav-toolbar {
-        top: calc(100% + 1.2rem);
-        left: auto;
-        right: -.6rem;
-        flex-direction: column;
-        align-items: stretch;
-        transform: translate(0, -.6rem);
-    }
-
-    nav ul li.nav-tools:hover .nav-toolbar,
-    .nav-toolbar:hover {
-        transform: translate(0, 0);
-    }
-
-    nav ul li .nav-tool {
-        height: 2.3rem;
-        font-size: .78rem;
-    }
-
-    .content {
-        /* 小屏装不下固定高度时让高度跟着内容走，About 的卡片不会被裁掉 */
-        height: auto;
-        min-height: 320px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    /* 窄屏按钮只留图标，省掉文字占的宽度 */
-    .copy-btn {
-        padding: .4em .55em;
-        margin-left: .25em;
-    }
-
-    .copy-btn .label {
-        display: none;
-    }
-}
-
-/* 更窄的老手机再收一档，保证 320px 屏也放得下 */
-@media (max-width: 22rem) {
-    :root {
-        --nav-item-width: 4rem;
-        --nav-item-padding: .5rem;
-    }
-
-    nav ul li {
-        font-size: .76rem;
-    }
 }
 
 /* ---------- Home 底部：关于我（原 About 页那张名片卡，改造自 Uiverse by andrew-demchenk0） ---------- */
@@ -1179,14 +1070,14 @@ nav ul li .nav-tool-empty:hover {
 .pf-row:hover,
 .pf-toggle:focus-visible + .pf-row {
     background: rgba(255, 255, 255, .07);
-    color: #f6c453;
+    color: var(--accent);
 }
 
 .pf-icon {
     width: 15px;
     height: 15px;
     flex: 0 0 auto;
-    color: #f6c453;
+    color: var(--accent);
 }
 
 .pf-name {
@@ -1238,7 +1129,7 @@ nav ul li .nav-tool-empty:hover {
 .pf-toggle:checked ~ .pf-row .pf-caret,
 .post-folder.force-open .pf-caret {
     transform: rotate(90deg);
-    color: #f6c453;
+    color: var(--accent);
 }
 
 .pf-list a {
@@ -1264,12 +1155,12 @@ nav ul li .nav-tool-empty:hover {
 }
 
 .pf-list a:hover {
-    background: rgba(246, 196, 83, .12);
-    color: #f6c453;
+    background: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
 }
 
 .pf-list a:hover::before {
-    background: #f6c453;
+    background: var(--accent);
 }
 
 .ptitle {
@@ -1322,7 +1213,7 @@ nav ul li .nav-tool-empty:hover {
     padding: 0 12px;
     border-radius: 14px;
     background: #1c1c1c;
-    color: #f6c453;
+    color: var(--accent);
     font-size: .76rem;
     text-decoration: none;
     transition: background-color .2s ease;
@@ -1340,9 +1231,9 @@ nav ul li .nav-tool-empty:hover {
 .post-fallback {
     margin: 0;
     padding: .9rem 1rem;
-    border: 1px dashed rgba(246, 196, 83, .45);
+    border: 1px dashed rgba(var(--accent-rgb), .45);
     border-radius: var(--radius-sm);
-    background: rgba(246, 196, 83, .07);
+    background: rgba(var(--accent-rgb), .07);
     font-size: .8rem;
     line-height: 1.7;
     color: rgba(255, 255, 255, .72);
@@ -1353,7 +1244,7 @@ nav ul li .nav-tool-empty:hover {
 }
 
 .post-fallback a {
-    color: #f6c453;
+    color: var(--accent);
     word-break: break-all;
 }
 
@@ -1380,8 +1271,86 @@ nav ul li .nav-tool-empty:hover {
     color: rgba(255, 255, 255, .45);
 }
 
-/* ---------- 小屏：文章栏收到满宽，名片卡缩一点 ---------- */
+/* ---------- 响应式：统一收在这里，保证覆盖顺序 ---------- */
 @media (max-width: 40rem) {
+    :root {
+        --nav-item-width: 4.6rem;   /* 收窄四格，否则整条导航会超出屏幕 */
+        --nav-item-padding: .6rem;
+    }
+
+    /* 提示条贴着屏幕右边，避免溢出 */
+    .toast {
+        right: -0.5rem;
+        font-size: .7rem;
+    }
+
+    /* 导航 */
+    nav ul li {
+        font-size: .82rem;
+    }
+
+    /* 窄屏工具栏改成竖排，并且贴着 tools 标签的右边对齐，
+       否则横向三格会顶到屏幕外 */
+    .nav-toolbar {
+        top: calc(100% + 1.2rem);
+        left: auto;
+        right: -.6rem;
+        flex-direction: column;
+        align-items: stretch;
+        transform: translate(0, -.6rem);
+    }
+
+    nav ul li.nav-tools:hover .nav-toolbar,
+    nav ul li.nav-tools.menu-open .nav-toolbar,
+    nav ul li.nav-tools:focus-within .nav-toolbar,
+    .nav-toolbar:hover {
+        transform: translate(0, 0);
+    }
+
+    nav ul li .nav-tool {
+        height: 2.3rem;
+        font-size: .78rem;
+    }
+
+    /* 窄屏按钮只留图标，省掉文字占的宽度 */
+    .copy-btn {
+        padding: .4em .55em;
+        margin-left: .25em;
+    }
+
+    .copy-btn .label {
+        display: none;
+    }
+
+    /* 面板 */
+    .content {
+        /* 小屏装不下固定高度时让高度跟着内容走，About 的卡片不会被裁掉 */
+        height: auto;
+        min-height: 320px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    /* Projects：列表更矮，字号收一点；「复制链接」让位给下载 */
+    .dl-box {
+        width: 100%;
+    }
+
+    .dl-list {
+        max-height: 11rem;
+    }
+
+    .dl-name {
+        font-size: .8rem;
+    }
+
+    .dl-actions .dl-btn.ghost {
+        display: none;
+    }
+
+    /* Posts：文章栏收到满宽，名片卡缩一点 */
     .home-about {
         padding-top: 1.75rem;
     }
@@ -1392,5 +1361,17 @@ nav ul li .nav-tool-empty:hover {
 
     .post-reader-bar {
         flex-wrap: wrap;
+    }
+}
+
+/* 更窄的老手机再收一档，保证 320px 屏也放得下 */
+@media (max-width: 22rem) {
+    :root {
+        --nav-item-width: 4rem;
+        --nav-item-padding: .5rem;
+    }
+
+    nav ul li {
+        font-size: .76rem;
     }
 }

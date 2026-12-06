@@ -283,6 +283,7 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="tool-common.js"></script>
     <script>
         /* 语料：平时写页面真会敲到的代码，练手也练记性 */
         const SNIPPETS = [
@@ -386,17 +387,8 @@
                 mark(-1);
                 chars.forEach(s => s.classList.remove('caret'));
                 input.blur();
-                showToast('完成 · ' + sCpm.textContent + ' CPM · 正确率 ' + sAcc.textContent);
+                TOOL.toast('完成 · ' + sCpm.textContent + ' CPM · 正确率 ' + sAcc.textContent, 2200);
             }
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
         }
 
         input.addEventListener('input', () => {

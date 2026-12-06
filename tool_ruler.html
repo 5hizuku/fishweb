@@ -311,6 +311,7 @@
 
     <div class="toast" id="toast">已复制</div>
 
+    <script src="tool-common.js"></script>
     <script>
         /* 带 ?embed=1 打开（被主站 iframe 嵌入）时，收掉自己的标题栏 */
         if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
@@ -379,11 +380,11 @@
             const maxH = stage.clientHeight;
 
             if (drag.mode === 'move') {
-                box.style.left = Math.min(Math.max(0, drag.left + dx), maxW - drag.w) + 'px';
-                box.style.top = Math.min(Math.max(0, drag.top + dy), maxH - drag.h) + 'px';
+                box.style.left = Math.min(Math.max(0, drag.left + dx), Math.max(0, maxW - drag.w)) + 'px';
+                box.style.top = Math.min(Math.max(0, drag.top + dy), Math.max(0, maxH - drag.h)) + 'px';
             } else {
-                box.style.width = Math.min(Math.max(24, drag.w + dx), maxW - drag.left) + 'px';
-                box.style.height = Math.min(Math.max(24, drag.h + dy), maxH - drag.top) + 'px';
+                box.style.width = Math.max(24, Math.min(drag.w + dx, maxW - drag.left)) + 'px';
+                box.style.height = Math.max(24, Math.min(drag.h + dy, maxH - drag.top)) + 'px';
             }
             paint();
         });
@@ -431,20 +432,7 @@
         document.getElementById('copy').addEventListener('click', () => {
             const r = rect();
             const text = `${r.w} × ${r.h}px / ${(r.w / REM).toFixed(2)} × ${(r.h / REM).toFixed(2)}rem`;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) { }
-            ta.remove();
-
-            const toast = document.getElementById('toast');
-            toast.textContent = '已复制 ' + text;
-            toast.classList.add('show');
-            clearTimeout(toast._t);
-            toast._t = setTimeout(() => toast.classList.remove('show'), 1400);
+            TOOL.copyWithToast(text);
         });
 
         paintViewport();

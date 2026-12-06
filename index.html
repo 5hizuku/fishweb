@@ -10,16 +10,16 @@
 </head>
 
 <body>
-    <input type="radio" name="nav" id="nav-home" checked>
-    <input type="radio" name="nav" id="nav-projects">
-    <input type="radio" name="nav" id="nav-about">
-    <input type="radio" name="nav" id="nav-tools">
+    <input type="radio" name="nav" id="nav-home" class="nav-state" checked>
+    <input type="radio" name="nav" id="nav-projects" class="nav-state">
+    <input type="radio" name="nav" id="nav-posts" class="nav-state">
+    <input type="radio" name="nav" id="nav-tools" class="nav-state">
     <!-- tools 下的每个小工具一个单选框：点菜单里哪一项，就切到哪一块视图 -->
-    <input type="radio" name="tool" id="tool-answerbook" checked>
-    <input type="radio" name="tool" id="tool-palette">
-    <input type="radio" name="tool" id="tool-ruler">
-    <input type="radio" name="tool" id="tool-typing">
-    <input type="radio" name="tool" id="tool-redstone">
+    <input type="radio" name="tool" id="tool-answerbook" class="nav-state" checked>
+    <input type="radio" name="tool" id="tool-palette" class="nav-state">
+    <input type="radio" name="tool" id="tool-ruler" class="nav-state">
+    <input type="radio" name="tool" id="tool-typing" class="nav-state">
+    <input type="radio" name="tool" id="tool-redstone" class="nav-state">
     <nav>
         <ul>
             <li>
@@ -29,41 +29,41 @@
                 <label for="nav-projects">Projects</label>
             </li>
             <li>
-                <label for="nav-about">Posts</label>
+                <label for="nav-posts">Posts</label>
             </li>
-            <!-- 第四格：tools，悬停会展开工具菜单（样式取自 Uiverse HARIPRASAD-2003） -->
+            <!-- 第四格：tools，悬停展开工具菜单；触摸和键盘靠 menu-open 类打开 -->
             <li class="nav-tools">
-                <label for="nav-tools">tools</label>
+                <label for="nav-tools" tabindex="0" aria-haspopup="true" aria-expanded="false">tools</label>
                 <div class="nav-toolbar" role="menu" aria-label="工具列表">
-                    <label class="nav-tool" for="tool-answerbook" role="menuitem">
+                    <label class="nav-tool" for="tool-answerbook" role="menuitem" tabindex="0">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590"
                                 d="M8 3.1c-1.4-.9-3.3-1.2-5.3-1a.6.6 0 0 0-.5.6v8.9c0 .35.3.62.65.6 1.8-.16 3.4.14 4.7.9.1.05.2.05.3 0 1.3-.76 2.9-1.06 4.7-.9.35.02.65-.25.65-.6V2.7a.6.6 0 0 0-.65-.6c-2-.2-3.9.1-5.3 1Zm-.7 8.1c-1.1-.5-2.2-.7-3.3-.68V2.9c1.3-.14 2.5 0 3.3.4v7.9Zm4.4 0c-1.1-.02-2.2.18-3.3.68v-7.9c.8-.4 2-.54 3.3-.4v8.3Z" />
                         </svg>
                         <span>答案之书</span>
                     </label>
-                    <label class="nav-tool" for="tool-palette" role="menuitem">
+                    <label class="nav-tool" for="tool-palette" role="menuitem" tabindex="0">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590" fill-rule="evenodd"
                                 d="M1.8 3h12.4v2.6H1.8zM1.8 6.7h12.4v2.6H1.8zM1.8 10.4h12.4v2.6H1.8z" />
                         </svg>
                         <span>配色生成器</span>
                     </label>
-                    <label class="nav-tool" for="tool-ruler" role="menuitem">
+                    <label class="nav-tool" for="tool-ruler" role="menuitem" tabindex="0">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590" fill-rule="evenodd"
                                 d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.6 6.8h.8v1.4h-.8zM5.4 6.8h.8v2.2h-.8zM7.2 6.8h.8v1.4h-.8zM9 6.8h.8v2.2h-.8zM10.8 6.8h.8v1.4h-.8z" />
                         </svg>
                         <span>屏幕尺子</span>
                     </label>
-                    <label class="nav-tool" for="tool-typing" role="menuitem">
+                    <label class="nav-tool" for="tool-typing" role="menuitem" tabindex="0">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590" fill-rule="evenodd"
                                 d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.4 6.7h.9v1h-.9zM5 6.7h.9v1h-.9zM6.6 6.7h.9v1h-.9zM8.2 6.7h.9v1h-.9zM9.8 6.7h.9v1h-.9zM11.4 6.7h.9v1h-.9zM4.9 8.3h6.2v1.1h-6.2z" />
                         </svg>
                         <span>打字测速</span>
                     </label>
-                    <label class="nav-tool" for="tool-redstone" role="menuitem">
+                    <label class="nav-tool" for="tool-redstone" role="menuitem" tabindex="0">
                         <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                             <path fill="#7D8590" fill-rule="evenodd"
                                 d="M1.4 2h13.2v1.2H1.4zM1.4 12.8h13.2v1.2H1.4zM1.4 2h1.2v11.6H1.4zM12.6 2h1.2v11.6H12.6zM3 3.8h10v2.6H3zM3.4 7.6h1.8v1.8h-1.8zM5.9 7.6h1.8v1.8h-1.8zM8.4 7.6h1.8v1.8h-1.8zM10.9 7.6h1.8v1.8h-1.8zM3.4 10.1h1.8v1.8h-1.8zM5.9 10.1h1.8v1.8h-1.8zM8.4 10.1h1.8v1.8h-1.8zM10.9 10.1h1.8v1.8h-1.8z" />
@@ -215,109 +215,7 @@
     </main>
 
     <script>
-        // 点击复制邮箱：优先用 Clipboard API，失败时回退到 execCommand
-        const copyBtn = document.getElementById("copy-email");
-        const copyToast = document.getElementById("copy-toast");
-
-        // 弹出提示条：改文字 + 加 show 类，到时收起；进度条时长从 CSS 变量读，保证一致
-        let toastTimer = null;
-        function showToast(message, isError) {
-            if (!copyToast) return;
-
-            const seconds = parseFloat(
-                getComputedStyle(document.documentElement).getPropertyValue("--toast-duration")
-            ) || 1.6;
-
-            copyToast.textContent = message;
-            copyToast.classList.toggle("toast-error", Boolean(isError));
-
-            // 先摘掉 show 再重新加，强制重排一次，连续点击时进度条才会从头开始
-            copyToast.classList.remove("show");
-            void copyToast.offsetWidth;
-            copyToast.classList.add("show");
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                copyToast.classList.remove("show");
-            }, seconds * 1000);
-        }
-
-        // 统一的复制实现：先试 Clipboard API，失败回退到 execCommand
-        // 导航栏按钮和 About 里的按钮都调它，不各写一套
-        async function copyToClipboard(text) {
-            try {
-                await navigator.clipboard.writeText(text);
-                return true;
-            } catch (err) {
-                const ta = document.createElement("textarea");
-                ta.value = text;
-                ta.style.position = "fixed";
-                ta.style.opacity = "0";
-                document.body.appendChild(ta);
-                ta.select();
-                let ok = false;
-                try {
-                    ok = document.execCommand("copy");
-                } catch (e) {
-                    ok = false;
-                }
-                ta.remove();
-                return ok;
-            }
-        }
-
-        if (copyBtn) {
-            copyBtn.addEventListener("click", async () => {
-                const copied = await copyToClipboard(copyBtn.dataset.email || "");
-
-                // 点完给个反馈：按钮文字短暂显示 copied，同时弹出独立提示条
-                const label = copyBtn.querySelector(".label");
-                if (label) {
-                    label.textContent = copied ? "copied" : "failed";
-                    copyBtn.classList.add("copied");
-                    setTimeout(() => {
-                        copyBtn.classList.remove("copied");
-                        label.textContent = "copy Email";
-                    }, 1200);
-                }
-
-                showToast(copied ? "已复制到剪贴板" : "复制失败，请手动复制", !copied);
-            });
-        }
-
-        // ---------- 关于我卡片：复制邮箱，复用同一个 toast 和复制实现 ----------
-        const aboutCopy = document.getElementById("about-copy");
-        const aboutEmail = document.getElementById("about-email");
-
-        if (aboutCopy && aboutEmail) {
-            aboutCopy.addEventListener("click", async () => {
-                const copied = await copyToClipboard(aboutEmail.textContent.trim());
-
-                showToast(copied ? "已复制到剪贴板" : "复制失败，请手动复制", !copied);
-
-                if (copied) {
-                    aboutCopy.textContent = "已复制";
-                    aboutCopy.classList.add("copied");
-                    setTimeout(() => {
-                        aboutCopy.textContent = "复制邮箱";
-                        aboutCopy.classList.remove("copied");
-                    }, 1200);
-                }
-            });
-        }
-
-        // 社交按钮还没配真实账号，先给个明确反馈，别做成点了没反应的假按钮
-        document.querySelectorAll(".card-socials-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                showToast(btn.dataset.social + " 账号还没填", true);
-            });
-        });
-
-
-        // ---------- Projects 面板：仓库里的文件，点一下直接下载 ----------
-        // 加一个下载项 = 文件丢进仓库的 files/ 目录 + 在下面 FILES 里加一行：
-        //   { name: "文件名", path: "files/文件名", desc: "一句说明", size: "12.4 MB" }
-        // size 和 desc、date 都能省；size 不写页面会自己 HEAD 问一次服务器。
+        // 数据区：POSTS / FILES 必须留在 index.html —— 本地后台按这段原文定点更新，格式别动
         const FILES = [
             {
                 name: "hello.txt",
@@ -337,166 +235,6 @@
                 date: "2026-11"
             }
         ];
-
-        const dlList = document.getElementById("dl-list");
-        const dlCount = document.getElementById("dl-count");
-        const dlSearch = document.getElementById("dl-search");
-
-        const FILE_SVG =
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
-
-        // 字节数格式化：跟着大小换单位，别让几个 G 的包显示成四位数 MB
-        function formatSize(bytes) {
-            if (!bytes) return "";
-            const units = ["B", "KB", "MB", "GB"];
-            let n = bytes;
-            let i = 0;
-            while (n >= 1024 && i < units.length - 1) {
-                n = n / 1024;
-                i++;
-            }
-            return (i === 0 ? n : n.toFixed(n >= 10 ? 0 : 1)) + " " + units[i];
-        }
-
-        // 没写 size 就自己问一下：HEAD 只取响应头，不下载正文
-        async function probeSize(item) {
-            if (item.size) return;
-            try {
-                const res = await fetch(item.path, { method: "HEAD", cache: "no-store" });
-                const len = res.headers.get("content-length");
-                if (res.ok && len) item.size = formatSize(Number(len));
-            } catch (err) {
-                /* file:// 或别的原因拿不到，就当没写，不影响下载本身 */
-            }
-        }
-
-        function absoluteLink(path) {
-            try {
-                return new URL(path, location.href).href;
-            } catch (err) {
-                return path;
-            }
-        }
-
-        function subtitleOf(item) {
-            return [item.desc, item.size, item.date].filter(Boolean).join(" · ");
-        }
-
-        // 搜索时文件名和说明一起匹配，省得记不住文件名
-        function matched(item, keyword) {
-            if (!keyword) return true;
-            return (item.name + " " + (item.desc || "")).toLowerCase().includes(keyword.toLowerCase());
-        }
-
-        function escapeHtml(text) {
-            return String(text).replace(/[&<>"']/g, (ch) => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            }[ch]));
-        }
-
-        function renderList() {
-            if (!dlList) return;
-
-            const keyword = (dlSearch.value || "").trim();
-            const shown = FILES.filter((item) => matched(item, keyword));
-
-            dlList.innerHTML = "";
-
-            if (!FILES.length) {
-                dlList.innerHTML =
-                    '<li class="dl-empty">还没有文件。<br>把文件丢进仓库的 <code>files/</code> 目录，' +
-                    '再在 <code>index.html</code> 的 <code>FILES</code> 里登记一行，就会出现在这里。</li>';
-                dlCount.textContent = "";
-                return;
-            }
-
-            if (!shown.length) {
-                dlList.innerHTML = '<li class="dl-empty">没找到名字里带「' + escapeHtml(keyword) + "」的文件</li>";
-                dlCount.textContent = "0 / " + FILES.length;
-                return;
-            }
-
-            shown.forEach((item) => {
-                const li = document.createElement("li");
-                li.className = "dl-item";
-
-                const icon = document.createElement("span");
-                icon.className = "dl-icon";
-                icon.innerHTML = FILE_SVG;
-
-                const meta = document.createElement("div");
-                meta.className = "dl-meta";
-
-                const nameLink = document.createElement("a");
-                nameLink.className = "dl-name";
-                nameLink.href = item.path;
-                nameLink.setAttribute("download", item.name);
-                nameLink.title = item.name;
-                nameLink.textContent = item.name;
-
-                const sub = document.createElement("span");
-                sub.className = "dl-sub";
-                sub.textContent = subtitleOf(item) || "—";
-
-                meta.appendChild(nameLink);
-                meta.appendChild(sub);
-
-                const actions = document.createElement("div");
-                actions.className = "dl-actions";
-
-                const copyBtn = document.createElement("button");
-                copyBtn.className = "dl-btn ghost";
-                copyBtn.type = "button";
-                copyBtn.textContent = "复制链接";
-                copyBtn.addEventListener("click", async () => {
-                    const ok = await copyToClipboard(absoluteLink(item.path));
-                    showToast(ok ? "链接已复制" : "复制失败，请手动选中链接", !ok);
-                });
-
-                const dlBtn = document.createElement("a");
-                dlBtn.className = "dl-btn primary";
-                dlBtn.href = item.path;
-                dlBtn.setAttribute("download", item.name);
-                dlBtn.textContent = "下载";
-
-                actions.appendChild(copyBtn);
-                actions.appendChild(dlBtn);
-
-                li.appendChild(icon);
-                li.appendChild(meta);
-                li.appendChild(actions);
-                dlList.appendChild(li);
-            });
-
-            dlCount.textContent = keyword
-                ? shown.length + " / " + FILES.length
-                : "共 " + FILES.length + " 个文件";
-        }
-
-        if (dlList) {
-            if (dlSearch) dlSearch.addEventListener("input", renderList);
-
-            renderList();
-            // 大小是异步问的，拿到之后再重画一次；拿不到就保持「—」
-            Promise.all(FILES.map(probeSize)).then(renderList);
-        }
-
-        // 点 tools 菜单里的任一小工具时，顺手把导航切到 tools 那一格。
-        // 单选框只管「显示哪个工具视图」，不会自己切标签，所以这里补一刀
-        document.querySelectorAll('.nav-tool[for^="tool-"]').forEach((item) => {
-            item.addEventListener('click', () => {
-                const toolsTab = document.getElementById('nav-tools');
-                if (toolsTab) toolsTab.checked = true;
-            });
-        });
-
-        // ---------- Posts 面板：文件夹分类的文章清单 ----------
-        // 加一篇 = posts/<文件夹>/ 里放一个自包含的 html（正文写进 <article class="post-body">）+
-        //          在下面 POSTS 里登记一行。folder 就是 posts/ 下的子目录名，不用另建配置。
         const POSTS = [
             {
                 folder: "math",
@@ -691,7 +429,7 @@
             {
                 folder: "notes",
                 folderTitle: "随笔",
-                slug: "post-20261205数学虚拟建模.md",
+                slug: "math-modeling",
                 title: "数学虚拟建模？",
                 date: "2026-12",
                 tags: ["笔记"],
@@ -699,244 +437,9 @@
             },
         ];
 
-        const postTree = document.getElementById("post-tree");
-        const postSearch = document.getElementById("post-search");
-        const postCount = document.getElementById("post-count");
-        const postIndex = document.getElementById("post-index");
-        const postReader = document.getElementById("post-reader");
-        const postBody = document.getElementById("post-body");
-        const postMeta = document.getElementById("post-reader-meta");
-        const postFallback = document.getElementById("post-fallback");
-        const siteTitle = document.title;
-
-        const FOLDER_ICON = '<svg class="pf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2 2 0 0 1 5 5.5h3.6l1.8 2H19a2 2 0 0 1 2 2v7A2 2 0 0 1 19 18.5H5a2 2 0 0 1-2-2z"></path></svg>';
-        const CARET_ICON = '<svg class="pf-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
-
-        const postPath = (post) => "posts/" + post.folder + "/" + post.slug + ".html";
-
-        function groupPosts() {
-            const groups = [];
-
-            POSTS.forEach((post) => {
-                let group = groups.find((item) => item.folder === post.folder);
-
-                if (!group) {
-                    group = { folder: post.folder, title: post.folderTitle || post.folder, items: [] };
-                    groups.push(group);
-                }
-
-                group.items.push(post);
-            });
-
-            return groups;
-        }
-
-        function renderPosts(keyword) {
-            if (!postTree) return;
-
-            const kw = String(keyword || "").trim().toLowerCase();
-            const groups = groupPosts();
-            let shown = 0;
-
-            postTree.innerHTML = "";
-
-            groups.forEach((group) => {
-                const hits = group.items.filter((post) => {
-                    if (!kw) return true;
-
-                    const hay = (post.title + " " + (post.tags || []).join(" ") + " " + (post.excerpt || "")).toLowerCase();
-                    return hay.includes(kw);
-                });
-
-                if (!hits.length) return;
-
-                shown += hits.length;
-
-                const li = document.createElement("li");
-                li.className = "post-folder" + (kw ? " force-open" : "");
-
-                const toggle = document.createElement("input");
-                toggle.type = "checkbox";
-                toggle.className = "pf-toggle";
-                toggle.id = "pf-" + group.folder;
-                // 搜索时全部摊开，不然命中的文章还藏在收起的文件夹里
-                toggle.checked = Boolean(kw);
-
-                const row = document.createElement("label");
-                row.className = "pf-row";
-                row.setAttribute("for", toggle.id);
-                row.innerHTML = FOLDER_ICON;
-
-                const name = document.createElement("span");
-                name.className = "pf-name";
-                name.textContent = group.title;
-
-                const count = document.createElement("span");
-                count.className = "pf-count";
-                count.textContent = hits.length + " 篇";
-
-                row.appendChild(name);
-                row.appendChild(count);
-
-                const caretWrap = document.createElement("span");
-                caretWrap.innerHTML = CARET_ICON;
-                row.appendChild(caretWrap.firstChild);
-
-                const body = document.createElement("div");
-                body.className = "pf-body";
-
-                const list = document.createElement("ul");
-                list.className = "pf-list";
-
-                hits.forEach((post) => {
-                    const item = document.createElement("li");
-                    const link = document.createElement("a");
-                    link.href = "#/post/" + post.folder + "/" + post.slug;
-                    link.title = post.title;
-
-                    const title = document.createElement("span");
-                    title.className = "ptitle";
-                    title.textContent = post.title;
-
-                    const date = document.createElement("span");
-                    date.className = "pdate";
-                    date.textContent = post.date || "";
-
-                    link.appendChild(title);
-                    link.appendChild(date);
-                    item.appendChild(link);
-                    list.appendChild(item);
-                });
-
-                body.appendChild(list);
-                li.appendChild(toggle);
-                li.appendChild(row);
-                li.appendChild(body);
-                postTree.appendChild(li);
-            });
-
-            if (!shown) {
-                const empty = document.createElement("li");
-                empty.className = "post-empty";
-                empty.textContent = kw ? "没有匹配「" + keyword.trim() + "」的文章" : "还没有文章，往 posts/ 里放一篇吧";
-                postTree.appendChild(empty);
-            }
-
-            if (postCount) {
-                postCount.textContent = kw
-                    ? shown + " / " + POSTS.length
-                    : "共 " + POSTS.length + " 篇";
-            }
-        }
-
-        // 正文里的相对路径是按「文章自己所在的目录」写的，注入站内之后要补上前缀
-        function rebasePostAssets(post) {
-            if (!postBody) return;
-
-            const base = "posts/" + post.folder + "/";
-
-            postBody.querySelectorAll("img[src], a[href]").forEach((node) => {
-                const attr = node.hasAttribute("src") ? "src" : "href";
-                const value = node.getAttribute(attr);
-
-                if (!value || /^(?:[a-z]+:|\/|#|\.\.\/)/i.test(value)) return;
-
-                node.setAttribute(attr, base + value);
-            });
-        }
-
-        function showPostIndex() {
-            if (!postIndex || !postReader) return;
-
-            postIndex.hidden = false;
-            postReader.hidden = true;
-            document.title = siteTitle;
-        }
-
-        async function openPost(folder, slug) {
-            const post = POSTS.find((item) => item.folder === folder && item.slug === slug);
-
-            if (!post) {
-                showPostIndex();
-                return;
-            }
-
-            if (!postReader) return;
-
-            postIndex.hidden = true;
-            postReader.hidden = false;
-            postMeta.textContent = (post.folderTitle || post.folder) + (post.date ? " · " + post.date : "");
-            postBody.innerHTML = '<p class="post-loading">正在载入…</p>';
-            postFallback.hidden = true;
-            postFallback.textContent = "";
-
-            const path = postPath(post);
-
-            try {
-                const response = await fetch(path, { cache: "no-store" });
-
-                if (!response.ok) throw new Error("HTTP " + response.status);
-
-                const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-                const article = doc.querySelector(".post-body");
-
-                if (!article) throw new Error("文章里缺少 .post-body");
-
-                postBody.innerHTML = article.innerHTML;
-                rebasePostAssets(post);
-                document.title = post.title + " · " + siteTitle;
-            } catch (error) {
-                // 本地双击打开（file://）时浏览器会拦跨文件请求，这里退成「直接打开原文」
-                postBody.innerHTML = "";
-                postFallback.hidden = false;
-
-                const tip = document.createElement("span");
-                tip.textContent = "本地直接双击打开时，浏览器不允许页面读取别的文件，所以正文进不来；推到 GitHub Pages 上就正常。也可以直接打开这篇原文：";
-
-                const direct = document.createElement("a");
-                direct.className = "post-open-link";
-                direct.href = path;
-                direct.target = "_blank";
-                direct.rel = "noopener";
-                direct.textContent = "打开 " + path;
-
-                postFallback.appendChild(tip);
-                postFallback.appendChild(document.createElement("br"));
-                postFallback.appendChild(direct);
-            }
-
-            const panel = postReader.closest(".panel");
-            if (panel) panel.scrollTop = 0;
-        }
-
-        function routePosts() {
-            const hash = location.hash || "";
-            const match = hash.match(/^#\/post\/([^/]+)\/([^/]+)\/?$/);
-
-            // 从收藏夹直接进来时，把导航也切到 Posts 这一格
-            if (hash.indexOf("#/post") === 0) {
-                const postsTab = document.getElementById("nav-about");
-                if (postsTab) postsTab.checked = true;
-            }
-
-            if (match) {
-                openPost(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
-            } else {
-                showPostIndex();
-            }
-        }
-
-        if (postTree) {
-            renderPosts();
-
-            if (postSearch) {
-                postSearch.addEventListener("input", (event) => renderPosts(event.target.value));
-            }
-
-            window.addEventListener("hashchange", routePosts);
-            routePosts();
-        }
+        window.SITE_DATA = { files: FILES, posts: POSTS };
     </script>
+    <script src="site.js" defer></script>
 </body>
 
 </html>

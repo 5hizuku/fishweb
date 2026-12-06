@@ -304,6 +304,7 @@
 
     <div class="toast" id="toast">已复制</div>
 
+    <script src="tool-common.js"></script>
     <script>
         /* 带 ?embed=1 打开（被主站 iframe 嵌入）时，收掉自己的标题栏 */
         if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
@@ -311,7 +312,6 @@
         const picker = document.getElementById('picker');        const hexInput = document.getElementById('hex');
         const swatchesEl = document.getElementById('swatches');
         const cssOut = document.getElementById('css-out');
-        const toastEl = document.getElementById('toast');
 
         /* 五阶亮度：从很浅到底色，同一色相与饱和度，保证是同一个色系 */
         const LEVELS = [92, 78, 62, 46, 30];
@@ -364,7 +364,7 @@
                 cell.style.color = textColor;
                 cell.dataset.hex = color.toUpperCase();
                 cell.innerHTML = `<span class="lv">L ${lv}</span><span class="hex">${color.toUpperCase()}</span>`;
-                cell.addEventListener('click', () => copy(cell.dataset.hex));
+                cell.addEventListener('click', () => TOOL.copyWithToast(cell.dataset.hex));
                 swatchesEl.appendChild(cell);
 
                 css += `  --c-${lv}: ${color};\n`;
@@ -376,34 +376,6 @@
             picker.value = hex;
         }
 
-        function copy(text) {
-            const done = () => showToast('已复制 ' + text);
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
-            } else {
-                fallback(text, done);
-            }
-        }
-
-        function fallback(text, done) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) { }
-            ta.remove();
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
-        }
-
         picker.addEventListener('input', () => render(picker.value));
         hexInput.addEventListener('input', () => {
             if (isValidHex(hexInput.value)) render(hexInput.value.startsWith('#') ? hexInput.value : '#' + hexInput.value);
@@ -413,7 +385,7 @@
             render('#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'));
         });
 
-        document.getElementById('copy-css').addEventListener('click', () => copy(cssOut.textContent));
+        document.getElementById('copy-css').addEventListener('click', () => TOOL.copyWithToast(cssOut.textContent));
 
         render('#f6c453');
     </script>
