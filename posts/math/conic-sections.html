@@ -277,6 +277,25 @@
                 <li><strong>垂足轨迹</strong>：从焦点向任意切线作垂线，垂足在辅助圆 x² + y² = a² 上。</li>
             </ul>
 
+            <figure>
+                <svg viewBox="0 0 600 480" role="img" aria-label="椭圆焦点三角形与顶角示意图" style="display:block;width:100%;max-width:520px;margin:0 auto">
+                    <line x1="60" y1="240" x2="540" y2="240" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="5 5" />
+                    <line x1="300" y1="20" x2="300" y2="460" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="5 5" />
+                    <ellipse cx="300" cy="240" rx="200" ry="160" fill="none" stroke="#c9860f" stroke-width="1.7" />
+                    <line x1="300" y1="80" x2="180" y2="240" stroke="#2b7bbf" stroke-width="1.4" />
+                    <line x1="300" y1="80" x2="420" y2="240" stroke="#2b7bbf" stroke-width="1.4" />
+                    <line x1="180" y1="240" x2="420" y2="240" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4" />
+                    <path d="M 327.6 116.8 A 46 46 0 0 0 272.4 116.8" fill="none" stroke="#6a8f4f" stroke-width="1.4" />
+                    <circle cx="180" cy="240" r="3.2" fill="#2b7bbf" />
+                    <circle cx="420" cy="240" r="3.2" fill="#2b7bbf" />
+                    <circle cx="300" cy="80" r="3" fill="#cc4b3b" />
+                    <text x="166" y="258" font-size="13" fill="currentColor" fill-opacity=".66">F₁</text>
+                    <text x="424" y="258" font-size="13" fill="currentColor" fill-opacity=".66">F₂</text>
+                    <text x="307" y="68" font-size="13" fill="currentColor" fill-opacity=".66">P</text>
+                    <text x="300" y="112" font-size="12" fill="#6a8f4f" text-anchor="middle">θ</text>
+                </svg>
+                <figcaption>椭圆 x²/25 + y²/16 = 1，P 取短轴端点 (0, 4)：张角 θ 在这里最大，tan(θ/2) = c/b = 3/4，于是 S = b²·tan(θ/2) = bc = 12，同时 |PF₁|·|PF₂| = 25 = 2b²/(1 + cos θ)。双曲线把 tan 换成 cot 即可。</figcaption>
+            </figure>
             <h3>双曲线</h3>
             <ul>
                 <li><strong>焦半径</strong>（P 在右支，F₁ 左、F₂ 右）：|PF₁| = ex₀ + a，|PF₂| = ex₀ − a；左支用对称性处理。</li>
