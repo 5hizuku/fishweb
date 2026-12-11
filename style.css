@@ -848,3 +848,181 @@ body[data-view="home"]::after {
         animation: none;
     }
 }
+
+/* ---------- 首页小时钟 ----------
+   From Uiverse.io by david-mohseni - https://uiverse.io/david-mohseni/young-frog-89
+   MIT License, Copyright (c) david-mohseni (David Mohseni) */
+.clock {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 22px;
+}
+
+/* 表盘内部按 180px 的尺寸写的，这里整体缩到 120px，指针位置不用重算 */
+.clock-face {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    outline: 10px solid var(--accent);
+    background:
+        repeating-radial-gradient(circle at 50% 50%,
+            rgba(60, 50, 90, .14) 0%, rgba(60, 50, 90, .14) 2%,
+            transparent 2%, transparent 3%, rgba(60, 50, 90, .14) 3%,
+            transparent 3%),
+        conic-gradient(#fff 0%, #e9e6ee 10%, #fff 35%, #e9e6ee 45%,
+            #fff 60%, #e9e6ee 70%, #fff 80%, #e9e6ee 95%, #fff 100%);
+    box-shadow: inset 0 0 20px rgba(60, 45, 90, .28);
+    transform: scale(.6667);
+    transform-origin: 0 0;
+}
+
+.clock-hour {
+    position: absolute;
+    width: 5px;
+    height: 60px;
+    left: 87.5px;
+    top: 43px;
+    border-radius: 3px 3px 1px 1px;
+    background: var(--text);
+    box-shadow: 0 0 5px rgba(60, 45, 90, .35),
+        inset 1.5px 3px 0 rgba(255, 255, 255, .22),
+        inset -1.5px -3px 0 rgba(0, 0, 0, .25);
+    transform-origin: 2px 47px;
+    z-index: 1;
+    animation: clock-spin 43200s linear infinite;
+}
+
+.clock-minute {
+    position: absolute;
+    width: 4px;
+    height: 78px;
+    left: 88px;
+    top: 25px;
+    border-radius: 3px 3px 1px 1px;
+    background: var(--text);
+    box-shadow: 0 0 5px rgba(60, 45, 90, .35),
+        inset 1.5px 3px 0 rgba(255, 255, 255, .22),
+        inset -1.5px -3px 0 rgba(0, 0, 0, .25);
+    transform-origin: 2px 65px;
+    z-index: 2;
+    animation: clock-spin 3600s linear infinite;
+}
+
+.clock-second {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    left: 85px;
+    top: 85px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: var(--accent-2);
+    z-index: 3;
+    animation: clock-spin 60s steps(60, end) infinite;
+}
+
+.clock-second::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 85px;
+    left: 3px;
+    bottom: -10px;
+    border-radius: 2px;
+    background: var(--accent-2);
+    box-shadow: 5px 0 2px rgba(60, 45, 90, .18);
+}
+
+.clock-second::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: var(--text);
+}
+
+.clock-v-index {
+    position: absolute;
+    left: 83.5px;
+    top: -3px;
+    z-index: 1;
+    color: var(--text-2);
+    font-size: 24px;
+    line-height: 1;
+    text-shadow: 0 157px 0 var(--text-2);
+}
+
+.clock-h-index {
+    position: absolute;
+    left: 5px;
+    top: 72px;
+    z-index: 1;
+    color: var(--text-2);
+    font-size: 24px;
+    line-height: 1;
+    transform: rotate(-90deg);
+    text-shadow: 0 158px 0 var(--text-2);
+}
+
+@keyframes clock-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- 页尾 GitHub 按钮 ----------
+   From Uiverse.io by EcheverriaJesus - https://uiverse.io/EcheverriaJesus/kind-badger-70
+   MIT License, Copyright (c) EcheverriaJesus (Jesus) */
+.gh {
+    position: relative;
+    display: inline-flex;
+    margin-top: 10px;
+}
+
+.site-footer .gh-link {
+    display: inline-flex;
+    border-bottom: 0;
+    color: var(--text-2);
+}
+
+.gh-link svg {
+    width: 2rem;
+    height: 2rem;
+    transition: transform .2s, stroke .2s;
+}
+
+.gh-link:hover svg {
+    transform: scale(1.25);
+    stroke: #3b82f6;
+}
+
+.gh-tip {
+    position: absolute;
+    top: -3.5rem;
+    left: 50%;
+    z-index: 20;
+    padding: .5rem .75rem;
+    border: 1px solid #d1d5db;
+    border-radius: .5rem;
+    background: #fff;
+    color: var(--text);
+    font-size: .875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    transform: translateX(-50%) scale(0);
+    transform-origin: left;
+    transition: all .3s ease-in-out;
+}
+
+.gh:hover .gh-tip {
+    transform: translateX(-50%) scale(1);
+}

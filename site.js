@@ -730,6 +730,21 @@
         setTimeout(step, TYPE_MS);
     }
 
+    // 小时钟：指针动画默认从 12 点开始走，这里把起点拨到当前本地时间
+    function syncClock() {
+        const face = document.querySelector(".clock-face");
+        if (!face) return;
+
+        const now = new Date();
+        const seconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+        face.querySelector(".clock-hour").style.animationDelay = -(seconds % 43200) + "s";
+        face.querySelector(".clock-minute").style.animationDelay = -(seconds % 3600) + "s";
+        face.querySelector(".clock-second").style.animationDelay = -now.getSeconds() + "s";
+    }
+
+    syncClock();
+
     function daysOnline() {
         const birth = new Date((window.SITE_BIRTH || "") + "T00:00:00");
         if (Number.isNaN(birth.getTime())) return null;
