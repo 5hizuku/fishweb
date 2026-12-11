@@ -235,8 +235,6 @@
     const postCount = $("post-count");
     const tagBar = $("tag-bar");
     const pager = $("pager");
-    const pinnedList = $("pinned-list");
-    const profileStats = $("profile-stats");
 
     const PAGE_SIZE = 8;
     const postState = { tag: "", keyword: "", page: 1 };
@@ -432,38 +430,169 @@
         renderPager(state);
     }
 
-    /* ---------- 首页：签名卡统计 + 置顶文章 ---------- */
-    function renderHome() {
-        if (profileStats) {
-            profileStats.innerHTML = "";
+    /* ---------- 首页：问候 + 打字机签名 + 统计 ---------- */
+    const introHello = $("intro-hello");
+    const introSign = $("intro-sign");
+    const introMeta = $("intro-meta");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let introTyped = false;
 
-            const stat = (value, label) => {
-                const span = document.createElement("span");
-                const b = document.createElement("b");
-                b.textContent = value;
-                span.appendChild(b);
-                span.appendChild(document.createTextNode(" " + label));
-                return span;
-            };
+    function greeting() {
+        const hour = new Date().getHours();
+        if (hour < 5) return "夜深了";
+        if (hour < 11) return "早上好";
+        if (hour < 14) return "中午好";
+        if (hour < 18) return "下午好";
+        return "晚上好";
+    }
 
-            profileStats.appendChild(stat(POSTS.length, "篇文章"));
-            profileStats.appendChild(stat(collectTags(POSTS).length, "个标签"));
-        }
+    // 签名先写在 HTML 里（无 JS 也能读），这里只是接管成逐字打出来的效果
+    function typeSign() {
+        if (!introSign || introTyped) return;
+        introTyped = true;
+        if (reduceMotion.matches) return;
 
-        if (pinnedList) {
-            pinnedList.innerHTML = "";
+        const text = introSign.textContent;
+        let i = 0;
 
-            const pinned = POSTS.filter((post) => post.pinned);
-
-            if (!pinned.length) {
-                const empty = document.createElement("li");
-                empty.className = "post-empty";
-                empty.textContent = "还没有置顶文章，在 index.html 底部的 window.PINNED 里填 slug 即可";
-                pinnedList.appendChild(empty);
-            } else {
-                pinned.forEach((post) => pinnedList.appendChild(postCard(post)));
+        introSign.textContent = "";
+        const timer = setInterval(() => {
+            i += 1;
+            introSign.textContent = text.slice(0, i);
+            if (i >= text.length) {
+                clearInterval(timer);
+                introSign.classList.add("is-done");
             }
+        }, 55);
+    }
+
+    function daysOnline() {
+        const birth = new Date((window.SITE_BIRTH || "") + "T00:00:00");
+        if (Number.isNaN(birth.getTime())) return null;
+
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.floor((today - birth) / 86400000) + 1;
+    }
+
+    // 每次打开页面只数一次；隐私模式下 localStorage 会抛错，那就当没有
+    function countVisit() {
+        try {
+            const key = "fishweb:visits";
+            const count = (parseInt(localStorage.getItem(key), 10) || 0) + 1;
+            localStorage.setItem(key, String(count));
+            return count;
+        } catch (err) {
+            return null;
         }
+    }
+
+    const visits = countVisit();
+
+    function renderHome() {
+        if (introHello) introHello.textContent = greeting();
+        typeSign();
+
+        if (introMeta) {
+            const parts = [];
+            const days = daysOnline();
+            if (days) parts.push("已运行 " + days + " 天");
+            if (visits) parts.push("你第 " + visits + " 次来");
+            parts.push(POSTS.length + " 篇文章");
+            introMeta.textContent = parts.join(" · ");
+        }
+    }
+
+    /* ---------- 首页氛围：背景视差 + 光标光斑（只在首页生效） ---------- */
+    function initHomeFx() {
+        let lastX = 0;
+        let lastY = 0;
+        let frame = 0;
+
+        window.addEventListener("pointermove", (event) => {
+            if (document.body.dataset.view !== "home") return;
+
+            lastX = event.clientX;
+            lastY = event.clientY;
+            if (frame) return;
+
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const body = document.body.style;
+                const nx = lastX / window.innerWidth - 0.5;
+                const ny = lastY / window.innerHeight - 0.5;
+
+                body.setProperty("--par-x", (-nx * 18).toFixed(1) + "px");
+                body.setProperty("--par-y", (-ny * 10).toFixed(1) + "px");
+                body.setProperty("--mx", lastX + "px");
+                body.setProperty("--my", lastY + "px");
+            });
+        }, { passive: true });
+    }
+
+    /* ---------- 彩蛋：连点 logo 5 次出 QQ，Konami 码撒花 ---------- */
+    const KONAMI = [
+        "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
+        "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"
+    ];
+
+    function party() {
+        if (reduceMotion.matches) return;
+
+        const colors = ["#2f9e8f", "#e8834a", "#f2c14e", "#7c6bd6", "#e56b9a"];
+        const pieces = [];
+
+        for (let i = 0; i < 36; i += 1) {
+            const piece = document.createElement("span");
+            piece.className = "confetti";
+            piece.style.left = (Math.random() * 100).toFixed(1) + "vw";
+            piece.style.background = colors[i % colors.length];
+            piece.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+            document.body.appendChild(piece);
+            pieces.push(piece);
+        }
+
+        setTimeout(() => pieces.forEach((piece) => piece.remove()), 3200);
+    }
+
+    function initEasterEggs() {
+        const brand = document.querySelector(".brand");
+
+        if (brand) {
+            let clicks = 0;
+            let clickTimer = 0;
+
+            brand.addEventListener("click", () => {
+                clicks += 1;
+                clearTimeout(clickTimer);
+                clickTimer = setTimeout(() => { clicks = 0; }, 1500);
+
+                if (clicks < 5) return;
+                clicks = 0;
+
+                const qq = String(window.SECRET_QQ || "").trim();
+                if (!qq) {
+                    showToast("QQ 还没填", true);
+                    return;
+                }
+
+                copyToClipboard(qq).then((copied) => {
+                    showToast(copied ? "QQ：" + qq + "（已复制）" : "QQ：" + qq);
+                });
+            });
+        }
+
+        let step = 0;
+
+        window.addEventListener("keydown", (event) => {
+            const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+            step = key === KONAMI[step] ? step + 1 : key === KONAMI[0] ? 1 : 0;
+
+            if (step === KONAMI.length) {
+                step = 0;
+                party();
+            }
+        });
     }
 
     /* ---------- 站内阅读：正文 + 目录 + 代码着色 ---------- */
@@ -763,6 +892,7 @@
         navLinks.forEach((link) => {
             link.classList.toggle("is-active", link.dataset.nav === name);
         });
+        document.body.dataset.view = name;
     }
 
     let lastRouteKey = "";
@@ -803,6 +933,8 @@
     }
 
     if (views.length) {
+        initHomeFx();
+        initEasterEggs();
         window.addEventListener("hashchange", route);
         route();
     }

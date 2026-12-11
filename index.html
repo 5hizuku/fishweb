@@ -22,23 +22,19 @@
     </header>
 
     <main class="container" id="main">
-        <!-- 视图一：首页，签名卡 + 置顶文章 -->
+        <!-- 视图一：首页，纯留白，只留关于我的几行字 -->
         <section class="view" data-view="home">
-            <div class="profile glass">
-                <h1 class="profile-name">Thirtyfish</h1>
-                <p class="profile-sign">前端初学者 · 在学 HTML / CSS / JavaScript</p>
-                <p class="profile-stats" id="profile-stats"></p>
-                <div class="profile-contact">
+            <div class="intro">
+                <p class="intro-hello" id="intro-hello">你好</p>
+                <h1 class="intro-name">Thirtyfish</h1>
+                <p class="intro-sign" id="intro-sign">前端初学者 · 在学 HTML / CSS / JavaScript</p>
+                <p class="intro-now"><span class="intro-dot"></span>最近在写：<span id="intro-now">圆锥曲线的二级结论</span></p>
+                <p class="intro-meta" id="intro-meta">22 篇文章</p>
+                <p class="intro-contact">
                     <span class="about-email" id="about-email">thirtyfish@example.com</span>
-                    <button class="btn about-copy" id="about-copy" type="button">复制邮箱</button>
-                </div>
+                    <button class="intro-copy" id="about-copy" type="button">复制邮箱</button>
+                </p>
             </div>
-
-            <section class="pinned">
-                <h2 class="section-title">置顶文章</h2>
-                <ul class="post-list" id="pinned-list"></ul>
-                <a class="more-link" href="#/posts">查看全部文章 →</a>
-            </section>
         </section>
 
         <!-- 视图二：文章，标签筛选 + 搜索 + 分页；点文章在同页换成阅读视图 -->
@@ -336,8 +332,10 @@
         window.SITE_DATA = { files: FILES, posts: POSTS };
     </script>
     <script>
-        // 置顶文章：只写 slug，改这一行就行；上面的 POSTS 数组不用动
+        // 首页小配置：改这三行就行
         window.PINNED = ["00-index", "conic-sections", "hello"];
+        window.SITE_BIRTH = "2026-12-04";      // 建站日期，算「已运行 N 天」
+        window.SECRET_QQ = "3941231096";       // 连点 logo 5 次显示
     </script>
     <script src="site.js" defer></script>
 </body>
