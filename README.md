@@ -6,8 +6,8 @@
 
 ```
 .
-├── index.html                 # 站点入口（Home / Projects / Posts / tools 四个标签）+ POSTS / FILES 数据
-├── site.js                    # 站点交互：tools 菜单、文件列表、文章阅读与路由
+├── index.html                 # 站点入口（首页 / 文章 / 文件 / 友链 / 工具 / 关于六个标签）+ POSTS / FILES / LINKS / ABOUT / ME 数据
+├── site.js                    # 站点交互：路由、文件列表、文章阅读、友链 / 工具 / 关于页面
 ├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
 ├── article.css                # 文章正文排版（站内阅读视图和 posts/ 里的独立文章页共用）
 ├── tool-common.js             # 工具页共用的复制到剪贴板 / toast
@@ -35,9 +35,9 @@
 └── README.md
 ```
 
-tools 标签下鼠标悬停会展开工具菜单，点哪一项就在当前页面内切换到对应工具（iframe 嵌入，不是跳页）。
+「工具」标签列出 `TOOLS` 数组里的单页小工具，点「打开 →」在新标签页打开对应文件。
 
-Posts 标签按文件夹归类文章，鼠标移到文件夹上会自动展开，点一下文件夹也能锁定展开（触屏用）。
+「文章」标签按文件夹归类文章，鼠标移到文件夹上会自动展开，点一下文件夹也能锁定展开（触屏用）。
 
 ## 加一篇文章
 
@@ -87,9 +87,31 @@ node md2posts.mjs
 
 `desc`、`size`、`date` 都可以省。`size` 不写也没关系，页面会用 HEAD 请求自己问一次文件大小；本地 `file://` 下问不到就不显示。
 
+想让人从蓝奏云下载（GitHub Pages 在国内很慢），加一个 `lanzou` 字段，文件页会多一个橙色「蓝奏云」按钮：
+
+```js
+{ name: "红石时钟笔记.pdf", path: "files/红石时钟笔记.pdf", desc: "时序总结", lanzou: "https://xxx.lanzoux.com/xxxxxx" }
+```
+
 3. 提交推送，刷新页面即可。
 
 文件名和说明会一起参与顶部搜索框的匹配。
+
+## 改友链 / 关于我
+
+两个页面都读 `index.html` 数据区里的数组，手改和后台改是同一份数据：
+
+```js
+const LINKS = [
+    { name: "对方的站名", url: "https://example.com", desc: "一句话简介", avatar: "https://…/avatar.png" }
+];
+const ME = { name: "Thirtyfish", url: "https://5hizuku.github.io/fishweb/", desc: "我的简介", contact: "邮箱" };
+const ABOUT = [
+    { title: "我是谁", body: "正文第一行\n正文第二行" }
+];
+```
+
+`avatar` 留空就显示名字首字；`ME` 是友链页底部「想换友链？把下面这段发我」里显示的内容；`ABOUT` 一段一个标题，正文里的 `\n` 换行成段。
 
 ## 本地预览
 
@@ -156,10 +178,13 @@ npm start
 
 然后打开 <http://127.0.0.1:8787/>。后台同时把本站挂到 `/site/`，所以文章预览和线上用的是同一套 `article.css`。
 
-四个页面：
+七个页面：
 
+- **首页**：置顶文章、建站日期、QQ 号、「最近在写」。
 - **文章**：左边是现有的 `POSTS` 列表，右边写 Markdown，带实时预览。保存时会生成 `posts/<分类>/<slug>.html`，同时把 Markdown 源文件存到 `posts/<分类>/<slug>.md`，并只更新 `POSTS` 里对应的那一条。文章图片会上传到 `posts/<分类>/<slug>.assets/`，Markdown 里写成 `![说明](<slug>.assets/文件名)`。
-- **文件**：拖拽上传到 `files/`，自动登记 `FILES`；已有文件可以改说明或取消登记（取消登记不会删物理文件）。
+- **文件**：拖拽上传到 `files/`，自动登记 `FILES`；已有文件可以改说明、取消登记（取消登记不会删物理文件）、配蓝奏云链接。
+- **友链**：增删改 `LINKS`，以及友链页底部那块申请信息 `ME`。
+- **关于**：改 `ABOUT`，一段一个标题。
 - **发布**：看 `git status` / 变更列表 / 最近提交，填一句提交说明后可以“保存并提交”或“保存并发布”（`add → commit → push`）。
 - **设置**：当前站点路径、分支、远端、Node 版本等运行信息。
 

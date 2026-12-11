@@ -11,6 +11,9 @@
 }
 
 .view[data-view="files"],
+.view[data-view="links"],
+.view[data-view="tools"],
+.view[data-view="about"],
 .post-index {
     max-width: var(--container);
     margin-inline: auto;
@@ -45,6 +48,18 @@
     border-color: var(--accent);
     background: var(--accent);
     color: #fff;
+}
+
+/* 蓝奏云入口：暖橙色，和普通按钮区分开 */
+.btn.fast {
+    border-color: rgba(var(--accent-2-rgb), .5);
+    color: var(--accent-2);
+}
+
+.btn.fast:hover {
+    border-color: var(--accent-2);
+    background: rgba(var(--accent-2-rgb), .12);
+    color: var(--accent-2);
 }
 
 /* ---------- 搜索框（文章页和文件页共用） ---------- */
@@ -477,6 +492,179 @@ body[data-view="home"]::after {
     font-size: .86em;
 }
 
+/* ---------- 友链 / 工具 / 关于 ---------- */
+.page-box {
+    padding: 22px 24px 26px;
+}
+
+.page-title {
+    margin: 0 0 6px;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.4rem;
+}
+
+.link-grid,
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.link-card,
+.tool-card {
+    display: flex;
+    gap: 12px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .6);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+.link-card {
+    align-items: center;
+}
+
+.link-card:hover,
+.tool-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-rgb), .45);
+    box-shadow: var(--shadow-sm);
+}
+
+.link-avatar {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: rgba(var(--accent-rgb), .16);
+    color: var(--accent);
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+}
+
+.link-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.link-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.link-name {
+    overflow: hidden;
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1.02rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.link-desc {
+    display: -webkit-box;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: .8rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.link-apply {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: rgba(var(--accent-rgb), .07);
+}
+
+.link-apply-title {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    font-size: .86rem;
+}
+
+.link-apply-list {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+    font-size: .84rem;
+}
+
+.link-apply-list dt {
+    color: var(--text-3);
+}
+
+.link-apply-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.tool-card {
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tool-name {
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1.05rem;
+}
+
+.tool-desc {
+    flex: 1;
+    color: var(--text-2);
+    font-size: .84rem;
+    line-height: 1.6;
+}
+
+.tool-go {
+    color: var(--accent);
+    font-size: .78rem;
+}
+
+.about-sec+.about-sec {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.about-sec h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.12rem;
+}
+
+.about-sec p {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    line-height: 1.8;
+}
+
+.about-sec p:last-child {
+    margin-bottom: 0;
+}
+
 /* ---------- 站内阅读视图：正文 + 右侧目录 ---------- */
 .reader {
     display: grid;
@@ -575,7 +763,8 @@ body[data-view="home"]::after {
     }
 
     .post-box,
-    .dl-box {
+    .dl-box,
+    .page-box {
         padding: 18px 16px 20px;
     }
 

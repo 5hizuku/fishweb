@@ -5,6 +5,10 @@
 
     const data = window.SITE_DATA || { files: [], posts: [] };
     const FILES = data.files || [];
+    const LINKS = data.links || [];
+    const TOOLS = data.tools || [];
+    const ABOUT = data.about || [];
+    const ME = data.me || null;
     const PINNED = window.PINNED || [];
     const POSTS = (data.posts || []).map((post) =>
         Object.assign({}, post, { pinned: PINNED.includes(post.slug) })
@@ -192,6 +196,18 @@
             const actions = document.createElement("div");
             actions.className = "dl-actions";
 
+            // 蓝奏云链接在后台填；填了才显示，走它下载比直连 GitHub 快得多
+            if (item.lanzou) {
+                const fastBtn = document.createElement("a");
+                fastBtn.className = "btn fast";
+                fastBtn.href = item.lanzou;
+                fastBtn.target = "_blank";
+                fastBtn.rel = "noopener";
+                fastBtn.title = "走蓝奏云下载，速度快很多";
+                fastBtn.textContent = "蓝奏云";
+                actions.appendChild(fastBtn);
+            }
+
             const linkBtn = document.createElement("button");
             linkBtn.className = "btn";
             linkBtn.type = "button";
@@ -228,6 +244,165 @@
         // 大小是异步问的，拿到之后再重画一次；拿不到就保持「—」
         Promise.all(FILES.map(probeSize)).then(renderFileList);
     }
+
+    /* ---------- 友链 / 工具 / 关于：内容都在 index.html 的数据区 ---------- */
+    const linkGrid = $("link-grid");
+    const linkApply = $("link-apply");
+    const toolGrid = $("tool-grid");
+    const aboutBody = $("about-body");
+
+    function linkInitial(name) {
+        return (String(name || "").trim()[0] || "?").toUpperCase();
+    }
+
+    function renderLinks() {
+        if (!linkGrid) return;
+
+        linkGrid.innerHTML = "";
+
+        if (!LINKS.length) {
+            linkGrid.innerHTML =
+                '<li class="dl-empty">还没有友链。<br>在本地后台的「友链」页签里加一条，就会出现在这里。</li>';
+        }
+
+        LINKS.forEach((item) => {
+            const li = document.createElement("li");
+
+            const link = document.createElement("a");
+            link.className = "link-card";
+            link.href = item.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.title = item.url;
+
+            const avatar = document.createElement("span");
+            avatar.className = "link-avatar";
+            avatar.textContent = linkInitial(item.name);
+
+            if (item.avatar) {
+                const img = document.createElement("img");
+                img.src = item.avatar;
+                img.alt = "";
+                img.loading = "lazy";
+                // 头像挂了就把首字亮出来，别留一个破图标
+                img.addEventListener("error", () => img.remove());
+                avatar.appendChild(img);
+            }
+
+            const meta = document.createElement("span");
+            meta.className = "link-meta";
+
+            const name = document.createElement("span");
+            name.className = "link-name";
+            name.textContent = item.name;
+
+            const desc = document.createElement("span");
+            desc.className = "link-desc";
+            desc.textContent = item.desc || item.url;
+
+            meta.appendChild(name);
+            meta.appendChild(desc);
+            link.appendChild(avatar);
+            link.appendChild(meta);
+            li.appendChild(link);
+            linkGrid.appendChild(li);
+        });
+
+        if (!linkApply) return;
+
+        linkApply.innerHTML = "";
+        if (!ME || !ME.name) return;
+
+        const title = document.createElement("p");
+        title.className = "link-apply-title";
+        title.textContent = "想换友链？把下面这段发我";
+
+        const list = document.createElement("dl");
+        list.className = "link-apply-list";
+
+        [
+            ["站名", ME.name],
+            ["网址", ME.url],
+            ["简介", ME.desc],
+            ["联系", ME.contact]
+        ].forEach(([label, value]) => {
+            if (!value) return;
+
+            const dt = document.createElement("dt");
+            dt.textContent = label;
+
+            const dd = document.createElement("dd");
+            dd.textContent = value;
+
+            list.appendChild(dt);
+            list.appendChild(dd);
+        });
+
+        linkApply.appendChild(title);
+        linkApply.appendChild(list);
+    }
+
+    function renderTools() {
+        if (!toolGrid) return;
+
+        toolGrid.innerHTML = "";
+
+        TOOLS.forEach((tool) => {
+            const li = document.createElement("li");
+
+            const link = document.createElement("a");
+            link.className = "tool-card";
+            link.href = tool.path;
+
+            const name = document.createElement("span");
+            name.className = "tool-name";
+            name.textContent = tool.name;
+
+            const desc = document.createElement("span");
+            desc.className = "tool-desc";
+            desc.textContent = tool.desc || "";
+
+            const go = document.createElement("span");
+            go.className = "tool-go";
+            go.textContent = "打开 →";
+
+            link.appendChild(name);
+            link.appendChild(desc);
+            link.appendChild(go);
+            li.appendChild(link);
+            toolGrid.appendChild(li);
+        });
+    }
+
+    function renderAbout() {
+        if (!aboutBody) return;
+
+        aboutBody.innerHTML = "";
+
+        ABOUT.forEach((section) => {
+            const block = document.createElement("section");
+            block.className = "about-sec";
+
+            const title = document.createElement("h3");
+            title.textContent = section.title || "";
+            block.appendChild(title);
+
+            // 正文按换行拆段，一行就是一段
+            String(section.body || "").split(/\n+/).forEach((line) => {
+                if (!line.trim()) return;
+
+                const p = document.createElement("p");
+                p.textContent = line;
+                block.appendChild(p);
+            });
+
+            aboutBody.appendChild(block);
+        });
+    }
+
+    renderLinks();
+    renderTools();
+    renderAbout();
 
     /* ---------- 文章列表：标签筛选 + 搜索 + 分页 ---------- */
     const postTree = $("post-tree");
@@ -861,7 +1036,7 @@
         }
     }
 
-    /* ---------- 路由：#/、#/posts、#/posts?tag=..&page=..、#/files、#/post/<文件夹>/<slug> ---------- */
+    /* ---------- 路由：#/、#/posts、#/posts?tag=..&page=..、#/files、#/links、#/tools、#/about、#/post/<文件夹>/<slug> ---------- */
     const views = Array.from(document.querySelectorAll(".view"));
     const navLinks = Array.from(document.querySelectorAll(".site-nav a"));
 
@@ -882,6 +1057,9 @@
 
         if (path === "/posts") return { view: "posts", params: params };
         if (path === "/files") return { view: "files", params: params };
+        if (path === "/links") return { view: "links", params: params };
+        if (path === "/tools") return { view: "tools", params: params };
+        if (path === "/about") return { view: "about", params: params };
         return { view: "home", params: params };
     }
 

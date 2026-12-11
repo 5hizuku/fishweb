@@ -18,6 +18,9 @@
             <a data-nav="home" href="#/">首页</a>
             <a data-nav="posts" href="#/posts">文章</a>
             <a data-nav="files" href="#/files">文件</a>
+            <a data-nav="links" href="#/links">友链</a>
+            <a data-nav="tools" href="#/tools">工具</a>
+            <a data-nav="about" href="#/about">关于</a>
         </nav>
     </header>
 
@@ -94,6 +97,33 @@
                     <span class="dl-count" id="dl-count"></span>
                 </div>
                 <ul class="dl-list" id="dl-list"></ul>
+            </div>
+        </section>
+
+        <!-- 视图四：友链 -->
+        <section class="view" data-view="links" hidden>
+            <div class="page-box glass">
+                <h2 class="page-title">友链</h2>
+                <p class="post-desc">朋友们的博客，点一下就过去</p>
+                <ul class="link-grid" id="link-grid"></ul>
+                <div class="link-apply" id="link-apply"></div>
+            </div>
+        </section>
+
+        <!-- 视图五：小工具 -->
+        <section class="view" data-view="tools" hidden>
+            <div class="page-box glass">
+                <h2 class="page-title">小工具</h2>
+                <p class="post-desc">都是单个网页文件，打开就能用</p>
+                <ul class="tool-grid" id="tool-grid"></ul>
+            </div>
+        </section>
+
+        <!-- 视图六：关于我 -->
+        <section class="view" data-view="about" hidden>
+            <div class="page-box glass">
+                <h2 class="page-title">关于我</h2>
+                <div class="about-body" id="about-body"></div>
             </div>
         </section>
     </main>
@@ -329,7 +359,69 @@
             },
         ];
 
-        window.SITE_DATA = { files: FILES, posts: POSTS };
+        // 友链：后台「友链」页签增删改；avatar 留空就显示名字的第一个字
+        const LINKS = [
+            {
+                name: "示例友链",
+                url: "https://example.com",
+                desc: "占位用的，在后台「友链」页签里换成真朋友"
+            }
+        ];
+
+        // 小工具：手写在这里，工具页按这个顺序显示
+        const TOOLS = [
+            {
+                name: "答案之书",
+                path: "tool_answerbook.html",
+                desc: "犹豫不决时，拿走一个简单的答案或暗示"
+            },
+            {
+                name: "配色生成器",
+                path: "tool_palette.html",
+                desc: "随机一组配色，点色块复制色号，附带 CSS 变量"
+            },
+            {
+                name: "屏幕尺子",
+                path: "tool_ruler.html",
+                desc: "拖动量像素尺寸，支持高分屏和 rem 换算"
+            },
+            {
+                name: "打字测速",
+                path: "tool_typing.html",
+                desc: "点一下开始敲，敲完自动停表"
+            },
+            {
+                name: "红石时钟计算器",
+                path: "tool_redstone.html",
+                desc: "目标周期反推搭建参数，也能从实物反算周期"
+            }
+        ];
+
+        // 关于我：后台「关于」页签编辑，一段一个标题
+        const ABOUT = [
+            {
+                title: "我是谁",
+                body: "Thirtyfish，一个前端初学者，现在在学 HTML / CSS / JavaScript。\n数学和 Minecraft 也感兴趣，博客里会写圆锥曲线、红石之类的笔记。"
+            },
+            {
+                title: "这个站",
+                body: "纯静态：没有框架、没有构建，一个 index.html 加上几份 CSS 和一个 JS，直接推到 GitHub Pages。\n首页那几行字、友链、关于和下载区都在本地后台里改，不用碰代码。"
+            },
+            {
+                title: "怎么找我",
+                body: "邮箱 thirtyfish@example.com。\n想换友链的话，友链页有我的站点信息。"
+            }
+        ];
+
+        // 申请友链时发给对方的信息：后台「友链」页签里改
+        const ME = {
+            name: "Thirtyfish",
+            url: "https://5hizuku.github.io/fishweb/",
+            desc: "前端初学者 · 在学 HTML / CSS / JavaScript",
+            contact: "thirtyfish@example.com"
+        };
+
+        window.SITE_DATA = { files: FILES, posts: POSTS, links: LINKS, tools: TOOLS, about: ABOUT, me: ME };
     </script>
     <script>
         // 首页小配置：改这三行就行
