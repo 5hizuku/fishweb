@@ -129,7 +129,7 @@
     padding: .12em .4em;
     border-radius: 4px;
     background: rgba(60, 50, 90, .07);
-    color: #b3541e;
+    color: var(--code-inline);
     font-family: var(--font-mono);
     font-size: .86em;
 }
@@ -140,7 +140,7 @@
     overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    background: rgba(245, 243, 248, .9);
+    background: var(--code-bg);
     font-size: .82rem;
     line-height: 1.7;
 }
@@ -171,6 +171,18 @@
     text-align: center;
 }
 
+/* 示意图的尺寸统一交给 CSS，文章里不再写内联 style */
+.post-body figure svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.post-body figure svg.fig-sm {
+    max-width: 440px;
+}
+
 .post-body hr {
     height: 0;
     margin: 2em 0;
@@ -179,8 +191,11 @@
 }
 
 .post-body table {
+    display: block;
     width: 100%;
+    max-width: 100%;
     margin: 1.3em 0;
+    overflow-x: auto;
     border-collapse: collapse;
     font-size: .86rem;
 }
@@ -204,7 +219,7 @@
     margin: 1.3em 0;
     padding: .3em 0;
     color: var(--text);
-    font-family: Georgia, "Songti SC", serif;
+    font-family: var(--font-formula);
     font-size: 1.02rem;
     text-align: center;
 }
@@ -243,19 +258,55 @@ body.post-page {
     padding: 0 20px;
 }
 
-.post-page .post-wrap {
-    max-width: var(--reader);
-    margin: 0 auto;
-    padding: clamp(20px, 4vw, 48px);
-    background: var(--card-solid);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-}
-
+/* 卡片外观由 blog.css 的 .reader-card 提供（文章页的包裹层同时挂了这个类），这里只管上下留白 */
 .post-page .post-wrap {
     margin-top: 64px;
 }
 
+/* 独立文章页的目录：post-kit.js 注入，样式沿用 blog.css 的 .toc，这里补边框、间距和收起状态 */
+.post-page .toc {
+    margin: 0 0 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .55);
+}
+
+.post-page .toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.post-page .toc-toggle::after {
+    content: "▾";
+    transition: transform .2s;
+}
+
+.post-page .toc.is-open .toc-toggle::after {
+    transform: rotate(180deg);
+}
+
+.post-page .toc-list {
+    display: none;
+    margin-top: 10px;
+}
+
+.post-page .toc.is-open .toc-list {
+    display: block;
+}
+
+.post-page .toc-link {
+    text-decoration: none;
+}
+
+/* 点目录跳过去时别让标题钻到左上角那个返回键底下 */
+.post-page .post-body h2,
+.post-page .post-body h3 {
+    scroll-margin-top: 72px;
+}
+
+/* 返回键和工具页的 .back-link 是同一套胶囊 */
 .post-page-back {
     position: fixed;
     top: 16px;
@@ -263,19 +314,22 @@ body.post-page {
     z-index: 2;
     display: inline-flex;
     align-items: center;
-    height: 32px;
+    gap: 5px;
+    height: 34px;
     padding: 0 14px;
     border-radius: var(--radius-pill);
-    background: var(--card-solid);
-    box-shadow: var(--shadow-sm);
+    background: rgba(var(--accent-rgb), .1);
     color: var(--accent);
     font-family: var(--font-title);
     font-size: .8rem;
     text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .2s ease, transform .2s ease;
 }
 
 .post-page-back:hover {
-    background: #fff;
+    background: rgba(var(--accent-rgb), .18);
+    transform: translateY(-1px);
 }
 
 @media (max-width: 40rem) {

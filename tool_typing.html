@@ -13,24 +13,9 @@
             --wrong: #c2410c;
         }
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-
-        .stat .k {
-            display: block;
-            margin-bottom: 4px;
-            color: var(--muted);
-            font-size: .72rem;
-        }
-
+        /* 数字比尺子那页大一档 */
         .stat b {
-            font-family: var(--font-mono);
             font-size: 1.15rem;
-            font-weight: normal;
-            color: var(--accent);
         }
 
         /* 打字纸面 */
@@ -95,10 +80,6 @@
         }
 
         @media (max-width: 40rem) {
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
             .target,
             #input {
                 font-size: .95rem;

@@ -111,13 +111,14 @@ for (const file of files) {
 <body class="post-page">
     <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
 
-    <div class="post-wrap">
+    <div class="post-wrap reader-card">
         <article class="post-body">
             <h1>${escapeHtml(title)}</h1>
             <p class="post-meta">${DATE} · 前端笔记</p>
 
 ${html}</article>
     </div>
+    <script src="../../post-kit.js" defer></script>
 </body>
 
 </html>

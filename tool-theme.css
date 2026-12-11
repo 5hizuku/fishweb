@@ -8,11 +8,9 @@
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 :root {
-    --panel: var(--card);
     --muted: var(--text-2);
 }
 
@@ -52,7 +50,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 30px;
+    height: 34px;
     padding: 0 14px;
     border-radius: var(--radius-pill);
     background: rgba(var(--accent-rgb), .1);
@@ -115,9 +113,43 @@ main {
     font-weight: normal;
 }
 
+/* ---------- 数据条和筛选胶囊：尺子、打字测速、红石计算器共用 ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.stat .k {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: .72rem;
+}
+
+.stat b {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: normal;
+}
+
+.stat small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: .7rem;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 /* ---------- 按钮和输入框 ---------- */
 .btn {
-    height: 40px;
+    height: 34px;
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -141,7 +173,7 @@ main {
 
 input[type="text"],
 input[type="number"] {
-    height: 40px;
+    height: 34px;
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -154,6 +186,8 @@ input[type="number"] {
 input[type="text"]:focus,
 input[type="number"]:focus {
     border-color: var(--accent);
+    outline: 2px solid rgba(var(--accent-rgb), .6);
+    outline-offset: 2px;
 }
 
 /* ---------- 被旧站 iframe 嵌进来时：收掉标题栏和背景图层 ---------- */
@@ -177,5 +211,9 @@ body.embed .top {
 
     .top h1 {
         font-size: .95rem;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
     }
 }

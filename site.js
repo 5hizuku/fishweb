@@ -158,6 +158,7 @@
     function fileRow(item) {
         const li = document.createElement("li");
         li.className = "dl-item";
+        li.dataset.path = item.path;
 
         const icon = document.createElement("span");
         icon.className = "dl-icon";
@@ -274,7 +275,7 @@
         }
 
         if (!shown.length) {
-            dlList.innerHTML = '<li class="dl-empty">没找到名字里带「' + escapeHtml(keyword) + "」的文件</li>";
+            dlList.innerHTML = '<li class="dl-empty">没有匹配「' + escapeHtml(keyword) + "」的文件</li>";
             dlCount.textContent = "0 / " + FILES.length;
             return;
         }
@@ -303,8 +304,15 @@
         if (dlSearch) dlSearch.addEventListener("input", renderFileList);
 
         renderFileList();
-        // 大小是异步问的，拿到之后再重画一次；拿不到就保持「—」
-        Promise.all(FILES.map(probeSize)).then(renderFileList);
+        // 大小是异步问的，拿到之后只回填那一行的副标题；整表重画会把折叠的文件夹重新展开
+        Promise.all(FILES.map(probeSize)).then(() => {
+            FILES.forEach((item) => {
+                if (!item.size) return;
+
+                const sub = dlList.querySelector('.dl-item[data-path="' + CSS.escape(item.path) + '"] .dl-sub');
+                if (sub) sub.textContent = subtitleOf(item) || "—";
+            });
+        });
     }
 
     /* ---------- 友链 / 工具 / 关于：内容都在 index.html 的数据区 ---------- */
@@ -737,10 +745,21 @@
 
         const now = new Date();
         const seconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const hour = face.querySelector(".clock-hour");
+        const minute = face.querySelector(".clock-minute");
+        const second = face.querySelector(".clock-second");
 
-        face.querySelector(".clock-hour").style.animationDelay = -(seconds % 43200) + "s";
-        face.querySelector(".clock-minute").style.animationDelay = -(seconds % 3600) + "s";
-        face.querySelector(".clock-second").style.animationDelay = -now.getSeconds() + "s";
+        // 系统开了「减少动态效果」时动画被停掉，直接把指针转到当前时间
+        if (reduceMotion.matches) {
+            hour.style.transform = "rotate(" + (seconds % 43200) / 120 + "deg)";
+            minute.style.transform = "rotate(" + (seconds % 3600) / 10 + "deg)";
+            second.style.transform = "rotate(" + now.getSeconds() * 6 + "deg)";
+            return;
+        }
+
+        hour.style.animationDelay = -(seconds % 43200) + "s";
+        minute.style.animationDelay = -(seconds % 3600) + "s";
+        second.style.animationDelay = -now.getSeconds() + "s";
     }
 
     syncClock();
@@ -1172,7 +1191,11 @@
             view.hidden = view.dataset.view !== name;
         });
         navLinks.forEach((link) => {
-            link.classList.toggle("is-active", link.dataset.nav === name);
+            const active = link.dataset.nav === name;
+            link.classList.toggle("is-active", active);
+
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
         });
         document.body.dataset.view = name;
     }

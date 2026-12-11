@@ -13,46 +13,15 @@
             user-select: none;
         }
 
-        /* 顶部数据条 */
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-
-        .stat .k {
-            display: block;
-            margin-bottom: 4px;
-            color: var(--muted);
-            font-size: .72rem;
-        }
-
-        .stat b {
-            font-family: var(--font-mono);
-            font-size: 1rem;
-            font-weight: normal;
-            color: var(--accent);
-        }
-
-        .stat small {
-            display: block;
-            margin-top: 3px;
-            color: var(--muted);
-            font-size: .7rem;
-        }
-
         /* 断点命中 */
         .chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
             margin-top: 10px;
         }
 
         .chip {
             padding: 5px 11px;
             border: 1px solid var(--line);
-            border-radius: 14px;
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: .72rem;
@@ -86,7 +55,7 @@
             width: 300px;
             height: 190px;
             border: 1px solid var(--accent);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             background: rgba(var(--accent-rgb), .1);
             cursor: move;
         }
@@ -96,7 +65,7 @@
             left: 0;
             top: -26px;
             padding: 3px 8px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             background: var(--accent);
             color: #fff;
             font-family: var(--font-mono);
@@ -128,12 +97,6 @@
         .actions {
             display: flex;
             gap: 10px;
-        }
-
-        @media (max-width: 40rem) {
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
         }
     </style>
 </head>

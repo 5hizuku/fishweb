@@ -27,7 +27,7 @@
 .btn {
     display: inline-flex;
     align-items: center;
-    height: 30px;
+    height: 34px;
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
@@ -70,7 +70,7 @@
     gap: 8px;
     min-width: 0;
     padding: 0 12px;
-    height: 38px;
+    height: 34px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
     background: rgba(255, 255, 255, .7);
@@ -127,7 +127,7 @@
 .intro::before {
     content: "";
     position: absolute;
-    inset: -48px 0;
+    inset: -48px 0 -72px;
     z-index: -1;
     pointer-events: none;
     background: radial-gradient(ellipse closest-side, rgba(var(--bg-rgb), .8), rgba(var(--bg-rgb), 0));
@@ -141,7 +141,7 @@
 }
 
 .intro-name {
-    margin: 10px 0 0;
+    margin: 16px 0 0;
     font-family: var(--font-title);
     font-size: clamp(2.4rem, 7vw, 3.4rem);
     font-weight: 400;
@@ -150,7 +150,7 @@
 }
 
 .intro-sign {
-    margin: 14px 0 0;
+    margin: 18px 0 0;
     min-height: 1.6em;
     color: var(--text-2);
     font-size: 1rem;
@@ -172,7 +172,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin: 26px 0 0;
+    margin: 30px 0 0;
     color: var(--text-2);
     font-size: .86rem;
 }
@@ -186,7 +186,7 @@
 }
 
 .intro-meta {
-    margin: 14px 0 0;
+    margin: 10px 0 0;
     color: var(--text-3);
     font-size: .82rem;
 }
@@ -364,7 +364,9 @@ body[data-view="home"]::after {
     font-size: .74rem;
 }
 
-.post-empty {
+/* 空态：文章列表和文件列表共用一套居中样式 */
+.post-empty,
+.dl-empty {
     padding: 24px 0;
     color: var(--text-3);
     font-size: .9rem;
@@ -474,19 +476,17 @@ body[data-view="home"]::after {
     gap: 8px;
 }
 
-.dl-empty {
-    padding: 24px 0;
-    color: var(--text-3);
-    font-size: .9rem;
-    text-align: center;
-}
-
 .dl-empty code {
     padding: .1em .35em;
     border-radius: 4px;
     background: rgba(60, 50, 90, .07);
     font-family: var(--font-mono);
     font-size: .86em;
+}
+
+/* 友链是网格，空态要占满整行，不然只占一格 */
+.link-grid .dl-empty {
+    grid-column: 1 / -1;
 }
 
 /* ---------- 文件夹分组：点标题展开 / 收起 ---------- */
@@ -832,8 +832,18 @@ body[data-view="home"]::after {
 
     .dl-actions {
         width: 100%;
-        justify-content: flex-end;
+        justify-content: flex-start;
+        gap: 6px;
     }
+}
+
+/* ---------- 按下去的手感：轻压一下 ---------- */
+.btn:active,
+.tag-pill:active,
+.pager a:active,
+.post-card-link:active,
+.intro-copy:active {
+    transform: scale(.98);
 }
 
 /* ---------- 系统开了「减少动态效果」：视差和循环动画都停 ---------- */
@@ -855,7 +865,7 @@ body[data-view="home"]::after {
 .clock {
     width: 120px;
     height: 120px;
-    margin: 0 auto 22px;
+    margin: 0 auto 12px;
 }
 
 /* 表盘内部按 180px 的尺寸写的，这里整体缩到 120px，指针位置不用重算 */
@@ -999,9 +1009,10 @@ body[data-view="home"]::after {
     transition: transform .2s, stroke .2s;
 }
 
-.gh-link:hover svg {
+.gh-link:hover svg,
+.gh-link:focus-visible svg {
     transform: scale(1.25);
-    stroke: #3b82f6;
+    stroke: var(--accent);
 }
 
 .gh-tip {
@@ -1010,19 +1021,60 @@ body[data-view="home"]::after {
     left: 50%;
     z-index: 20;
     padding: .5rem .75rem;
-    border: 1px solid #d1d5db;
-    border-radius: .5rem;
-    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--card-solid);
     color: var(--text);
     font-size: .875rem;
     font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
     transform: translateX(-50%) scale(0);
-    transform-origin: left;
-    transition: all .3s ease-in-out;
+    transform-origin: center;
+    transition: transform .3s ease-in-out, opacity .3s ease-in-out;
 }
 
-.gh:hover .gh-tip {
+.gh:hover .gh-tip,
+.gh:focus-within .gh-tip {
+    opacity: 1;
     transform: translateX(-50%) scale(1);
+}
+
+/* ---------- 窄屏：时钟整体再小一号，不把邮箱挤出首屏 ---------- */
+@media (max-width: 40rem) {
+    .clock {
+        width: 96px;
+        height: 96px;
+    }
+
+    .clock-face {
+        transform: scale(.5333);
+    }
+}
+
+/* ---------- 超窄屏（≤400px）：再收一点留白 ---------- */
+@media (max-width: 25rem) {
+    .container {
+        padding: 0 10px;
+    }
+
+    .post-box,
+    .dl-box,
+    .page-box {
+        padding: 16px 14px 18px;
+    }
+
+    .site-nav a {
+        padding: 6px 10px;
+    }
+}
+
+/* ---------- 减少动态效果：指针停住，site.js 会直接把它们转到当前时间 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .clock-hour,
+    .clock-minute,
+    .clock-second {
+        animation: none;
+    }
 }

@@ -19,11 +19,11 @@
     --line: rgba(60, 50, 90, .12);
     --text: #2f2a3a;
     --text-2: #5d566e;
-    --text-3: #8a8398;
-    --accent: #2f9e8f;
-    --accent-rgb: 47, 158, 143;
-    --accent-2: #e8834a;
-    --accent-2-rgb: 232, 131, 74;
+    --text-3: #6f6880;
+    --accent: #238578;
+    --accent-rgb: 35, 133, 120;
+    --accent-2: #c8642c;
+    --accent-2-rgb: 200, 100, 44;
     --radius: 16px;
     --radius-sm: 10px;
     --radius-pill: 999px;
@@ -36,6 +36,9 @@
     --font-title: deyihei, "PingFang SC", "Microsoft YaHei", sans-serif;
     --font-body: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     --font-mono: "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
+    --font-formula: Georgia, "Songti SC", serif;
+    --code-bg: rgba(245, 243, 248, .9);
+    --code-inline: #b3541e;
     --toast-duration: 1.6s;
 }
 
@@ -122,7 +125,7 @@ body::after {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    max-width: var(--container);
+    width: min(var(--container), 100% - 40px);
     margin: 12px auto 0;
     padding: 10px 18px;
     border-radius: var(--radius-pill);
@@ -159,7 +162,6 @@ body::after {
 .site-nav a.is-active {
     background: rgba(var(--accent-rgb), .16);
     color: var(--accent);
-    font-weight: 600;
 }
 
 /* ---------- 页脚 ---------- */
@@ -196,7 +198,10 @@ body::after {
 }
 
 .tag-pill {
-    padding: 5px 12px;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
     background: rgba(255, 255, 255, .6);
@@ -428,6 +433,7 @@ body::after {
         flex-wrap: wrap;
         justify-content: center;
         gap: 8px;
+        width: auto;
         margin: 8px 12px 0;
         padding: 10px 12px;
         border-radius: var(--radius);

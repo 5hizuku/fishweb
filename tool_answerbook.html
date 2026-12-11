@@ -7,43 +7,33 @@
     <title>答案之书</title>
     <link href="tool-theme.css" rel="stylesheet" />
     <style>
-        /* 整屏是一张画，所以不要公共样式里的留白；背景图层也被画盖住了，直接关掉 */
-        body {
-            padding: 0;
-            overflow: hidden;
+        /* 顶栏、面板、按钮这些公共部分在 tool-theme.css 里，这里只写这本书特有的规则 */
+
+        .book {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            text-align: center;
         }
 
-        body::before,
-        body::after {
-            display: none;
+        .book-cover {
+            display: block;
+            width: 100%;
+            height: clamp(260px, 44vh, 420px);
+            object-fit: cover;
+            object-position: center 55%;
+            border-radius: var(--radius-sm);
         }
 
-        /* ===== 画布：直接铺满整个视口，不再是一个居中的小卡片 ===== */
-        .canvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;              /* 手机上按可视高度算，避开地址栏 */
-            background-image: url("assets/answerbook-bg.png");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            overflow: hidden;
-        }
-
-        /* ===== 答案区：top 44 / left 32 / 300 × 190，60px 粗宋体 ===== */
+        /* 答案：两行粗宋体；留出两行的高度，抽到短句时布局不跳 */
         .answer {
-            position: absolute;
-            top: 44px;
-            left: 32px;
-            width: 300px;
-            height: 190px;
-            color: #F9DBB3;
+            margin: 0;
+            min-height: 2.4em;
+            color: var(--text);
             font-family: "宋体", SimSun, "Songti SC", "STSong", serif;
             font-weight: 700;
-            font-size: 60px;
-            line-height: 65px;
+            font-size: clamp(30px, 8vw, 52px);
+            line-height: 1.2;
             opacity: 0;
             transform: translateY(12px);
             transition: opacity .5s ease, transform .5s ease;
@@ -54,111 +44,37 @@
             transform: translateY(0);
         }
 
-        /* 固定两行，每行只占一行高，超出用省略号（单行缩略） */
         .answer .line {
             display: block;
-            height: 65px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
-        /* ===== 解释区：答案下方 22px（top 44 + 190 + 22 = 256） ===== */
+        /* 解释是固定的提示文案，一直显示；只有答案需要抽出来才淡入 */
         .explain {
-            position: absolute;
-            top: 256px;
-            left: 32px;
-            width: 300px;
-            color: #ffffff;
-            font-family: var(--font-title);
-            font-size: 16px;
-            line-height: 26px;
-            text-wrap: balance;      /* 两行时把字数分匀，避免末行只剩「暗示。」孤零零 */
-            opacity: 0;
-            transition: opacity .6s ease .15s;
+            margin: 0;
+            color: var(--text-2);
+            font-size: .9rem;
+            line-height: 1.7;
+            text-wrap: balance;
         }
 
-        .explain.show {
-            opacity: 1;
-        }
-
-        /* ===== 按钮：画布底部 16px，水平居中，高 32、圆角 16 ===== */
         .ask-btn {
-            position: absolute;
-            bottom: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            height: 32px;
-            padding: 0 20px;
-            border: 1px solid rgba(255, 255, 255, .3);
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .14);
-            color: #ffffff;
+            width: 100%;
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #fff;
             font-family: var(--font-title);
-            font-size: 14px;
             letter-spacing: 1px;
-            white-space: nowrap;
-            cursor: pointer;
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            transition: opacity .3s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
         }
 
         .ask-btn:hover {
             border-color: var(--accent);
             background: var(--accent);
-            transform: translateX(-50%) scale(1.04);
-        }
-
-        .ask-btn:active {
-            transform: translateX(-50%) scale(.97);
-        }
-
-        /* ===== 返回键：画布右上角，避开左侧答案区（答案右边缘 x=332） ===== */
-        .back-link {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            height: 32px;
-            padding: 0 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            border: 1px solid rgba(255, 255, 255, .3);
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .14);
-            color: #ffffff;
-            font-family: var(--font-title);
-            font-size: 13px;
-            letter-spacing: 1px;
-            text-decoration: none;
-            white-space: nowrap;
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
-        }
-
-        .back-link:hover {
-            border-color: var(--accent);
-            background: var(--accent);
-            transform: translateY(-1px);
-        }
-
-        .back-link svg {
-            width: 12px;
-            height: 12px;
-            flex: 0 0 auto;
-        }
-
-        /* 被 test.html 用 iframe 嵌进来时不显示返回键（外面就是主站） */
-        body.embed .back-link {
-            display: none;
+            color: #fff;
+            filter: brightness(1.08);
         }
 
         @media (prefers-reduced-motion: reduce) {
-
-            .answer,
-            .explain {
+            .answer {
                 transition-duration: .01ms;
             }
         }
@@ -166,28 +82,27 @@
 </head>
 
 <body>
-    <div class="canvas" id="canvas">
-            <!-- 返回键：回到站点的「工具」页 -->
-            <a class="back-link" href="index.html#/tools" aria-label="返回工具页">
-                <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path fill="currentColor"
-                        d="M6.6 3 1.5 8l5.2 5 1.4-1.4L4 8.6h10.5V6.9H4l3.9-3.8L6.6 3Z" />
-                </svg>
-                <span>返回</span>
-            </a>
+    <div class="top">
+        <h1>答案之书</h1>
+        <a class="back-link" href="index.html#/tools">← 返回</a>
+    </div>
 
-            <!-- 答案：两行，宽 300 正好容下 5 个 60px 汉字 -->
-            <div class="answer" id="answer" aria-live="polite">
+    <main>
+        <section class="panel book">
+            <img class="book-cover" src="assets/answerbook-bg.png" alt="">
+
+            <!-- 答案：两行，每行不超过 5 个字 -->
+            <p class="answer" id="answer" aria-live="polite">
                 <span class="line" id="line-1"></span>
                 <span class="line" id="line-2"></span>
-            </div>
+            </p>
 
             <!-- 解释：固定文案 -->
-            <div class="explain" id="explain">遇到问题、犹豫不决时，试试拿走这个简单的答案或暗示。</div>
+            <p class="explain" id="explain">遇到问题、犹豫不决时，试试拿走这个简单的答案或暗示。</p>
 
-            <!-- 按钮 -->
-            <button class="ask-btn" id="ask-btn" type="button">默念问题、寻找答案</button>
-    </div>
+            <button class="btn ask-btn" id="ask-btn" type="button">默念问题、寻找答案</button>
+        </section>
+    </main>
 
     <script>
         /* ===== 语料：两段式，每段不超过 5 字，共 60 条，互不重复 ===== */
