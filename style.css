@@ -1,642 +1,348 @@
-/* ---------- 字体 ---------- */
-@font-face {
-    font-family: deyihei;
-    src: url(assets/fonts/SmileySans-Oblique.ttf) format("truetype");
-    font-display: swap;
+/* ============================================================
+   index.html 的视图布局：首页 / 文章 / 文件 + 站内阅读视图
+   token、背景、玻璃卡片、导航、页脚、标签、分页、目录、代码着色都在 blog.css
+   ============================================================ */
+
+/* 容器留出阅读页双栏（正文 820 + 间距 24 + 目录 220）的宽度，各视图自己再收窄到 880 */
+.container {
+    max-width: 1104px;
+    margin: 28px auto 0;
+    padding: 0 20px;
 }
 
-/* ---------- 变量 ---------- */
-:root {
-    font-size: 16px;
-    --bg: #0b1020;
-    --panel: #151b26;
-    --line: #2a3242;
-    --accent: #f6c453;
-    --accent-rgb: 246, 196, 83;
-    --radius: 12px;        /* 大块面统一圆角：名片卡、天气卡、技能位、文件树 */
-    --radius-sm: 8px;      /* 小控件统一圆角：按钮、提示条、树里的行 */
-    --nav-item-width: 9rem;
-    --nav-item-height: 2rem;
-    --nav-item-padding: 1rem;
-    --transition-speed: .5s;
-    --page-top-space: 7rem;    /* 给固定导航让位，内容从这里往下开始 */
-    --text-color: #ffffff;
-    --toast-duration: 1.6s;    /* toast 停留时长，进度条也走这么久；JS 会读这个值 */
+.view[data-view="home"],
+.view[data-view="files"],
+.post-index {
+    max-width: var(--container);
+    margin-inline: auto;
 }
 
-* {
-    box-sizing: border-box;
-}
-
-/* ---------- 页面底色：深色 + 网格 ---------- */
-body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: deyihei, Helvetica, sans-serif; /* 全局字体：整站文字都用得意黑 */
-    background-color: var(--bg);
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-    background-size: 32px 32px;
-    color: var(--text-color);
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-top: var(--page-top-space);
-}
-
-/* ---------- 顶部导航：固定在页面最上方 ---------- */
-nav {
-    position: fixed;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 100;
-
-    display: flex;
-    align-items: center;
-
-    padding: var(--nav-item-padding);
-    background-color: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--nav-item-height);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
-
-    user-select: none;          /* 文字不可选中，点导航不会出现蓝色选区 */
-    -webkit-user-select: none;  /* 兼容 Safari / 旧版内核 */
-}
-
-/* 跟着选中项滑动的底色块 */
-nav::after {
-    content: "";
-    position: absolute;
-    top: var(--nav-item-padding);
-    left: var(--nav-item-padding);
-    width: var(--nav-item-width);
-    height: var(--nav-item-height);
-    background: var(--accent);
-    border-radius: calc(var(--nav-item-height) / 2);
-    transition: transform var(--transition-speed) cubic-bezier(.42, 0, .68, 1.35);
-    pointer-events: none;
-}
-
-nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    height: var(--nav-item-height);
-    display: flex;
-    align-items: center;
-    position: relative;
-    z-index: 10;
-}
-
-nav ul li {
-    width: var(--nav-item-width);
-    height: var(--nav-item-height);
-    font-size: 1.3rem;
-    text-align: center;
-}
-
-/* label 撑满整格，点哪里都能切 */
-nav ul li label {
-    display: block;
-    height: var(--nav-item-height);
-    line-height: var(--nav-item-height);
-    color: #e9e9e9;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color .2s ease;
-}
-
-/* 选中项的字压在琥珀色滑块上，用深色保证对比 */
-#nav-home:checked ~ nav label[for="nav-home"],
-#nav-projects:checked ~ nav label[for="nav-projects"],
-#nav-posts:checked ~ nav label[for="nav-posts"],
-#nav-tools:checked ~ nav label[for="nav-tools"] {
-    color: #1a1206;
-}
-
-/* ---------- 隐藏原生单选框（保留 label 点击能力） ---------- */
-.nav-state {
-    /* 用 fixed 而不是 absolute：body 是 flex + justify-content:center，
-       absolute 的隐藏单选框会被排到页面垂直中心，点导航时浏览器为了
-       把焦点滚进视口，会连带整页往下跳。fixed 后焦点永远在视口左上角。 */
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* ---------- 滑块位置：按选中项平移 ---------- */
-#nav-home:checked~nav::after {
-    transform: translateX(0);
-}
-
-#nav-projects:checked~nav::after {
-    transform: translateX(var(--nav-item-width));
-}
-
-#nav-posts:checked~nav::after {
-    transform: translateX(calc(var(--nav-item-width) * 2));
-}
-
-#nav-tools:checked~nav::after {
-    transform: translateX(calc(var(--nav-item-width) * 3));
-}
-
-/* ---------- tools 标签 + 悬停展开的工具栏 ---------- */
-/* li 自己不定位的话，里面 absolute 的工具栏会跑到 <nav> 上去定位 */
-nav ul li.nav-tools {
-    position: relative;
-}
-
-/* 工具栏本体：结构照 Uiverse 的 .input 组件，配色换成站点主题色
-   （深底 + 描边 + 琥珀点缀，取 --panel / --line / --accent），默认整块隐藏 */
-.nav-toolbar {
-    position: absolute;
-    /* 100% 是 li 的高度（2rem）；再加 1.6rem 才跨过 nav 自己的 1rem 内边距，
-       落到导航条外面。想让它离导航更远就加大这个值，同时记得同步下面的 ::before */
-    top: calc(100% + 1.6rem);
-    left: 50%;
-    display: flex;
-    flex-direction: column;
-    width: 11rem;
-    padding: .35rem;                 /* 组件里没有内边距，但菜单要留点呼吸位 */
-    background-color: var(--panel);       /* 跟导航条同一个底色，菜单像是从导航上垂下来的 */
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    box-shadow: 0 16px 34px rgba(0, 0, 0, .5);
-    white-space: nowrap;
-
-    /* 收起态：透明 + 往下偏一点，展开时向上归位，形成「从标签底下推出来」的感觉 */
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translate(-50%, -.6rem);
-    transition:
-        opacity .3s ease,
-        transform .3s cubic-bezier(.42, 0, .68, 1.35),
-        visibility .3s;
-}
-
-/* 隐形桥梁：补上「标签底边 → 工具栏顶边」这段空隙。
-   没有它的话，鼠标往下移动时中间悬空，li 的 :hover 会断，工具栏会在半路收回去。
-   高度比 1.6rem 多给一点，让桥梁压到标签底边上，衔接不留缝 */
-.nav-toolbar::before {
-    content: "";
-    position: absolute;
-    top: -1.9rem;
-    left: 0;
-    right: 0;
-    height: 1.9rem;
-}
-
-/* 展开菜单：桌面悬停；触摸/键盘走 .menu-open（JS 切换）或内部获得焦点。
-   最后一行 .nav-toolbar:hover 是保险：指针已经移进工具栏里时，必须保持展开 */
-nav ul li.nav-tools:hover .nav-toolbar,
-nav ul li.nav-tools.menu-open .nav-toolbar,
-nav ul li.nav-tools:focus-within .nav-toolbar,
-.nav-toolbar:hover {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translate(-50%, 0);
-}
-
-/* 菜单项和 tools 标签的键盘焦点框 */
-nav ul li > label:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-}
-
-/* 工具栏里的一行（对应组件里的 .value）：左图标 + 文字，整行可点 */
-nav ul li .nav-tool {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding: .6rem .55rem;
-    border: none;
-    border-radius: 4px;
-    background-color: transparent;
-    color: #e9e9e9;
-    font-size: .88rem;
-    line-height: 1;
-    text-align: left;
-    text-decoration: none;           /* 菜单里也放了 <a>，去掉默认下划线 */
-    cursor: pointer;
-    transition: background-color .18s ease, color .18s ease;
-}
-
-nav ul li .nav-tool svg {
-    width: 15px;                     /* 组件里就是 15px */
-    height: 15px;
-    flex: 0 0 auto;
-}
-
-/* 图标本身在 HTML 里写死了 fill="#7D8590"（GitHub 灰），
-   用 CSS 选中 path 把它压成站点主题里的冷灰，属性会被样式表盖掉 */
-nav ul li .nav-tool svg path {
-    fill: #93a0b4;
-}
-
-/* 每行左侧那条短杠：照组件用绝对定位，贴在工具栏外沿，默认透明。
-   组件是 GitHub 蓝 #2f81f7，这里换成站点主题的琥珀色 */
-nav ul li .nav-tool::before {
-    content: "";
-    position: absolute;
-    top: 5px;
-    left: -.35rem;                   /* 负值 = 正好落在工具栏外边缘，跟内边距同宽 */
-    width: 5px;
-    height: 80%;
-    background-color: var(--accent);
-    border-radius: 5px;
-    opacity: 0;
-    transition: opacity .18s ease;
-}
-
-/* 悬停 / 键盘聚焦：行底色变亮一档；空位不吃这个 hover */
-nav ul li .nav-tool:hover,
-nav ul li .nav-tool:focus-visible {
-    background-color: rgba(255, 255, 255, .06);
-    outline: none;
-}
-
-/* 当前所在的工具：不再写死类名，跟着工具单选框的状态走。
-   五条选择器分别对应「哪个 tool-* 被选中」，命中哪条就高亮哪一行 */
-#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"],
-#tool-palette:checked ~ nav .nav-tool[for="tool-palette"],
-#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"],
-#tool-typing:checked ~ nav .nav-tool[for="tool-typing"],
-#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] {
-    background-color: rgba(var(--accent-rgb), .1);
-    color: var(--accent);
-}
-
-#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"]::before,
-#tool-palette:checked ~ nav .nav-tool[for="tool-palette"]::before,
-#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"]::before,
-#tool-typing:checked ~ nav .nav-tool[for="tool-typing"]::before,
-#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"]::before {
-    opacity: 1;
-}
-
-#tool-answerbook:checked ~ nav .nav-tool[for="tool-answerbook"] svg path,
-#tool-palette:checked ~ nav .nav-tool[for="tool-palette"] svg path,
-#tool-ruler:checked ~ nav .nav-tool[for="tool-ruler"] svg path,
-#tool-typing:checked ~ nav .nav-tool[for="tool-typing"] svg path,
-#tool-redstone:checked ~ nav .nav-tool[for="tool-redstone"] svg path {
-    fill: var(--accent);
-}
-
-/* ---------- tools 面板：五个视图，单选框决定显示哪一个 ---------- */
-/* 视图贴顶排，避免被 .panel 的垂直居中推到屏幕下半部分 */
-.panel-tools {
-    justify-content: flex-start;
-}
-
-.panel-tools .tool-view {
+.view[hidden] {
     display: none;
-    width: 100%;
-    flex-direction: column;
+}
+
+/* ---------- 通用小件 ---------- */
+.section-title {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: .02em;
+}
+
+.btn {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-}
-
-#tool-answerbook:checked ~ .content .tool-view[data-tool="answerbook"],
-#tool-palette:checked ~ .content .tool-view[data-tool="palette"],
-#tool-ruler:checked ~ .content .tool-view[data-tool="ruler"],
-#tool-typing:checked ~ .content .tool-view[data-tool="typing"],
-#tool-redstone:checked ~ .content .tool-view[data-tool="redstone"] {
-    display: flex;
-}
-
-/* 嵌进来的独立工具页。
-   背景设成透明，工具页在 embed 模式下也不画底色，这样底下露出的就是主站那一层网格，
-   不会出现「外面一层网格 + 框里又一层网格」的重影 */
-.panel-tools .tool-view iframe {
-    width: 100%;
-    height: min(76vh, 780px);
-    border: none;
-    border-radius: 14px;
-    background: transparent;
-}
-
-/* 某个工具的工作台特别高时，可以在这里单独放宽 iframe 高度 */
-
-/* ---------- 内容区：完全透明，直接露出页面网格背景 ---------- */
-.content {
-    width: 100%;
-    /* 高度跟随最高的面板：固定高度会裁掉内容 */
-    height: auto;
-    min-height: 460px;
-    margin-top: 24px;
-    background: transparent;  /* 完全透明；想要半透明就换回 rgba(255,255,255,.06) */
-    border: none;             /* 去掉描边，否则仍能看到框的轮廓 */
-    border-radius: var(--nav-item-padding);
-    box-shadow: none;         /* 去掉外阴影，否则透明也显得有底 */
-    overflow: hidden;
-    display: flex;
-}
-
-/* 每个面板宽度 = 内容区宽度，横排在一起靠位移切换 */
-.panel {
-    flex: 0 0 100%;
-    width: 100%;
-    /* flex 项的 min-width 默认是 auto，会被里面的长文件名之类的撑开，把整页顶出横向滚动 */
-    min-width: 0;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: transform var(--transition-speed) cubic-bezier(.42, 0, .68, 1.35);
-}
-
-.panel-title {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: normal;
-}
-
-.panel-desc {
-    margin: 0;
-    font-size: .95rem;
-    color: rgba(255, 255, 255, .72);
-}
-
-/* ---------- Home 面板：原来那两行文字，垂直排列 ---------- */
-.textbox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    text-align: center;
-}
-
-.textbox .h01 {
-    margin: 0;
-    font-size: 2.2rem;
-    font-weight: normal;
-    line-height: 1.2;
-}
-
-.textbox .p01 {
-    margin: 0;
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, .8);
-}
-
-/* ---------- 面板切换位移 ---------- */
-/* 百分比相对面板自身宽度，所以内容区改成任意宽度都不用再调这里 */
-#nav-home:checked~.content .panel {
-    transform: translateX(0);
-}
-
-#nav-projects:checked~.content .panel {
-    transform: translateX(-100%);
-}
-
-#nav-posts:checked~.content .panel {
-    transform: translateX(-200%);
-}
-
-#nav-tools:checked~.content .panel {
-    transform: translateX(-300%);
-}
-
-/* ---------- 小屏适配：导航别超出屏幕 ---------- */
-/* ---------- 导航右侧的复制按钮（改造自 Uiverse by Peary74） ---------- */
-.copy-btn {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, .7);
+    color: var(--text-2);
     font-family: inherit;
     font-size: .8rem;
-    font-weight: 800;
-    color: var(--accent);
-    fill: var(--accent);
-    background: #232a37;
-    padding: .45em .8em;
-    margin-left: .4em;
-    display: flex;
-    align-items: center;
     cursor: pointer;
-    border: 1px solid rgba(var(--accent-rgb), .35);
-    border-radius: var(--radius-sm);
-    transition: background .3s ease-in-out, border-color .3s ease-in-out;
+    transition: border-color .2s, color .2s, background .2s;
 }
 
-.copy-btn span {
-    display: block;
+.btn:hover {
+    border-color: rgba(var(--accent-rgb), .5);
+    color: var(--accent);
 }
 
-.copy-btn svg {
-    display: block;
-    width: 1.15rem;
-    height: 1.15rem;
-    transform-origin: center center;
-    transition: transform .3s ease-in-out, fill .3s ease-in-out;
+.btn.copied {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
 }
 
-.copy-btn .svg-wrapper {
-    transition: transform .3s ease-in-out;
-}
-
-.copy-btn:hover {
-    background: #2c3444;
-    border-color: rgba(var(--accent-rgb), .7);
-}
-
-.copy-btn:hover .svg-wrapper {
-    transform: scale(1.25);
-    transition: .5s linear;
-}
-
-/* 源码效果：悬停时图标放大并右移，文字淡出让位 */
-.copy-btn:hover svg {
-    transform: translateX(1.2em) scale(1.1);
-    fill: var(--accent);
-}
-
-.copy-btn:active {
-    transform: scale(.95);
-}
-
-.copy-btn .label {
-    display: block;
-    margin-left: .3em;
-    min-width: 4.3em;    /* 固定最小宽度：文字换成 copied 时按钮不会缩，导航栏不跳动 */
-    text-align: left;
-    white-space: nowrap;
-    transition: all .3s ease-in-out;
-}
-
-.copy-btn:hover .label {
-    opacity: 0;
-    transition: .5s linear;
-}
-
-/* 点击后的反馈：写成后面，权重相同但顺序在后，能压过 :hover 的淡出 */
-.copy-btn.copied svg {
-    transform: none;
-    fill: var(--accent);
-}
-
-.copy-btn.copied .label {
-    opacity: 1;
-    color: var(--accent);   /* 琥珀色，表示复制成功；失败时也可在这里统一处理 */
-}
-
-/* ---------- Projects 面板：文件下载列表 ---------- */
-.dl-box {
-    width: min(100%, 34rem);
-    margin-top: 4px;
-    background: rgba(255, 255, 255, .05);
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: var(--radius);
-    overflow: hidden;
-    text-align: left;
-}
-
-/* 顶部搜索行 */
-.dl-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
-}
-
+/* ---------- 搜索框（文章页和文件页共用） ---------- */
 .dl-search {
-    position: relative;
-    flex: 1;
-    min-width: 0;
     display: flex;
+    flex: 1 1 220px;
     align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 12px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, .7);
+    color: var(--text-3);
+    transition: border-color .2s;
+}
+
+.dl-search:focus-within {
+    border-color: rgba(var(--accent-rgb), .6);
 }
 
 .dl-search svg {
-    position: absolute;
-    left: 10px;
-    width: 13px;
-    height: 13px;
-    color: rgba(255, 255, 255, .4);
-    pointer-events: none;
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
 
 .dl-search input {
-    width: 100%;
-    height: 32px;
-    padding: 0 12px 0 29px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 16px;
-    background-color: rgba(0, 0, 0, .25);
-    color: #fff;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
     font-family: inherit;
-    font-size: .8rem;
+    font-size: .88rem;
     outline: none;
-    transition: border-color .2s ease, background-color .2s ease;
 }
 
 .dl-search input::placeholder {
-    color: rgba(255, 255, 255, .35);
-}
-
-.dl-search input:focus {
-    border-color: rgba(var(--accent-rgb), .6);
-    background-color: rgba(0, 0, 0, .35);
-}
-
-/* 去掉 type=search 自带的叉号，保持和站点其他输入框一致 */
-.dl-search input::-webkit-search-cancel-button {
-    -webkit-appearance: none;
+    color: var(--text-3);
 }
 
 .dl-count {
-    flex: 0 0 auto;
-    font-size: .74rem;
-    color: rgba(255, 255, 255, .45);
-    white-space: nowrap;
+    flex: none;
+    color: var(--text-3);
+    font-size: .8rem;
 }
 
-/* 列表本体：超过高度就自己滚，别把面板撑长 */
-.dl-list {
-    list-style: none;
+/* ---------- 首页：签名卡 ---------- */
+.profile {
+    padding: 28px 30px;
+}
+
+.profile-name {
     margin: 0;
-    padding: 6px;
-    max-height: 15rem;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, .3) transparent;
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: .02em;
 }
 
-.dl-list::-webkit-scrollbar {
-    width: 6px;
+.profile-sign {
+    margin: 8px 0 0;
+    color: var(--text-2);
+    font-size: .95rem;
 }
 
-.dl-list::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, .28);
-    border-radius: 3px;
+.profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 16px 0 0;
+    color: var(--text-3);
+    font-size: .84rem;
 }
 
-/* 一行 = 图标 + 名字/说明 + 两个按钮 */
+.profile-stats b {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.profile-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: .84rem;
+}
+
+/* ---------- 文章卡片（首页置顶区、文章列表共用） ---------- */
+.post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.post-card {
+    margin: 0 0 12px;
+}
+
+.post-card-link {
+    display: block;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, .65);
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+.post-card-link:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-rgb), .45);
+    box-shadow: var(--shadow);
+}
+
+.post-card-top {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.post-card-title {
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1.12rem;
+    line-height: 1.45;
+}
+
+.post-pin {
+    flex: none;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--accent-2-rgb), .14);
+    color: var(--accent-2);
+    font-size: .72rem;
+    letter-spacing: .04em;
+}
+
+.post-card-meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-3);
+    font-size: .78rem;
+}
+
+.post-card-excerpt {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: .88rem;
+    line-height: 1.65;
+}
+
+.post-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.post-tag {
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--accent-rgb), .1);
+    color: var(--accent);
+    font-size: .74rem;
+}
+
+.post-empty {
+    padding: 24px 0;
+    color: var(--text-3);
+    font-size: .9rem;
+    text-align: center;
+}
+
+.pinned {
+    margin-top: 28px;
+}
+
+.more-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--accent);
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.more-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- 文章页 ---------- */
+.post-box {
+    padding: 22px 24px 26px;
+}
+
+.post-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+}
+
+.post-desc {
+    margin: 0 0 16px;
+    color: var(--text-2);
+    font-size: .88rem;
+}
+
+/* ---------- 文件页 ---------- */
+.dl-box {
+    padding: 22px 24px 26px;
+}
+
+.dl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+}
+
+.dl-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .dl-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px;
-    border-radius: var(--radius-sm);
-    transition: background-color .2s ease;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
 }
 
-.dl-item+.dl-item {
-    margin-top: 2px;
-}
-
-.dl-item:hover {
-    background-color: rgba(255, 255, 255, .07);
+.dl-item:first-child {
+    border-top: 0;
 }
 
 .dl-icon {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background-color: rgba(var(--accent-rgb), .12);
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: rgba(var(--accent-rgb), .1);
     color: var(--accent);
 }
 
 .dl-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
 }
 
-/* min-width:0 是让里面的长文件名能触发省略号而不是撑破整行 */
 .dl-meta {
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
 }
 
 .dl-name {
+    display: block;
     overflow: hidden;
-    font-size: .84rem;
-    color: #fff;
+    color: var(--text);
+    font-size: .95rem;
     text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: color .2s ease;
 }
 
 .dl-name:hover {
@@ -644,734 +350,147 @@ nav ul li .nav-tool:focus-visible {
 }
 
 .dl-sub {
+    display: block;
+    margin-top: 2px;
     overflow: hidden;
-    font-size: .7rem;
-    color: rgba(255, 255, 255, .42);
+    color: var(--text-3);
+    font-size: .8rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .dl-actions {
-    flex: 0 0 auto;
+    flex: none;
     display: flex;
-    align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
-.dl-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 26px;
-    padding: 0 10px;
-    border: 1px solid rgba(255, 255, 255, .14);
-    border-radius: 13px;
-    background: transparent;
-    color: #fff;
-    font-family: inherit;
-    font-size: .74rem;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
-}
-
-.dl-btn:hover {
-    border-color: rgba(var(--accent-rgb), .5);
-    background-color: rgba(var(--accent-rgb), .12);
-    color: var(--accent);
-}
-
-.dl-btn:active {
-    transform: scale(.96);
-}
-
-/* 主按钮：深底琥珀字，跟站点其他主按钮同一套 */
-.dl-btn.primary {
-    border-color: #1c1c1c;
-    background-color: #1c1c1c;
-    color: var(--accent);
-}
-
-.dl-btn.primary:hover {
-    border-color: rgba(var(--accent-rgb), .5);
-    background-color: #2b2b2b;
-    color: var(--accent);
-}
-
-/* 空列表 / 搜不到的提示 */
 .dl-empty {
-    padding: 18px 8px;
-    font-size: .78rem;
-    line-height: 1.8;
+    padding: 24px 0;
+    color: var(--text-3);
+    font-size: .9rem;
     text-align: center;
-    color: rgba(255, 255, 255, .5);
 }
 
 .dl-empty code {
-    padding: 1px 4px;
+    padding: .1em .35em;
     border-radius: 4px;
-    background-color: rgba(255, 255, 255, .08);
-    font-family: ui-monospace, Consolas, monospace;
-    color: var(--accent);
-}
-/* ---------- 复制提示条 toast：独立于按钮，挂在按钮下方 ---------- */
-/* 绝对定位，脱离文档流，所以不会把导航栏或按钮撑开、挤动 */
-.toast {
-    position: absolute;
-    top: calc(100% + 12px);
-    right: 0;
-    padding: .5em 1em .62em;
-    font-size: .75rem;
-    line-height: 1.2;
-    color: #1a1206;
-    background: var(--accent);
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
-    pointer-events: none;      /* 点不到它，不会挡住按钮 */
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity .25s ease, transform .25s ease;
-    overflow: hidden;          /* 让进度条跟着圆角裁切 */
-    z-index: 20;
+    background: rgba(60, 50, 90, .07);
+    font-family: var(--font-mono);
+    font-size: .86em;
 }
 
-/* 底部进度条：靠 scaleX 从满到空，1.6 秒走完，正好和收起同步 */
-.toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 3px;
-    background: rgba(26, 18, 6, .5);
-    transform-origin: left center;
-    transform: scaleX(0);      /* 默认收起，不显示残留条 */
-}
-
-/* 显示状态：加 show 类后淡入并落定，同时开始倒计时进度 */
-.toast.show {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.toast.show::after {
-    transform: scaleX(1);
-    animation: toast-countdown var(--toast-duration) linear forwards;
-}
-
-@keyframes toast-countdown {
-    from {
-        transform: scaleX(1);
-    }
-
-    to {
-        transform: scaleX(0);
-    }
-}
-
-/* 失败时换成红色底，进度条也换深红 */
-.toast.toast-error {
-    color: #2b0b0b;
-    background: #fca5a5;
-}
-
-.toast.toast-error::after {
-    background: rgba(43, 11, 11, .5);
-}
-
-/* ---------- Home 底部：关于我（原 About 页那张名片卡，改造自 Uiverse by andrew-demchenk0） ---------- */
-.home-about {
-    display: flex;
-    justify-content: center;
-    margin-top: auto;      /* 贴着面板底部，窗口高时不会被顶到中间 */
-    padding-top: 2.5rem;
-    width: 100%;
-}
-
-/* 名片卡：白底 + 硬阴影，整体照源码保留 */
-.card {
-    --font-color: #323232;
-    --font-color-sub: #666;
-    --bg-color: #fff;
-    --main-color: #323232;
-    position: relative;
-    width: 200px;
-    min-height: 254px;
-    height: auto;
-    padding-bottom: .75rem;
-    background: var(--bg-color);
-    border: 2px solid var(--main-color);
-    box-shadow: 4px 4px var(--main-color);
-    border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+/* ---------- 站内阅读视图：正文 + 右侧目录 ---------- */
+.reader {
+    display: grid;
+    grid-template-columns: minmax(0, var(--reader)) 220px;
+    gap: 24px;
+    align-items: start;
     justify-content: center;
 }
 
-/* 头像：源码那套纯 CSS 像素画，没有塞真实照片；
-   源码注释里标了 “delete” 的 ::before / ::after 已按说明去掉 */
-.card-photo {
-    transform: scale(.3) translate(220px, 230px);
-    width: 250px;
-    height: 250px;
-    margin-left: -125px;
-    margin-top: -125px;
-    background: radial-gradient(circle, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0) 50.8%) 14% 30% / 11% 11%, radial-gradient(circle, #ffdab9 50%, rgba(255, 218, 185, 0) 50.8%) 10% 30% / 16% 16%, radial-gradient(circle, #8b4513 50%, rgba(139, 69, 19, 0) 50.8%) 7.5% 29% / 20% 20%, radial-gradient(circle, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0) 50.8%) 86% 30% / 11% 11%, radial-gradient(circle, #ffdab9 50%, rgba(255, 218, 185, 0) 50.8%) 90% 30% / 16% 16%, radial-gradient(circle, #8b4513 50%, rgba(139, 69, 19, 0) 50.8%) 92.5% 29% / 20% 20%, radial-gradient(circle at 50% 0, #ffdab9 29.5%, #8b4513 30%, #8b4513 35%, rgba(139, 69, 19, 0) 35.5%) 50% 95% / 40% 20%, radial-gradient(ellipse at 50% 100%, rgba(139, 69, 19, 0) 49%, #8b4513 49.5%, #8b4513 52%, rgba(139, 69, 19, 0) 52.5%) 50% 110% / 120% 40%, radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0) 35%, white 35%, white 45%, rgba(255, 255, 255, 0) 45.5%) 50% 89% / 40% 13%, linear-gradient(#8b4513, #8b4513) 37% 100% / .25em 22%, linear-gradient(#8b4513, #8b4513) 63% 100% / .25em 22%, linear-gradient(80deg, rgba(0, 0, 0, 0) 50%, #333 50.5%) 24% 100% / 1em 18%, linear-gradient(-80deg, rgba(0, 0, 0, 0) 50%, #333 50.5%) 76% 100% / 1em 18%, linear-gradient(162deg, rgba(0, 0, 0, 0) 10%, #333 10%) 30% 100% / 1.5em 21%, linear-gradient(-162deg, rgba(0, 0, 0, 0) 10%, #333 10%) 70% 100% / 1.5em 21%, radial-gradient(ellipse at 100% 100%, #556b2f 50%, rgba(85, 107, 47, 0) 50.5%) 0 100% / 37% 29%, radial-gradient(ellipse at 0 100%, #556b2f 50%, rgba(85, 107, 47, 0) 50.5%) 100% 100% / 37% 29%, radial-gradient(ellipse at 50% 100%, #222 51%, rgba(0, 0, 0, 0) 51.5%) 50% 110% / 120% 40%, radial-gradient(circle at 50% 0, rgba(0, 0, 0, 0.15) 40%, rgba(0, 0, 0, 0) 40.5%) 50% 82% / 20% 20%, linear-gradient(to right, #8b4513 4px, rgba(139, 69, 19, 0) 4px) 50% 80% / 20% 20%, linear-gradient(to left, #8b4513 4px, rgba(139, 69, 19, 0) 4px) 50% 80% / 20% 20%, linear-gradient(#ffdab9, #ffdab9) 50% 80% / 20% 20%, linear-gradient(#48240a, #48240a) 50% 100% / 65% 60%, radial-gradient(circle, white 30%, rgba(255, 255, 255, 0) 62%) 50% 50% / 100% 100%;
-    background-color: #ccc;
-    background-repeat: no-repeat;
-    border-radius: 30%;
-}
-
-/* 头像的帽子/头发细节：源码里和上面那层背景配套，去掉就只剩个白圈 */
-.card-photo::before {
-    display: block;
-    content: '';
-    position: absolute;
-    box-sizing: border-box;
-    width: 160px;
-    height: 200px;
-    left: 50%;
-    top: -10%;
-    margin-left: -80px;
-    background: radial-gradient(circle at 50% 0, #ffdab9 30%, #8b4513 30.5%, #8b4513 41%, rgba(139, 69, 19, 0) 41.5%) 50% 76% / 2em 2em, radial-gradient(ellipse, rgba(139, 69, 19, 0) 25%, #5e2f0d 25.5%, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 50% 100% / 100% 40%, radial-gradient(ellipse at 50% 0, #8b4513 40%, #ffdab9 40.5%, #ffdab9 58%, rgba(255, 218, 185, 0) 59%) 50% 83% / 3em 1em, linear-gradient(#5e2f0d, #5e2f0d) 50% 86% / 1em 1em, radial-gradient(circle, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 26% 56% / 1em 1em, radial-gradient(circle, #5e2f0d 40%, rgba(139, 69, 19, 0) 40.5%) 74% 56% / 1em 1em, radial-gradient(ellipse, rgba(139, 69, 19, 0) 52%, #8b4513 52.5%, #8b4513 55%, rgba(139, 69, 19, 0) 55.5%) 50% 100% / 150% 80%, radial-gradient(ellipse, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.15) 46.5%, rgba(0, 0, 0, 0.15) 53%, rgba(0, 0, 0, 0) 53%) 50% 100% / 150% 80%, radial-gradient(ellipse, #ffdab9 53%, rgba(255, 218, 185, 0) 53.5%) 50% 100% / 150% 80%, radial-gradient(ellipse at 50% 100%, rgba(139, 69, 19, 0) 35.5%, #8b4513 36%, #8b4513 38%, white 38.5%) 50% -45% / 110% 60%, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 30% 26% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 40% 25% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 50% 24.5% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 60% 25% / 1em 1em, radial-gradient(circle, #444 23%, rgba(0, 0, 0, 0) 24%) 70% 26% / 1em 1em, radial-gradient(ellipse, #666 63%, #8b4513 63.5%, #8b4513 66%, rgba(139, 69, 19, 0) 66.5%) 50% 100% / 150% 80%, radial-gradient(ellipse, rgba(139, 69, 19, 0) 40%, #5e2f0d 40.5%) 50% 0 / 150% 80%, linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)) 50% 50% / 100% 100%;
-    background-repeat: no-repeat;
-    background-color: #ffdab9;
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    border: 4px solid #8b4513;
-    box-shadow: inset 0 -.2em 0 .5em rgba(0, 0, 0, 0.15), inset 0 -1.6em 0 #5e2f0d;
-}
-
-/* 眉毛那一横 */
-.card-photo::after {
-    display: block;
-    content: '';
-    position: absolute;
-    width: 2.5em;
-    height: .8em;
-    left: 28.5%;
-    top: 26%;
-    background-color: #5e2f0d;
-    border-radius: .3em;
-    box-shadow: 4.2em 0 0 #5e2f0d;
-}
-
-/* 姓名 + 身份：字号照源码 20px / 15px，中文字宽，副标题收到 12px */
-.card-title {
-    text-align: center;
-    color: var(--font-color);
-    font-size: 20px;
-    font-weight: 400;
-    font-family: inherit;
-    line-height: 1.3;
-    padding: 0 .6rem;
-}
-
-.card-title span {
-    display: block;
-    margin-top: 2px;
-    font-size: 12px;
-    color: var(--font-color-sub);
-}
-
-/* 卡片里的一行补充信息 */
-.card-meta {
-    margin: .35rem 0 0;
-    padding: 0 .7rem;
-    font-size: 11px;
-    line-height: 1.5;
-    text-align: center;
-    color: var(--font-color-sub);
-}
-
-/* 社交按钮：默认收起，悬停卡片才展开，照源码行为 */
-.card-socials {
-    display: flex;
-    height: 0;
-    opacity: 0;
-    margin-top: 10px;
-    gap: 18px;
-    transition: .5s;
-}
-
-.card:hover>.card-socials {
-    opacity: 1;
-    height: 35px;
-}
-
-.card-socials-btn {
-    width: 25px;
-    height: 25px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-}
-
-.card-socials-btn svg {
-    width: 100%;
-    height: 100%;
-    fill: var(--main-color);
-}
-
-.card-socials-btn:hover {
-    transform: translateY(-5px);
-    transition: all .15s;
-}
-
-/* 悬停卡片头像会放大一点，照源码 */
-.card-photo:hover {
-    transition: .3s;
-    transform: scale(.4) translate(160px, 150px);
-}
-
-/* 卡片底部：邮箱 + 复制按钮 */
-.card-contact {
-    width: calc(100% - 1.6rem);
-    margin-top: .6rem;
-    padding-top: .5rem;
-    border-top: 1px dashed #d4d4d8;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-}
-
-.about-email {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 11px;
-    color: #0f766e;
-}
-
-.about-copy {
-    flex: 0 0 auto;
-    font-family: inherit;
-    font-size: 11px;
-    color: #fff;
-    background: #212121;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: .4em .7em;
-    cursor: pointer;
-    transition: background .25s ease, transform .15s ease;
-}
-
-.about-copy:hover {
-    background: #000;
-}
-
-.about-copy:active {
-    transform: scale(.95);
-}
-
-/* 点击后的成功态：按钮短暂变绿 */
-.about-copy.copied {
-    background: #059669;
-}
-
-/* ---------- Posts 面板：文件夹分类 + 文章阅读 ---------- */
-.panel-posts {
-    justify-content: flex-start;
-}
-
-/* 这层不撑满的话，里面 .post-box 的 100% 会退化成内容宽度，列表会缩成一条 */
-.post-index {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-}
-
-/* display:flex 会盖掉 [hidden] 的 display:none，得显式补一条 */
-.post-index[hidden] {
+.reader[hidden] {
     display: none;
 }
 
-.post-box {
-    width: min(100%, 34rem);
-    margin-top: 4px;
-    background: rgba(255, 255, 255, .05);
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: var(--radius);
-    overflow: hidden;
-    text-align: left;
-}
-
-.post-head {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-    padding: .5rem .6rem;
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
-}
-
-/* 搜索框复用下载区那套 .dl-search，只是让它在文章栏里占满 */
-.post-head .dl-search {
-    flex: 1;
-    width: auto;
-}
-
-.post-tree {
-    list-style: none;
-    margin: 0;
-    padding: 6px;
-    max-height: 22rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, .28) transparent;
-}
-
-.post-tree::-webkit-scrollbar {
-    width: 6px;
-}
-
-.post-tree::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, .28);
-    border-radius: 3px;
-}
-
-.post-folder {
-    position: relative;
-}
-
-.post-folder + .post-folder {
-    margin-top: 2px;
-}
-
-/* 文件夹行（label 驱动 checkbox，点一下也能锁定展开，触屏没有 hover 时用它） */
-.pf-toggle {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-}
-
-.pf-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
-    border-radius: var(--radius-sm);
-    font-size: .86rem;
-    color: #fff;
-    cursor: pointer;
-    user-select: none;
-    transition: background-color .2s ease, color .2s ease;
-}
-
-.pf-row:hover,
-.pf-toggle:focus-visible + .pf-row {
-    background: rgba(255, 255, 255, .07);
-    color: var(--accent);
-}
-
-.pf-icon {
-    width: 15px;
-    height: 15px;
-    flex: 0 0 auto;
-    color: var(--accent);
-}
-
-.pf-name {
-    flex: 1;
+.reader-main {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
-.pf-count {
-    font-size: .72rem;
-    color: rgba(255, 255, 255, .42);
-}
-
-.pf-caret {
-    width: 12px;
-    height: 12px;
-    flex: 0 0 auto;
-    color: rgba(255, 255, 255, .35);
-    transition: transform .25s ease, color .25s ease;
-}
-
-/* 展开/收起：grid 0fr→1fr，高度能过渡，不会突跳 */
-.pf-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows .28s ease;
-}
-
-.pf-body > .pf-list {
-    overflow: hidden;
-}
-
-.pf-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-/* 鼠标移到文件夹上自动展开；点过之后（checked）保持展开 */
-.post-folder:hover .pf-body,
-.pf-toggle:checked ~ .pf-body,
-.post-folder.force-open .pf-body {
-    grid-template-rows: 1fr;
-}
-
-.post-folder:hover .pf-caret,
-.pf-toggle:checked ~ .pf-row .pf-caret,
-.post-folder.force-open .pf-caret {
-    transform: rotate(90deg);
-    color: var(--accent);
-}
-
-.pf-list a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 8px 7px 26px;
-    border-radius: var(--radius-sm);
-    font-size: .82rem;
-    color: #e6e6e6;
-    text-decoration: none;
-    transition: background-color .2s ease, color .2s ease;
-}
-
-.pf-list a::before {
-    content: "";
-    width: 4px;
-    height: 4px;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .3);
-    transition: background-color .2s ease;
-}
-
-.pf-list a:hover {
-    background: rgba(var(--accent-rgb), .12);
-    color: var(--accent);
-}
-
-.pf-list a:hover::before {
-    background: var(--accent);
-}
-
-.ptitle {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pdate {
-    font-size: .7rem;
-    color: rgba(255, 255, 255, .4);
-}
-
-.post-empty {
-    padding: 1.2rem .8rem;
-    text-align: center;
-    font-size: .82rem;
-    color: rgba(255, 255, 255, .45);
-}
-
-/* 阅读视图 */
-.post-reader {
-    width: min(100%, 40rem);
-    display: flex;
-    flex-direction: column;
-    align-self: center;
-    text-align: left;
-}
-
-.post-reader[hidden] {
-    display: none;
-}
-
-.post-reader-bar {
+.reader-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    margin: 0 0 14px;
 }
 
 .post-back {
-    display: inline-flex;
-    align-items: center;
-    height: 28px;
-    padding: 0 12px;
-    border-radius: 14px;
-    background: #1c1c1c;
     color: var(--accent);
-    font-size: .76rem;
+    font-size: .88rem;
     text-decoration: none;
-    transition: background-color .2s ease;
 }
 
 .post-back:hover {
-    background: #2b2b2b;
+    text-decoration: underline;
 }
 
 .post-reader-meta {
-    font-size: .72rem;
-    color: rgba(255, 255, 255, .45);
-}
-
-.post-fallback {
-    margin: 0;
-    padding: .9rem 1rem;
-    border: 1px dashed rgba(var(--accent-rgb), .45);
-    border-radius: var(--radius-sm);
-    background: rgba(var(--accent-rgb), .07);
+    color: var(--text-3);
     font-size: .8rem;
-    line-height: 1.7;
-    color: rgba(255, 255, 255, .72);
 }
 
-.post-fallback[hidden] {
+.reader .toc {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+.reader .toc[hidden] {
     display: none;
 }
 
-.post-fallback a {
-    color: var(--accent);
-    word-break: break-all;
+/* ---------- 平板：目录收进正文上方 ---------- */
+@media (max-width: 64rem) {
+    .reader {
+        grid-template-columns: minmax(0, var(--reader));
+    }
+
+    .reader .toc {
+        position: static;
+        max-height: none;
+        order: -1;
+    }
+
+    .toc-title {
+        display: none;
+    }
+
+    .toc-toggle {
+        display: block;
+    }
+
+    .toc-list {
+        display: none;
+        margin-top: 10px;
+    }
+
+    .toc.is-open .toc-list {
+        display: block;
+    }
 }
 
-/* 本地 file:// 兜底时那个「打开原文」按钮 */
-.post-fallback .post-open-link {
-    display: inline-flex;
-    align-items: center;
-    height: 28px;
-    margin-top: 8px;
-    padding: 0 12px;
-    border-radius: 14px;
-    background: #1c1c1c;
-    font-size: .76rem;
-    text-decoration: none;
-    transition: background-color .2s ease;
-}
-
-.post-fallback .post-open-link:hover {
-    background: #2b2b2b;
-}
-
-.post-loading {
-    font-size: .82rem;
-    color: rgba(255, 255, 255, .45);
-}
-
-/* ---------- 响应式：统一收在这里，保证覆盖顺序 ---------- */
+/* ---------- 手机 ---------- */
 @media (max-width: 40rem) {
-    :root {
-        --nav-item-width: 4.6rem;   /* 收窄四格，否则整条导航会超出屏幕 */
-        --nav-item-padding: .6rem;
+    .container {
+        margin-top: 20px;
+        padding: 0 12px;
     }
 
-    /* 提示条贴着屏幕右边，避免溢出 */
-    .toast {
-        right: -0.5rem;
-        font-size: .7rem;
+    .profile {
+        padding: 22px 20px;
     }
 
-    /* 导航 */
-    nav ul li {
-        font-size: .82rem;
+    .profile-name {
+        font-size: 1.6rem;
     }
 
-    /* 窄屏工具栏改成竖排，并且贴着 tools 标签的右边对齐，
-       否则横向三格会顶到屏幕外 */
-    .nav-toolbar {
-        top: calc(100% + 1.2rem);
-        left: auto;
-        right: -.6rem;
-        flex-direction: column;
-        align-items: stretch;
-        transform: translate(0, -.6rem);
-    }
-
-    nav ul li.nav-tools:hover .nav-toolbar,
-    nav ul li.nav-tools.menu-open .nav-toolbar,
-    nav ul li.nav-tools:focus-within .nav-toolbar,
-    .nav-toolbar:hover {
-        transform: translate(0, 0);
-    }
-
-    nav ul li .nav-tool {
-        height: 2.3rem;
-        font-size: .78rem;
-    }
-
-    /* 窄屏按钮只留图标，省掉文字占的宽度 */
-    .copy-btn {
-        padding: .4em .55em;
-        margin-left: .25em;
-    }
-
-    .copy-btn .label {
-        display: none;
-    }
-
-    /* 面板 */
-    .content {
-        /* 小屏装不下固定高度时让高度跟着内容走，About 的卡片不会被裁掉 */
-        height: auto;
-        min-height: 320px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    /* Projects：列表更矮，字号收一点；「复制链接」让位给下载 */
+    .post-box,
     .dl-box {
-        width: 100%;
+        padding: 18px 16px 20px;
     }
 
-    .dl-list {
-        max-height: 11rem;
+    .post-card-link {
+        padding: 14px 16px;
     }
 
-    .dl-name {
-        font-size: .8rem;
-    }
-
-    .dl-actions .dl-btn.ghost {
-        display: none;
-    }
-
-    /* Posts：文章栏收到满宽，名片卡缩一点 */
-    .home-about {
-        padding-top: 1.75rem;
-    }
-
-    .post-tree {
-        max-height: 18rem;
-    }
-
-    .post-reader-bar {
+    .dl-item {
         flex-wrap: wrap;
     }
-}
 
-/* 更窄的老手机再收一档，保证 320px 屏也放得下 */
-@media (max-width: 22rem) {
-    :root {
-        --nav-item-width: 4rem;
-        --nav-item-padding: .5rem;
-    }
-
-    nav ul li {
-        font-size: .76rem;
+    .dl-actions {
+        width: 100%;
+        justify-content: flex-end;
     }
 }

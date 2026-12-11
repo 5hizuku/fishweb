@@ -4,145 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>----thirty----</title>
-    <link href="style.css" rel="stylesheet" />
+    <title>Thirtyfish · 技术博客</title>
+    <!-- 设计层 blog.css 由 article.css 顶部 @import 进来，顺序是 blog → article → style -->
     <link href="article.css" rel="stylesheet" />
+    <link href="style.css" rel="stylesheet" />
 </head>
 
 <body>
-    <input type="radio" name="nav" id="nav-home" class="nav-state" checked>
-    <input type="radio" name="nav" id="nav-projects" class="nav-state">
-    <input type="radio" name="nav" id="nav-posts" class="nav-state">
-    <input type="radio" name="nav" id="nav-tools" class="nav-state">
-    <!-- tools 下的每个小工具一个单选框：点菜单里哪一项，就切到哪一块视图 -->
-    <input type="radio" name="tool" id="tool-answerbook" class="nav-state" checked>
-    <input type="radio" name="tool" id="tool-palette" class="nav-state">
-    <input type="radio" name="tool" id="tool-ruler" class="nav-state">
-    <input type="radio" name="tool" id="tool-typing" class="nav-state">
-    <input type="radio" name="tool" id="tool-redstone" class="nav-state">
-    <nav>
-        <ul>
-            <li>
-                <label for="nav-home">Home</label>
-            </li>
-            <li>
-                <label for="nav-projects">Projects</label>
-            </li>
-            <li>
-                <label for="nav-posts">Posts</label>
-            </li>
-            <!-- 第四格：tools，悬停展开工具菜单；触摸和键盘靠 menu-open 类打开 -->
-            <li class="nav-tools">
-                <label for="nav-tools" tabindex="0" aria-haspopup="true" aria-expanded="false">tools</label>
-                <div class="nav-toolbar" role="menu" aria-label="工具列表">
-                    <label class="nav-tool" for="tool-answerbook" role="menuitem" tabindex="0">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590"
-                                d="M8 3.1c-1.4-.9-3.3-1.2-5.3-1a.6.6 0 0 0-.5.6v8.9c0 .35.3.62.65.6 1.8-.16 3.4.14 4.7.9.1.05.2.05.3 0 1.3-.76 2.9-1.06 4.7-.9.35.02.65-.25.65-.6V2.7a.6.6 0 0 0-.65-.6c-2-.2-3.9.1-5.3 1Zm-.7 8.1c-1.1-.5-2.2-.7-3.3-.68V2.9c1.3-.14 2.5 0 3.3.4v7.9Zm4.4 0c-1.1-.02-2.2.18-3.3.68v-7.9c.8-.4 2-.54 3.3-.4v8.3Z" />
-                        </svg>
-                        <span>答案之书</span>
-                    </label>
-                    <label class="nav-tool" for="tool-palette" role="menuitem" tabindex="0">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590" fill-rule="evenodd"
-                                d="M1.8 3h12.4v2.6H1.8zM1.8 6.7h12.4v2.6H1.8zM1.8 10.4h12.4v2.6H1.8z" />
-                        </svg>
-                        <span>配色生成器</span>
-                    </label>
-                    <label class="nav-tool" for="tool-ruler" role="menuitem" tabindex="0">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590" fill-rule="evenodd"
-                                d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.6 6.8h.8v1.4h-.8zM5.4 6.8h.8v2.2h-.8zM7.2 6.8h.8v1.4h-.8zM9 6.8h.8v2.2h-.8zM10.8 6.8h.8v1.4h-.8z" />
-                        </svg>
-                        <span>屏幕尺子</span>
-                    </label>
-                    <label class="nav-tool" for="tool-typing" role="menuitem" tabindex="0">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590" fill-rule="evenodd"
-                                d="M1.4 4.6h13.2v6.8H1.4zM2.6 5.8h10.8v4.4H2.6zM3.4 6.7h.9v1h-.9zM5 6.7h.9v1h-.9zM6.6 6.7h.9v1h-.9zM8.2 6.7h.9v1h-.9zM9.8 6.7h.9v1h-.9zM11.4 6.7h.9v1h-.9zM4.9 8.3h6.2v1.1h-6.2z" />
-                        </svg>
-                        <span>打字测速</span>
-                    </label>
-                    <label class="nav-tool" for="tool-redstone" role="menuitem" tabindex="0">
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#7D8590" fill-rule="evenodd"
-                                d="M1.4 2h13.2v1.2H1.4zM1.4 12.8h13.2v1.2H1.4zM1.4 2h1.2v11.6H1.4zM12.6 2h1.2v11.6H12.6zM3 3.8h10v2.6H3zM3.4 7.6h1.8v1.8h-1.8zM5.9 7.6h1.8v1.8h-1.8zM8.4 7.6h1.8v1.8h-1.8zM10.9 7.6h1.8v1.8h-1.8zM3.4 10.1h1.8v1.8h-1.8zM5.9 10.1h1.8v1.8h-1.8zM8.4 10.1h1.8v1.8h-1.8zM10.9 10.1h1.8v1.8h-1.8z" />
-                        </svg>
-                        <span>红石时钟</span>
-                    </label>
-                </div>
-            </li>
-        </ul>
-        <!-- 最右边的复制按钮：默认显示 copy Email，悬停显示更大的 copy -->
-        <button class="copy-btn" id="copy-email" type="button" data-email="thirtyfish@example.com"
-            aria-label="复制邮箱地址" title="复制邮箱地址">
-            <span class="svg-wrapper-1">
-                <span class="svg-wrapper">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" class="icon">
-                        <path
-                            d="M22,15.04C22,17.23 20.24,19 18.07,19H5.93C3.76,19 2,17.23 2,15.04C2,13.07 3.43,11.44 5.31,11.14C5.28,11 5.27,10.86 5.27,10.71C5.27,9.33 6.38,8.2 7.76,8.2C8.37,8.2 8.94,8.43 9.37,8.8C10.14,7.05 11.13,5.44 13.91,5.44C17.28,5.44 18.87,8.06 18.87,10.83C18.87,10.94 18.87,11.06 18.86,11.17C20.65,11.54 22,13.13 22,15.04Z">
-                        </path>
-                    </svg>
-                </span>
-            </span>
-            <span class="label">copy Email</span>
-        </button>
-        <!-- 独立的复制提示条：绝对定位在按钮下方，不参与导航栏布局，也不改按钮文字 -->
-        <span class="toast" id="copy-toast" role="status" aria-live="polite">已复制到剪贴板</span>
-    </nav>
+    <header class="site-header glass">
+        <a class="brand" href="#/">Thirtyfish</a>
+        <nav class="site-nav" id="site-nav">
+            <a data-nav="home" href="#/">首页</a>
+            <a data-nav="posts" href="#/posts">文章</a>
+            <a data-nav="files" href="#/files">文件</a>
+        </nav>
+    </header>
 
-    <!-- 内容区：4 个面板横排，靠位移切换 -->
-    <main class="content">
-        <!-- 面板 1：Home，默认显示的就是原来那两行文字 -->
-        <section class="panel">
-            <div class="textbox">
-                <h1 class="h01">This's Thirtyfish.</h1>
-                <p class="p01">Only test.</p>
+    <main class="container" id="main">
+        <!-- 视图一：首页，签名卡 + 置顶文章 -->
+        <section class="view" data-view="home">
+            <div class="profile glass">
+                <h1 class="profile-name">Thirtyfish</h1>
+                <p class="profile-sign">前端初学者 · 在学 HTML / CSS / JavaScript</p>
+                <p class="profile-stats" id="profile-stats"></p>
+                <div class="profile-contact">
+                    <span class="about-email" id="about-email">thirtyfish@example.com</span>
+                    <button class="btn about-copy" id="about-copy" type="button">复制邮箱</button>
+                </div>
             </div>
 
-            <!-- 关于我：原来 About 页那张名片卡，挪到 Home 底部 -->
-            <div class="home-about">
-                <div class="card">
-                    <div class="card-photo"></div>
-                    <div class="card-title">
-                        THIRTYFISH
-                        <span>前端初学者 · 学生</span>
-                    </div>
-                    <p class="card-meta">中国 · 在学 HTML / CSS / JavaScript</p>
+            <section class="pinned">
+                <h2 class="section-title">置顶文章</h2>
+                <ul class="post-list" id="pinned-list"></ul>
+                <a class="more-link" href="#/posts">查看全部文章 →</a>
+            </section>
+        </section>
 
-                    <!-- 悬停才展开的社交按钮行，照源码行为 -->
-                    <div class="card-socials">
-                        <button class="card-socials-btn" type="button" data-social="GitHub" aria-label="GitHub">
-                            <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
+        <!-- 视图二：文章，标签筛选 + 搜索 + 分页；点文章在同页换成阅读视图 -->
+        <section class="view" data-view="posts" hidden>
+            <div class="post-index" id="post-index">
+                <div class="post-box glass">
+                    <p class="post-desc">点标签筛选，搜索框可以搜标题、标签和摘要</p>
+                    <div class="post-head">
+                        <label class="dl-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="m20 20-3.5-3.5"></path>
                             </svg>
-                        </button>
-                        <button class="card-socials-btn" type="button" data-social="Facebook" aria-label="Facebook">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-                                <path d="M16.75,9H13.5V7a1,1,0,0,1,1-1h2V3H14a4,4,0,0,0-4,4V9H8v3h2v9h3.5V12H16Z"></path>
-                            </svg>
-                        </button>
-                        <button class="card-socials-btn" type="button" data-social="LinkedIn" aria-label="LinkedIn">
-                            <svg viewBox="0 0 512 512" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="m51.326 185.85h90.011v270.872h-90.011zm45.608-130.572c-30.807 0-50.934 20.225-50.934 46.771 0 26 19.538 46.813 49.756 46.813h.574c31.396 0 50.948-20.814 50.948-46.813-.589-26.546-19.551-46.771-50.344-46.771zm265.405 124.209c-47.779 0-69.184 26.28-81.125 44.71v-38.347h-90.038c1.192 25.411 0 270.872 0 270.872h90.038v-151.274c0-8.102.589-16.174 2.958-21.978 6.519-16.174 21.333-32.923 46.182-32.923 32.602 0 45.622 24.851 45.622 61.248v144.926h90.024v-155.323c0-83.199-44.402-121.911-103.661-121.911z"></path>
-                            </svg>
-                        </button>
+                            <input id="post-search" type="search" placeholder="搜索标题、标签或摘要…" autocomplete="off"
+                                aria-label="搜索文章">
+                        </label>
+                        <span class="dl-count" id="post-count"></span>
                     </div>
-
-                    <div class="card-contact">
-                        <span class="about-email" id="about-email">thirtyfish@example.com</span>
-                        <button class="about-copy" id="about-copy" type="button">复制邮箱</button>
-                    </div>
+                    <nav class="tag-bar" id="tag-bar" aria-label="标签筛选"></nav>
+                    <ul class="post-list" id="post-tree"></ul>
+                    <nav class="pager" id="pager" aria-label="分页"></nav>
                 </div>
+            </div>
+
+            <div class="reader" id="post-reader" hidden>
+                <div class="reader-main">
+                    <div class="reader-bar">
+                        <a class="post-back" id="post-back" href="#/posts">← 返回文章列表</a>
+                        <span class="post-reader-meta" id="post-reader-meta"></span>
+                    </div>
+                    <article class="post-body reader-card" id="post-body"></article>
+                    <p class="post-fallback" id="post-fallback" hidden></p>
+                </div>
+                <nav class="toc glass" id="toc" hidden>
+                    <p class="toc-title">目录</p>
+                    <button class="toc-toggle" id="toc-toggle" type="button" aria-expanded="false">目录</button>
+                    <ol class="toc-list" id="toc-list"></ol>
+                </nav>
             </div>
         </section>
 
-        <!-- 面板 2：Projects，仓库里的文件下载区 -->
-        <section class="panel">
-            <h2 class="panel-title">Projects</h2>
-            <p class="panel-desc">文件都躺在仓库的 files/ 目录里，点「下载」直接取</p>
-
-            <div class="dl-box">
+        <!-- 视图三：文件，仓库 files/ 目录里的下载 -->
+        <section class="view" data-view="files" hidden>
+            <div class="dl-box glass">
+                <p class="post-desc">文件都躺在仓库的 files/ 目录里，点「下载」直接取</p>
                 <div class="dl-head">
                     <label class="dl-search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -158,62 +99,16 @@
                 <ul class="dl-list" id="dl-list"></ul>
             </div>
         </section>
-
-        <!-- 面板 3：Posts，文件夹分类的文章列表；点文章在同一面板里换成阅读视图 -->
-        <section class="panel panel-posts">
-            <!-- 视图一：分类文件夹 + 文章清单 -->
-            <div class="post-index" id="post-index">
-                <h2 class="panel-title">Posts</h2>
-                <p class="panel-desc">文章按文件夹归类，鼠标移到文件夹上自动展开</p>
-
-                <div class="post-box">
-                    <div class="post-head">
-                        <label class="dl-search">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="7"></circle>
-                                <path d="m20 20-3.5-3.5"></path>
-                            </svg>
-                            <input id="post-search" type="search" placeholder="搜索标题或标签…" autocomplete="off"
-                                aria-label="搜索文章">
-                        </label>
-                        <span class="dl-count" id="post-count"></span>
-                    </div>
-                    <ul class="post-tree" id="post-tree"></ul>
-                </div>
-            </div>
-
-            <!-- 视图二：阅读视图，正文从 posts/<文件夹>/<文件名>.html 里取 -->
-            <article class="post-reader" id="post-reader" hidden>
-                <div class="post-reader-bar">
-                    <a class="post-back" id="post-back" href="#/posts">← 返回列表</a>
-                    <span class="post-reader-meta" id="post-reader-meta"></span>
-                </div>
-                <div class="post-body" id="post-body"></div>
-                <p class="post-fallback" id="post-fallback" hidden></p>
-            </article>
-        </section>
-
-        <section class="panel panel-tools">
-            <!-- 视图一～五：独立工具页用 iframe 嵌进来，加 ?embed=1 让它们藏掉自己的标题栏和返回键 -->
-            <div class="tool-view" data-tool="answerbook">
-                <iframe src="tool_answerbook.html?embed=1" title="答案之书" loading="lazy"></iframe>
-            </div>
-            <div class="tool-view" data-tool="palette">
-                <iframe src="tool_palette.html?embed=1" title="配色生成器" loading="lazy"></iframe>
-            </div>
-            <div class="tool-view" data-tool="ruler">
-                <iframe src="tool_ruler.html?embed=1" title="屏幕尺子" loading="lazy"></iframe>
-            </div>
-            <div class="tool-view" data-tool="typing">
-                <iframe src="tool_typing.html?embed=1" title="打字测速" loading="lazy"></iframe>
-            </div>
-            <div class="tool-view" data-tool="redstone">
-                <iframe src="tool_redstone.html?embed=1" title="红石时钟计算器" loading="lazy"></iframe>
-            </div>
-        </section>
     </main>
 
+    <footer class="site-footer">
+        <p>© 2026 Thirtyfish</p>
+        <p>小工具：<a href="tool_answerbook.html">答案之书</a> · <a href="tool_palette.html">配色生成器</a> · <a
+                href="tool_ruler.html">屏幕尺子</a> · <a href="tool_typing.html">打字测速</a> · <a
+                href="tool_redstone.html">红石时钟</a></p>
+    </footer>
+
+    <span class="toast" id="copy-toast" role="status" aria-live="polite">已复制到剪贴板</span>
     <script>
         // 数据区：POSTS / FILES 必须留在 index.html —— 本地后台按这段原文定点更新，格式别动
         const FILES = [
@@ -438,6 +333,10 @@
         ];
 
         window.SITE_DATA = { files: FILES, posts: POSTS };
+    </script>
+    <script>
+        // 置顶文章：只写 slug，改这一行就行；上面的 POSTS 数组不用动
+        window.PINNED = ["00-index", "conic-sections", "hello"];
     </script>
     <script src="site.js" defer></script>
 </body>

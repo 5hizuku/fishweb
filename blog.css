@@ -1,0 +1,432 @@
+/* ============================================================
+   设计层：token、背景、玻璃卡片、导航、页脚、标签、分页、目录、代码着色
+   index.html 直接链这一份；article.css 顶部 @import 它，22 篇 posts 靠这条继承整套风格
+   url() 按本文件位置解析，所以写 assets/... 的根相对路径
+   ============================================================ */
+
+@font-face {
+    font-family: deyihei;
+    src: url(assets/fonts/SmileySans-Oblique.ttf) format("truetype");
+    font-display: swap;
+}
+
+:root {
+    --bg: #eeebf0;
+    --bg-rgb: 238, 235, 240;
+    --card: rgba(255, 255, 255, .72);
+    --card-solid: rgba(255, 255, 255, .94);
+    --line: rgba(60, 50, 90, .12);
+    --text: #2f2a3a;
+    --text-2: #5d566e;
+    --text-3: #8a8398;
+    --accent: #2f9e8f;
+    --accent-rgb: 47, 158, 143;
+    --accent-2: #e8834a;
+    --accent-2-rgb: 232, 131, 74;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+    --shadow: 0 10px 30px rgba(60, 45, 90, .12);
+    --shadow-sm: 0 2px 8px rgba(60, 45, 90, .08);
+    --blur: 14px;
+    --gap: 20px;
+    --container: 880px;
+    --reader: 820px;
+    --font-title: deyihei, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
+    --toast-duration: 1.6s;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* 兜底色放 html，body 保持透明，卡片的 backdrop-filter 才看得到背景层 */
+html {
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+    outline: 2px solid rgba(var(--accent-rgb), .6);
+    outline-offset: 2px;
+}
+
+/* ---------- 背景：固定图片层（带模糊）+ 左→右白色渐变蒙版 ----------
+   不用 background-attachment: fixed，iOS Safari 不支持且移动端重绘很贵；
+   模糊放在伪元素上而不是 body，否则 body 会变成 fixed 的包含块，粘性 header 会被打断 */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: url(assets/blog-bg.png) 20% center / cover no-repeat;
+    filter: blur(5px) saturate(1.05);
+    transform: scale(1.04);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg,
+            rgba(var(--bg-rgb), .08) 0%,
+            rgba(var(--bg-rgb), .50) 34%,
+            rgba(var(--bg-rgb), .84) 58%,
+            rgba(var(--bg-rgb), .93) 100%);
+}
+
+/* ---------- 玻璃卡片 ---------- */
+.glass {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+}
+
+.reader-card {
+    max-width: var(--reader);
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px);
+    background: var(--card-solid);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* ---------- 顶栏 ---------- */
+.site-header {
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: var(--container);
+    margin: 12px auto 0;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+}
+
+.brand {
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    letter-spacing: .02em;
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.site-nav a {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    color: var(--text-2);
+    font-size: .92rem;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+}
+
+.site-nav a:hover {
+    background: rgba(var(--accent-rgb), .1);
+    color: var(--accent);
+}
+
+.site-nav a.is-active {
+    background: rgba(var(--accent-rgb), .16);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+    max-width: var(--container);
+    margin: 40px auto 32px;
+    padding: 0 20px;
+    color: var(--text-3);
+    font-size: .8rem;
+    text-align: center;
+}
+
+.site-footer p {
+    margin: 0 0 6px;
+}
+
+.site-footer a {
+    color: var(--text-2);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+}
+
+.site-footer a:hover {
+    color: var(--accent);
+    border-bottom-color: rgba(var(--accent-rgb), .4);
+}
+
+/* ---------- 标签胶囊 ---------- */
+.tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+}
+
+.tag-pill {
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, .6);
+    color: var(--text-2);
+    font-size: .82rem;
+    text-decoration: none;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.tag-pill:hover {
+    border-color: rgba(var(--accent-rgb), .5);
+    color: var(--accent);
+}
+
+.tag-pill.is-active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.tag-pill .tag-n {
+    margin-left: 4px;
+    opacity: .65;
+}
+
+/* ---------- 分页 ---------- */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 24px 0 0;
+}
+
+.pager a,
+.pager span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .6);
+    color: var(--text-2);
+    font-size: .86rem;
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+}
+
+.pager a:hover {
+    border-color: rgba(var(--accent-rgb), .5);
+    color: var(--accent);
+}
+
+.pager .is-current {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.pager .is-disabled {
+    opacity: .4;
+}
+
+/* ---------- 文章目录 ---------- */
+.toc {
+    padding: 14px 16px;
+}
+
+.toc-toggle {
+    display: none;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font-family: var(--font-title);
+    font-size: .95rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.toc-title {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    font-family: var(--font-title);
+    font-size: .95rem;
+}
+
+.toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .84rem;
+    line-height: 1.6;
+}
+
+.toc-item {
+    margin: 2px 0;
+}
+
+.toc-item.toc-sub {
+    padding-left: 14px;
+}
+
+.toc-link {
+    display: block;
+    width: 100%;
+    padding: 3px 8px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: none;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+}
+
+.toc-link:hover {
+    color: var(--accent);
+}
+
+.toc-link.is-active {
+    border-left-color: var(--accent);
+    background: rgba(var(--accent-rgb), .1);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ---------- 代码着色（site.js 的 tokenize 输出） ---------- */
+.tok-com {
+    color: #8a8398;
+    font-style: italic;
+}
+
+.tok-str {
+    color: #b3541e;
+}
+
+.tok-kw {
+    color: #2f7d9e;
+    font-weight: 600;
+}
+
+.tok-num {
+    color: #a05cc0;
+}
+
+.tok-fn {
+    color: #3b6ea8;
+}
+
+.tok-tag {
+    color: #2f9e8f;
+}
+
+.tok-attr {
+    color: #c08a2e;
+}
+
+.tok-at {
+    color: #2f7d9e;
+}
+
+.tok-hex {
+    color: #a05cc0;
+}
+
+.tok-prop {
+    color: #2f9e8f;
+}
+
+.tok-punct {
+    color: #8a8398;
+}
+
+/* ---------- 提示条（site.js 的 showToast） ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 50;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(47, 42, 58, .92);
+    color: #fff;
+    font-size: .84rem;
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.toast.toast-error {
+    background: #c2410c;
+}
+
+/* ---------- 窄屏：关掉背景模糊（fixed + filter + backdrop-filter 同屏滚动掉帧） ---------- */
+@media (max-width: 40rem) {
+    :root {
+        --blur: 8px;
+        --radius: 14px;
+    }
+
+    body::before {
+        filter: none;
+        transform: none;
+        background-position: 12% center;
+    }
+
+    body::after {
+        background: linear-gradient(90deg,
+                rgba(var(--bg-rgb), .35) 0%,
+                rgba(var(--bg-rgb), .88) 100%);
+    }
+
+    .site-header {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin: 8px 12px 0;
+        padding: 10px 12px;
+        border-radius: var(--radius);
+    }
+}

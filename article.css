@@ -1,20 +1,16 @@
+@import url(blog.css);
+
 /* ============================================================
    文章正文排版：这一份同时给两个地方用
    1) index.html 的站内阅读视图（.post-body 注入进来）
    2) posts/<文件夹>/<文章>.html 独立打开时的整页
-   因为 css 里的 url() 按 css 自己的位置解析，字体和图都写根目录相对路径
+   设计 token、背景、玻璃卡片都在 blog.css 里，这里只管正文和独立页外壳
    ============================================================ */
-
-@font-face {
-    font-family: deyihei;
-    src: url(assets/fonts/SmileySans-Oblique.ttf) format("truetype");
-    font-display: swap;
-}
 
 /* ---------- 正文 ---------- */
 .post-body {
-    color: rgba(255, 255, 255, .85);
-    font-family: Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+    color: var(--text);
+    font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.85;
     letter-spacing: .01em;
@@ -31,30 +27,36 @@
 
 .post-body h1 {
     margin: 0 0 .35em;
-    font-family: deyihei, "Songti SC", serif;
+    font-family: var(--font-title);
     font-size: 1.85rem;
     line-height: 1.35;
     font-weight: 400;
     letter-spacing: .01em;
-    color: #fff;
+    color: var(--text);
 }
 
 .post-body h2 {
     margin: 2em 0 .7em;
     padding-bottom: .35em;
-    border-bottom: 1px solid rgba(255, 255, 255, .1);
-    font-family: deyihei, "Songti SC", serif;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-title);
     font-size: 1.25rem;
     line-height: 1.5;
     font-weight: 400;
-    color: #fff;
+    color: var(--text);
 }
 
 .post-body h3 {
     margin: 1.6em 0 .6em;
     font-size: 1rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--text);
+}
+
+/* 目录跳转时给粘性顶栏留出空位 */
+.post-body h2,
+.post-body h3 {
+    scroll-margin-top: 96px;
 }
 
 .post-body p {
@@ -64,38 +66,38 @@
 /* 文章开头那行「日期 · 分类」 */
 .post-body .post-meta {
     margin: 0 0 1.6em;
+    color: var(--text-3);
     font-size: .78rem;
     letter-spacing: .04em;
-    color: rgba(255, 255, 255, .42);
 }
 
 .post-body .post-lead {
     margin: 0 0 1.6em;
     padding: 1em 1.1em;
-    border-left: 3px solid #f6c453;
-    border-radius: 0 8px 8px 0;
-    background: rgba(246, 196, 83, .07);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: rgba(var(--accent-rgb), .07);
+    color: var(--text-2);
     font-size: .95rem;
-    color: rgba(255, 255, 255, .72);
 }
 
 .post-body a {
-    color: #f6c453;
+    color: var(--accent);
     text-decoration: none;
-    border-bottom: 1px solid rgba(246, 196, 83, .35);
+    border-bottom: 1px solid rgba(var(--accent-rgb), .35);
 }
 
 .post-body a:hover {
-    border-bottom-color: #f6c453;
+    border-bottom-color: var(--accent);
 }
 
 .post-body strong {
-    color: #fff;
+    color: var(--text);
     font-weight: 700;
 }
 
 .post-body em {
-    color: rgba(255, 255, 255, .92);
+    color: var(--text-2);
 }
 
 .post-body ul,
@@ -109,14 +111,14 @@
 }
 
 .post-body li::marker {
-    color: rgba(246, 196, 83, .75);
+    color: rgba(var(--accent-rgb), .75);
 }
 
 .post-body blockquote {
     margin: 1.3em 0;
     padding: .2em 0 .2em 1em;
-    border-left: 3px solid rgba(246, 196, 83, .8);
-    color: rgba(255, 255, 255, .68);
+    border-left: 3px solid rgba(var(--accent-rgb), .6);
+    color: var(--text-2);
 }
 
 .post-body blockquote p:last-child {
@@ -126,19 +128,19 @@
 .post-body code {
     padding: .12em .4em;
     border-radius: 4px;
-    background: rgba(255, 255, 255, .09);
-    font-family: "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
+    background: rgba(60, 50, 90, .07);
+    color: #b3541e;
+    font-family: var(--font-mono);
     font-size: .86em;
-    color: #f7d79a;
 }
 
 .post-body pre {
     margin: 1.3em 0;
     padding: 14px 16px;
     overflow-x: auto;
-    border: 1px solid rgba(255, 255, 255, .09);
-    border-radius: 10px;
-    background: #0d121c;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(245, 243, 248, .9);
     font-size: .82rem;
     line-height: 1.7;
 }
@@ -146,7 +148,7 @@
 .post-body pre code {
     padding: 0;
     background: none;
-    color: rgba(255, 255, 255, .82);
+    color: var(--text);
     font-size: inherit;
 }
 
@@ -155,7 +157,7 @@
     max-width: 100%;
     height: auto;
     margin: 1.4em auto;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 }
 
 .post-body figure {
@@ -164,16 +166,16 @@
 
 .post-body figcaption {
     margin-top: .6em;
-    text-align: center;
+    color: var(--text-3);
     font-size: .76rem;
-    color: rgba(255, 255, 255, .42);
+    text-align: center;
 }
 
 .post-body hr {
     height: 0;
     margin: 2em 0;
     border: 0;
-    border-top: 1px solid rgba(255, 255, 255, .1);
+    border-top: 1px solid var(--line);
 }
 
 .post-body table {
@@ -186,13 +188,13 @@
 .post-body th,
 .post-body td {
     padding: .55em .7em;
-    border: 1px solid rgba(255, 255, 255, .12);
+    border: 1px solid var(--line);
     text-align: left;
 }
 
 .post-body th {
-    background: rgba(255, 255, 255, .05);
-    color: #fff;
+    background: rgba(60, 50, 90, .05);
+    color: var(--text);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -201,38 +203,57 @@
 .post-body .formula {
     margin: 1.3em 0;
     padding: .3em 0;
-    text-align: center;
+    color: var(--text);
     font-family: Georgia, "Songti SC", serif;
     font-size: 1.02rem;
-    color: #fff;
+    text-align: center;
 }
 
 /* 文末的注 / 小结 */
 .post-body .post-note {
     margin: 1.6em 0 0;
     padding-top: .9em;
-    border-top: 1px dashed rgba(255, 255, 255, .14);
+    border-top: 1px dashed var(--line);
+    color: var(--text-3);
     font-size: .8rem;
-    color: rgba(255, 255, 255, .45);
+}
+
+/* 载入中 / 载入失败 */
+.post-body .post-loading {
+    color: var(--text-3);
+}
+
+.post-fallback {
+    max-width: var(--reader);
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--card-solid);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-2);
+    font-size: .88rem;
+}
+
+.post-open-link {
+    color: var(--accent);
 }
 
 /* ---------- 独立打开时（posts/<文件夹>/<文章>.html）的整页外壳 ---------- */
 body.post-page {
-    margin: 0;
-    min-height: 100vh;
-    background-color: #0b1020;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
-    background-size: 32px 32px;
-    color: #fff;
-    -webkit-font-smoothing: antialiased;
+    padding: 0 20px;
 }
 
 .post-page .post-wrap {
-    max-width: 40rem;
+    max-width: var(--reader);
     margin: 0 auto;
-    padding: 56px 20px 80px;
+    padding: clamp(20px, 4vw, 48px);
+    background: var(--card-solid);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.post-page .post-wrap {
+    margin-top: 64px;
 }
 
 .post-page-back {
@@ -242,24 +263,28 @@ body.post-page {
     z-index: 2;
     display: inline-flex;
     align-items: center;
-    height: 30px;
+    height: 32px;
     padding: 0 14px;
-    border-radius: 15px;
-    background: #1c1c1c;
-    color: #f6c453;
-    font-family: deyihei, system-ui, sans-serif;
-    font-size: .78rem;
+    border-radius: var(--radius-pill);
+    background: var(--card-solid);
+    box-shadow: var(--shadow-sm);
+    color: var(--accent);
+    font-family: var(--font-title);
+    font-size: .8rem;
     text-decoration: none;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 
 .post-page-back:hover {
-    background: #2b2b2b;
+    background: #fff;
 }
 
 @media (max-width: 40rem) {
+    body.post-page {
+        padding: 0 12px;
+    }
+
     .post-page .post-wrap {
-        padding: 52px 16px 64px;
+        margin-top: 56px;
     }
 
     .post-body h1 {
