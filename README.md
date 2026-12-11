@@ -11,6 +11,7 @@
 ├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
 ├── article.css                # 文章正文排版（站内阅读视图和 posts/ 里的独立文章页共用）
 ├── tool-common.js             # 工具页共用的复制到剪贴板 / toast
+├── tool-theme.css             # 工具页共用样式：@import blog.css，给出顶栏、玻璃卡片、按钮、输入框
 ├── tool_answerbook.html       # 答案之书
 ├── tool_palette.html          # 配色生成器
 ├── tool_ruler.html            # 屏幕尺子

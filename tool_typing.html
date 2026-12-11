@@ -5,89 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>打字测速</title>
+    <link href="tool-theme.css" rel="stylesheet" />
     <style>
-        @font-face {
-            font-family: deyihei;
-            src: url(assets/fonts/SmileySans-Oblique.ttf);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        /* 顶栏、面板、按钮、提示条这些公共部分在 tool-theme.css 里，这里只写这个工具特有的规则 */
 
         :root {
-            --bg: #0b1020;
-            --panel: #151b26;
-            --line: #2a3242;
-            --text: #ffffff;
-            --muted: rgba(255, 255, 255, .62);
-            --accent: #f6c453;
-            --wrong: #ff7b72;
-        }
-
-        body {
-            min-height: 100vh;
-            padding: 96px 20px 40px;
-            background-color: var(--bg);
-            background-image:
-                linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
-            background-size: 32px 32px;
-            color: var(--text);
-            font-family: deyihei, Helvetica, sans-serif;
-        }
-
-        .top {
-            position: fixed;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(760px, calc(100% - 32px));
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 16px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 32px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
-        }
-
-        .top h1 {
-            font-size: 1.15rem;
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            height: 30px;
-            padding: 0 14px;
-            border-radius: 15px;
-            background: #1c1c1c;
-            color: var(--accent);
-            font-size: .8rem;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color .2s ease, transform .2s ease;
-        }
-
-        .back-link:hover {
-            background: #2b2b2b;
-            transform: translateY(-1px);
-        }
-
-        main {
-            width: min(760px, 100%);
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            --wrong: #c2410c;
         }
 
         .stats {
@@ -96,22 +19,15 @@
             gap: 10px;
         }
 
-        .stat {
-            padding: 12px 14px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-        }
-
         .stat .k {
             display: block;
-            font-size: .72rem;
-            color: var(--muted);
             margin-bottom: 4px;
+            color: var(--muted);
+            font-size: .72rem;
         }
 
         .stat b {
-            font-family: ui-monospace, Consolas, monospace;
+            font-family: var(--font-mono);
             font-size: 1.15rem;
             font-weight: normal;
             color: var(--accent);
@@ -120,24 +36,20 @@
         /* 打字纸面 */
         .paper {
             position: relative;
-            padding: 20px 22px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
             cursor: text;
         }
 
         .paper:focus-within {
-            border-color: rgba(246, 196, 83, .45);
+            border-color: rgba(var(--accent-rgb), .45);
         }
 
         .target {
-            font-family: ui-monospace, Consolas, monospace;
+            font-family: var(--font-mono);
             font-size: 1.1rem;
             line-height: 2;
             letter-spacing: .3px;
             word-break: break-all;
-            color: rgba(255, 255, 255, .35);
+            color: var(--text-3);
             transition: color .15s ease;
         }
 
@@ -147,7 +59,7 @@
 
         .target .ch.bad {
             color: var(--wrong);
-            background: rgba(255, 123, 114, .16);
+            background: rgba(194, 65, 12, .12);
             border-radius: 3px;
         }
 
@@ -173,8 +85,8 @@
 
         .hint {
             margin-top: 12px;
-            font-size: .78rem;
             color: var(--muted);
+            font-size: .78rem;
         }
 
         .actions {
@@ -182,65 +94,7 @@
             gap: 10px;
         }
 
-        .btn {
-            height: 40px;
-            padding: 0 16px;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            background: rgba(255, 255, 255, .06);
-            color: var(--text);
-            font-family: inherit;
-            font-size: .85rem;
-            cursor: pointer;
-            transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
-        }
-
-        .btn:hover {
-            background: rgba(246, 196, 83, .14);
-            border-color: rgba(246, 196, 83, .45);
-        }
-
-        .btn:active {
-            transform: scale(.97);
-        }
-
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 24px;
-            transform: translate(-50%, 12px);
-            padding: 9px 18px;
-            border-radius: 18px;
-            background: var(--accent);
-            color: #1a1206;
-            font-size: .82rem;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .25s ease, transform .25s ease;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* 被 test.html 用 iframe 嵌进来时：外面已经有导航和网格了，
-           这里去掉自己的底色，避免背景叠成重影 */
-        body.embed {
-            padding-top: 20px;
-            background-color: transparent;
-            background-image: none;
-        }
-
-        body.embed .top {
-            display: none;
-        }
-
         @media (max-width: 40rem) {
-            body {
-                padding-top: 88px;
-            }
-
             .stats {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -256,7 +110,7 @@
 <body>
     <div class="top">
         <h1>打字测速</h1>
-        <a class="back-link" href="index.html">← 返回</a>
+        <a class="back-link" href="index.html#/tools">← 返回</a>
     </div>
 
     <main>

@@ -156,7 +156,7 @@
     font-size: 1rem;
 }
 
-/* 打字机光标：打完（is-done）就收掉 */
+/* 打字机光标：来回打字期间一直亮着 */
 .intro-sign::after {
     content: "";
     display: inline-block;
@@ -166,10 +166,6 @@
     background: var(--accent);
     vertical-align: -.15em;
     animation: intro-blink 1s steps(1) infinite;
-}
-
-.intro-sign.is-done::after {
-    display: none;
 }
 
 .intro-now {

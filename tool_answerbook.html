@@ -5,26 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>答案之书</title>
+    <link href="tool-theme.css" rel="stylesheet" />
     <style>
-        /* 字体声明必须写在最前 */
-        @font-face {
-            font-family: deyihei;
-            src: url(assets/fonts/SmileySans-Oblique.ttf);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        /* 页面底色跟主站一致 */
+        /* 整屏是一张画，所以不要公共样式里的留白；背景图层也被画盖住了，直接关掉 */
         body {
-            margin: 0;
-            min-height: 100vh;
-            background-color: #0b1020;
-            font-family: deyihei, Helvetica, sans-serif;
+            padding: 0;
             overflow: hidden;
+        }
+
+        body::before,
+        body::after {
+            display: none;
         }
 
         /* ===== 画布：直接铺满整个视口，不再是一个居中的小卡片 ===== */
@@ -79,6 +70,7 @@
             left: 32px;
             width: 300px;
             color: #ffffff;
+            font-family: var(--font-title);
             font-size: 16px;
             line-height: 26px;
             text-wrap: balance;      /* 两行时把字数分匀，避免末行只剩「暗示。」孤零零 */
@@ -98,20 +90,23 @@
             transform: translateX(-50%);
             height: 32px;
             padding: 0 20px;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, .3);
             border-radius: 16px;
-            background: #1C1C1C;
-            color: #F9DBB3;
-            font-family: inherit;
+            background: rgba(255, 255, 255, .14);
+            color: #ffffff;
+            font-family: var(--font-title);
             font-size: 14px;
             letter-spacing: 1px;
             white-space: nowrap;
             cursor: pointer;
-            transition: opacity .3s ease, background-color .2s ease, transform .2s ease;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            transition: opacity .3s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
         }
 
         .ask-btn:hover {
-            background: #2b2b2b;
+            border-color: var(--accent);
+            background: var(--accent);
             transform: translateX(-50%) scale(1.04);
         }
 
@@ -119,7 +114,8 @@
             transform: translateX(-50%) scale(.97);
         }
 
-        /* ===== 返回键：画布右上角，避开左侧答案区（答案右边缘 x=332） ===== */        .back-link {
+        /* ===== 返回键：画布右上角，避开左侧答案区（答案右边缘 x=332） ===== */
+        .back-link {
             position: absolute;
             top: 16px;
             right: 16px;
@@ -128,20 +124,23 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            border: 1px solid rgba(255, 255, 255, .3);
             border-radius: 16px;
-            background: rgba(28, 28, 28, .78);
-            color: #F9DBB3;
-            font-family: inherit;
+            background: rgba(255, 255, 255, .14);
+            color: #ffffff;
+            font-family: var(--font-title);
             font-size: 13px;
             letter-spacing: 1px;
             text-decoration: none;
             white-space: nowrap;
-            backdrop-filter: blur(4px);
-            transition: background-color .2s ease, transform .2s ease;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
         }
 
         .back-link:hover {
-            background: #2b2b2b;
+            border-color: var(--accent);
+            background: var(--accent);
             transform: translateY(-1px);
         }
 
@@ -168,8 +167,8 @@
 
 <body>
     <div class="canvas" id="canvas">
-            <!-- 返回键：回到 test.html 首页 -->
-            <a class="back-link" href="index.html" aria-label="返回首页">
+            <!-- 返回键：回到站点的「工具」页 -->
+            <a class="back-link" href="index.html#/tools" aria-label="返回工具页">
                 <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path fill="currentColor"
                         d="M6.6 3 1.5 8l5.2 5 1.4-1.4L4 8.6h10.5V6.9H4l3.9-3.8L6.6 3Z" />

@@ -1,0 +1,181 @@
+/* ============================================================
+   工具页共用：和站点同一套浅色玻璃风格
+   页面里先链这一份（它 @import blog.css 拿 token、背景图层和 .toast），
+   再写页面自己的 <style>，所以页面里的规则可以覆盖这里的公共部分
+   ============================================================ */
+@import url(blog.css);
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --panel: var(--card);
+    --muted: var(--text-2);
+}
+
+body {
+    padding: 96px 20px 64px;
+}
+
+/* ---------- 顶部标题条：和站点顶栏一样是玻璃胶囊 ---------- */
+.top {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: min(760px, calc(100% - 32px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+}
+
+.top h1 {
+    font-family: var(--font-title);
+    font-size: 1.15rem;
+    font-weight: normal;
+    letter-spacing: .02em;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--accent-rgb), .1);
+    color: var(--accent);
+    font-size: .8rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.back-link:hover {
+    background: rgba(var(--accent-rgb), .18);
+    transform: translateY(-1px);
+}
+
+main {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ---------- 面板、数据卡、打字纸面：玻璃卡片 ---------- */
+.panel,
+.stat,
+.paper {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+}
+
+.panel {
+    padding: 16px;
+}
+
+.stat {
+    padding: 12px 14px;
+}
+
+.paper {
+    padding: 20px 22px;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.panel-head strong {
+    color: var(--text);
+    font-weight: normal;
+}
+
+/* ---------- 按钮和输入框 ---------- */
+.btn {
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .6);
+    color: var(--text);
+    font-family: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+}
+
+.btn:hover {
+    border-color: rgba(var(--accent-rgb), .45);
+    background: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
+}
+
+.btn:active {
+    transform: scale(.97);
+}
+
+input[type="text"],
+input[type="number"] {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .6);
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus {
+    border-color: var(--accent);
+}
+
+/* ---------- 被旧站 iframe 嵌进来时：收掉标题栏和背景图层 ---------- */
+body.embed {
+    padding-top: 20px;
+}
+
+body.embed::before,
+body.embed::after {
+    display: none;
+}
+
+body.embed .top {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    body {
+        padding-top: 88px;
+    }
+
+    .top h1 {
+        font-size: .95rem;
+    }
+}

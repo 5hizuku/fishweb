@@ -621,24 +621,43 @@
         return "晚上好";
     }
 
-    // 签名先写在 HTML 里（无 JS 也能读），这里只是接管成逐字打出来的效果
+    // 签名先写在 HTML 里（无 JS 也能读），这里接管成来回打字：打出来 → 停一下 → 删掉 → 再打
     function typeSign() {
         if (!introSign || introTyped) return;
         introTyped = true;
         if (reduceMotion.matches) return;
 
         const text = introSign.textContent;
+        const TYPE_MS = 55;
+        const DELETE_MS = 28;
+        const HOLD_MS = 1600;
+
         let i = 0;
+        let deleting = false;
 
         introSign.textContent = "";
-        const timer = setInterval(() => {
+
+        const step = () => {
+            if (deleting) {
+                i -= 1;
+                introSign.textContent = text.slice(0, i);
+
+                if (i > 0) return setTimeout(step, DELETE_MS);
+
+                deleting = false;
+                return setTimeout(step, HOLD_MS);
+            }
+
             i += 1;
             introSign.textContent = text.slice(0, i);
-            if (i >= text.length) {
-                clearInterval(timer);
-                introSign.classList.add("is-done");
-            }
-        }, 55);
+
+            if (i < text.length) return setTimeout(step, TYPE_MS);
+
+            deleting = true;
+            return setTimeout(step, HOLD_MS);
+        };
+
+        setTimeout(step, TYPE_MS);
     }
 
     function daysOnline() {

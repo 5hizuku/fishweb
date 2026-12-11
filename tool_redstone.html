@@ -5,112 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>红石时钟计算器</title>
+    <link href="tool-theme.css" rel="stylesheet" />
     <style>
-        @font-face {
-            font-family: deyihei;
-            src: url(assets/fonts/SmileySans-Oblique.ttf);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        /* 顶栏、面板、按钮、提示条这些公共部分在 tool-theme.css 里，这里只写这个工具特有的规则 */
 
         :root {
-            --bg: #0b1020;
-            --panel: #151b26;
-            --line: #2a3242;
-            --text: #ffffff;
-            --muted: rgba(255, 255, 255, .6);
-            --accent: #f6c453;
             --mono: ui-monospace, Consolas, "Courier New", monospace;
-        }
-
-        body {
-            min-height: 100vh;
-            padding: 96px 20px 64px;
-            background-color: var(--bg);
-            background-image:
-                linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
-            background-size: 32px 32px;
-            color: var(--text);
-            font-family: deyihei, Helvetica, sans-serif;
-        }
-
-        /* ---------- 顶部标题 + 返回 ---------- */
-        .top {
-            position: fixed;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(760px, calc(100% - 32px));
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 16px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 32px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
-            z-index: 3;
-        }
-
-        .top h1 {
-            font-size: 1.15rem;
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            height: 30px;
-            padding: 0 14px;
-            border-radius: 15px;
-            background: #1c1c1c;
-            color: var(--accent);
-            font-size: .8rem;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color .2s ease, transform .2s ease;
-        }
-
-        .back-link:hover {
-            background: #2b2b2b;
-            transform: translateY(-1px);
-        }
-
-        main {
-            width: min(760px, 100%);
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .panel {
-            padding: 16px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-        }
-
-        .panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 12px;
-            font-size: .9rem;
-            color: var(--muted);
-        }
-
-        .panel-head strong {
-            font-weight: normal;
-            color: var(--text);
         }
 
         /* ---------- 输入行 ---------- */
@@ -126,27 +26,15 @@
         }
 
         .row .label {
-            font-size: .82rem;
             color: var(--muted);
+            font-size: .82rem;
             white-space: nowrap;
         }
 
         input[type="number"] {
             width: 120px;
-            height: 40px;
-            padding: 0 12px;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            background: rgba(255, 255, 255, .05);
-            color: var(--text);
             font-family: var(--mono);
             font-size: 1rem;
-            outline: none;
-            transition: border-color .2s ease;
-        }
-
-        input[type="number"]:focus {
-            border-color: var(--accent);
         }
 
         /* 分段按钮：秒 / 游戏刻，8 刻 / 16 刻 */
@@ -155,7 +43,7 @@
             padding: 3px;
             border: 1px solid var(--line);
             border-radius: 11px;
-            background: rgba(255, 255, 255, .04);
+            background: rgba(255, 255, 255, .55);
         }
 
         .seg-btn {
@@ -172,7 +60,7 @@
         }
 
         .seg-btn.on {
-            background: rgba(246, 196, 83, .16);
+            background: rgba(var(--accent-rgb), .16);
             color: var(--accent);
         }
 
@@ -188,7 +76,7 @@
             padding: 0 12px;
             border: 1px solid var(--line);
             border-radius: 15px;
-            background: rgba(255, 255, 255, .05);
+            background: rgba(255, 255, 255, .6);
             color: var(--text);
             font-family: var(--mono);
             font-size: .78rem;
@@ -197,8 +85,8 @@
         }
 
         .chip:hover {
-            border-color: rgba(246, 196, 83, .5);
-            background: rgba(246, 196, 83, .12);
+            border-color: rgba(var(--accent-rgb), .5);
+            background: rgba(var(--accent-rgb), .12);
         }
 
         .chip:active {
@@ -209,9 +97,9 @@
         .result {
             margin-top: 16px;
             padding: 14px;
-            background: #0d121c;
+            background: rgba(255, 255, 255, .55);
             border: 1px solid var(--line);
-            border-radius: 12px;
+            border-radius: var(--radius-sm);
         }
 
         .big {
@@ -229,8 +117,8 @@
         }
 
         .big .unit {
-            font-size: .82rem;
             color: var(--muted);
+            font-size: .82rem;
         }
 
         .kv {
@@ -242,35 +130,35 @@
         }
 
         .kv span b {
-            font-weight: normal;
             font-family: var(--mono);
+            font-weight: normal;
             color: var(--text);
         }
 
         .kv span i {
-            font-style: normal;
-            color: var(--muted);
             margin-right: 6px;
+            color: var(--muted);
+            font-style: normal;
         }
 
         .plan {
             margin-top: 12px;
+            color: var(--text);
             font-size: .86rem;
             line-height: 1.7;
-            color: var(--text);
         }
 
         .plan em {
-            font-style: normal;
             font-family: var(--mono);
+            font-style: normal;
             color: var(--accent);
         }
 
         .calc {
             margin-top: 10px;
+            color: var(--text-2);
             font-family: var(--mono);
             font-size: .8rem;
-            color: #9fb2c9;
             word-break: break-all;
         }
 
@@ -279,10 +167,10 @@
             display: none;
             margin-top: 12px;
             padding: 10px 12px;
-            border: 1px solid rgba(246, 196, 83, .45);
+            border: 1px solid rgba(var(--accent-rgb), .45);
             border-left: 3px solid var(--accent);
             border-radius: 8px;
-            background: rgba(246, 196, 83, .08);
+            background: rgba(var(--accent-rgb), .08);
             font-size: .82rem;
             line-height: 1.75;
         }
@@ -298,9 +186,9 @@
         /* 说明区 */
         .note p {
             margin: 0 0 8px;
+            color: var(--muted);
             font-size: .84rem;
             line-height: 1.8;
-            color: var(--muted);
         }
 
         .note p:last-child {
@@ -309,46 +197,10 @@
 
         .note code {
             font-family: var(--mono);
-            color: #cfe1ff;
-        }
-
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 28px;
-            transform: translate(-50%, 12px);
-            padding: 9px 18px;
-            border-radius: 18px;
-            background: var(--accent);
-            color: #1a1206;
-            font-size: .82rem;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .25s ease, transform .25s ease;
-            z-index: 4;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* 被主站 iframe 嵌进来：收掉自己的底色和标题栏 */
-        body.embed {
-            padding-top: 20px;
-            background-color: transparent;
-            background-image: none;
-        }
-
-        body.embed .top {
-            display: none;
+            color: var(--accent);
         }
 
         @media (max-width: 40rem) {
-            body {
-                padding-top: 88px;
-            }
-
             .big .num {
                 font-size: 1.7rem;
             }
@@ -359,7 +211,7 @@
 <body>
     <div class="top">
         <h1>红石时钟计算器</h1>
-        <a class="back-link" href="index.html">← 返回</a>
+        <a class="back-link" href="index.html#/tools">← 返回</a>
     </div>
 
     <main>
