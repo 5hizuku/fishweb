@@ -470,6 +470,7 @@ body[data-view="home"]::after {
 .dl-actions {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -486,6 +487,63 @@ body[data-view="home"]::after {
     background: rgba(60, 50, 90, .07);
     font-family: var(--font-mono);
     font-size: .86em;
+}
+
+/* ---------- 文件夹分组：点标题展开 / 收起 ---------- */
+.dl-group {
+    border-top: 1px solid var(--line);
+}
+
+.dl-group:first-child {
+    border-top: 0;
+}
+
+.dl-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font-family: var(--font-title);
+    font-size: .95rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dl-group-head:hover {
+    color: var(--accent);
+}
+
+.dl-group-caret {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    transform: rotate(90deg);
+    transition: transform .2s;
+}
+
+.dl-group.is-closed .dl-group-caret {
+    transform: none;
+}
+
+.dl-group-count {
+    margin-left: auto;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: .78rem;
+}
+
+.dl-group-body {
+    margin: 0 0 6px;
+    padding: 0 0 0 22px;
+    list-style: none;
+}
+
+.dl-group.is-closed .dl-group-body {
+    display: none;
 }
 
 /* ---------- 友链 / 工具 / 关于 ---------- */

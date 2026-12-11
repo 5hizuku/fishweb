@@ -130,10 +130,10 @@
         return [item.desc, item.size, item.date].filter(Boolean).join(" · ");
     }
 
-    // 搜索时文件名和说明一起匹配，省得记不住文件名
+    // 搜索时文件名、说明和所在文件夹一起匹配，省得记不住文件名
     function matched(item, keyword) {
         if (!keyword) return true;
-        return (item.name + " " + (item.desc || "")).toLowerCase().includes(keyword.toLowerCase());
+        return (item.name + " " + (item.desc || "") + " " + folderOf(item)).toLowerCase().includes(keyword.toLowerCase());
     }
 
     function escapeHtml(text) {
@@ -144,6 +144,117 @@
             '"': "&quot;",
             "'": "&#39;"
         }[ch]));
+    }
+
+    // files/ 下的子文件夹：path 形如 files/分类/文件名，根目录的文件没有中间那段
+    function folderOf(item) {
+        const parts = String(item.path || "").split("/");
+        return parts.length > 2 ? parts.slice(1, -1).join("/") : "";
+    }
+
+    const CARET_SVG =
+        '<svg class="dl-group-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+
+    function fileRow(item) {
+        const li = document.createElement("li");
+        li.className = "dl-item";
+
+        const icon = document.createElement("span");
+        icon.className = "dl-icon";
+        icon.innerHTML = FILE_SVG;
+
+        const meta = document.createElement("div");
+        meta.className = "dl-meta";
+
+        const nameLink = document.createElement("a");
+        nameLink.className = "dl-name";
+        nameLink.href = item.path;
+        nameLink.setAttribute("download", item.name);
+        nameLink.title = item.name;
+        nameLink.textContent = item.name;
+
+        const sub = document.createElement("span");
+        sub.className = "dl-sub";
+        sub.textContent = subtitleOf(item) || "—";
+
+        meta.appendChild(nameLink);
+        meta.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "dl-actions";
+
+        // 蓝奏云链接在后台填；填了才显示，走它下载比直连 GitHub 快得多
+        if (item.lanzou) {
+            const fastBtn = document.createElement("a");
+            fastBtn.className = "btn fast";
+            fastBtn.href = item.lanzou;
+            fastBtn.target = "_blank";
+            fastBtn.rel = "noopener";
+            fastBtn.title = "走蓝奏云下载，速度快很多";
+            fastBtn.textContent = "蓝奏云";
+            actions.appendChild(fastBtn);
+        }
+
+        // 打开就是直接用：演示页面能在新标签页里交互，不用先存到本地
+        const openBtn = document.createElement("a");
+        openBtn.className = "btn";
+        openBtn.href = item.path;
+        openBtn.target = "_blank";
+        openBtn.rel = "noopener";
+        openBtn.textContent = "打开";
+
+        const linkBtn = document.createElement("button");
+        linkBtn.className = "btn";
+        linkBtn.type = "button";
+        linkBtn.textContent = "复制链接";
+        linkBtn.addEventListener("click", async () => {
+            const ok = await copyToClipboard(absoluteLink(item.path));
+            showToast(ok ? "链接已复制" : "复制失败，请手动选中链接", !ok);
+        });
+
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "btn";
+        dlBtn.href = item.path;
+        dlBtn.setAttribute("download", item.name);
+        dlBtn.textContent = "下载";
+
+        actions.appendChild(openBtn);
+        actions.appendChild(linkBtn);
+        actions.appendChild(dlBtn);
+
+        li.appendChild(icon);
+        li.appendChild(meta);
+        li.appendChild(actions);
+
+        return li;
+    }
+
+    function folderGroup(name, items) {
+        const group = document.createElement("li");
+        group.className = "dl-group";
+
+        const head = document.createElement("button");
+        head.className = "dl-group-head";
+        head.type = "button";
+        head.setAttribute("aria-expanded", "true");
+        head.innerHTML = CARET_SVG + '<span class="dl-group-name"></span><span class="dl-group-count"></span>';
+        head.querySelector(".dl-group-name").textContent = name;
+        head.querySelector(".dl-group-count").textContent = items.length + " 个文件";
+
+        const body = document.createElement("ul");
+        body.className = "dl-group-body";
+        items.forEach((item) => body.appendChild(fileRow(item)));
+
+        head.addEventListener("click", () => {
+            const open = head.getAttribute("aria-expanded") !== "true";
+            head.setAttribute("aria-expanded", String(open));
+            group.classList.toggle("is-closed", !open);
+        });
+
+        group.appendChild(head);
+        group.appendChild(body);
+
+        return group;
     }
 
     function renderFileList() {
@@ -168,69 +279,20 @@
             return;
         }
 
+        const folders = new Map();
+
         shown.forEach((item) => {
-            const li = document.createElement("li");
-            li.className = "dl-item";
-
-            const icon = document.createElement("span");
-            icon.className = "dl-icon";
-            icon.innerHTML = FILE_SVG;
-
-            const meta = document.createElement("div");
-            meta.className = "dl-meta";
-
-            const nameLink = document.createElement("a");
-            nameLink.className = "dl-name";
-            nameLink.href = item.path;
-            nameLink.setAttribute("download", item.name);
-            nameLink.title = item.name;
-            nameLink.textContent = item.name;
-
-            const sub = document.createElement("span");
-            sub.className = "dl-sub";
-            sub.textContent = subtitleOf(item) || "—";
-
-            meta.appendChild(nameLink);
-            meta.appendChild(sub);
-
-            const actions = document.createElement("div");
-            actions.className = "dl-actions";
-
-            // 蓝奏云链接在后台填；填了才显示，走它下载比直连 GitHub 快得多
-            if (item.lanzou) {
-                const fastBtn = document.createElement("a");
-                fastBtn.className = "btn fast";
-                fastBtn.href = item.lanzou;
-                fastBtn.target = "_blank";
-                fastBtn.rel = "noopener";
-                fastBtn.title = "走蓝奏云下载，速度快很多";
-                fastBtn.textContent = "蓝奏云";
-                actions.appendChild(fastBtn);
+            const folder = folderOf(item);
+            if (!folder) {
+                dlList.appendChild(fileRow(item));
+                return;
             }
 
-            const linkBtn = document.createElement("button");
-            linkBtn.className = "btn";
-            linkBtn.type = "button";
-            linkBtn.textContent = "复制链接";
-            linkBtn.addEventListener("click", async () => {
-                const ok = await copyToClipboard(absoluteLink(item.path));
-                showToast(ok ? "链接已复制" : "复制失败，请手动选中链接", !ok);
-            });
-
-            const dlBtn = document.createElement("a");
-            dlBtn.className = "btn";
-            dlBtn.href = item.path;
-            dlBtn.setAttribute("download", item.name);
-            dlBtn.textContent = "下载";
-
-            actions.appendChild(linkBtn);
-            actions.appendChild(dlBtn);
-
-            li.appendChild(icon);
-            li.appendChild(meta);
-            li.appendChild(actions);
-            dlList.appendChild(li);
+            if (!folders.has(folder)) folders.set(folder, []);
+            folders.get(folder).push(item);
         });
+
+        folders.forEach((items, name) => dlList.appendChild(folderGroup(name, items)));
 
         dlCount.textContent = keyword
             ? shown.length + " / " + FILES.length
@@ -621,37 +683,45 @@
         return "晚上好";
     }
 
-    // 签名先写在 HTML 里（无 JS 也能读），这里接管成来回打字：打出来 → 停一下 → 删掉 → 再打
+    // 签名先写在 HTML 里（无 JS 也能读），这里接管成来回打字：
+    // 「前端初学者 · 在学 」只打一次，后面那截在这几个词之间轮换
+    const SIGN_PREFIX = "前端初学者 · 在学 ";
+    const SIGN_WORDS = ["HTML / CSS / JavaScript", "Minecraft储电", "数学"];
+
     function typeSign() {
         if (!introSign || introTyped) return;
         introTyped = true;
         if (reduceMotion.matches) return;
 
-        const text = introSign.textContent;
         const TYPE_MS = 55;
         const DELETE_MS = 28;
         const HOLD_MS = 1600;
 
-        let i = 0;
+        let word = 0;
+        let shown = 0;
         let deleting = false;
+        let target = SIGN_PREFIX + SIGN_WORDS[word];
 
         introSign.textContent = "";
 
         const step = () => {
             if (deleting) {
-                i -= 1;
-                introSign.textContent = text.slice(0, i);
+                shown -= 1;
+                introSign.textContent = target.slice(0, shown);
 
-                if (i > 0) return setTimeout(step, DELETE_MS);
+                // 删到前缀就停手，换下一个词
+                if (shown > SIGN_PREFIX.length) return setTimeout(step, DELETE_MS);
 
                 deleting = false;
+                word = (word + 1) % SIGN_WORDS.length;
+                target = SIGN_PREFIX + SIGN_WORDS[word];
                 return setTimeout(step, HOLD_MS);
             }
 
-            i += 1;
-            introSign.textContent = text.slice(0, i);
+            shown += 1;
+            introSign.textContent = target.slice(0, shown);
 
-            if (i < text.length) return setTimeout(step, TYPE_MS);
+            if (shown < target.length) return setTimeout(step, TYPE_MS);
 
             deleting = true;
             return setTimeout(step, HOLD_MS);
