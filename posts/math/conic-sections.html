@@ -179,6 +179,26 @@
             <p>p = 2，e = 1，|AB| = 2p/sin²θ = 4/(3/4) = 16/3。同一答案用普通弦长公式也能算，但要多写三四行。</p>
             <p>双曲线要小心：只有当 |cos θ| &lt; 1/e 时，直线才与同一支交于两点，上面三式才成立；否则直线穿过两支，r(θ+π) 会变号，需要改用以另一焦点为极点的方程。等号时直线平行于渐近线，只有一个交点，公式分母为 0，同样不能套。</p>
 
+                        <figure>
+                <svg viewBox="0 0 600 480" role="img" aria-label="以焦点为极点的极坐标焦点弦示意图"
+                    style="display:block;width:100%;max-width:520px;margin:0 auto">
+                    <ellipse cx="300" cy="240" rx="200" ry="160" fill="none" stroke="#c9860f" stroke-width="1.7" />
+                    <line x1="60" y1="240" x2="540" y2="240" stroke="currentColor" stroke-opacity=".16" stroke-dasharray="5 5" />
+                    <line x1="238.5" y1="87.7" x2="487.2" y2="296.4" stroke="#2b7bbf" stroke-width="1.5" />
+                    <line x1="420" y1="240" x2="280" y2="240" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" />
+                    <polygon points="292,234 280,240 292,246" fill="currentColor" fill-opacity=".45" />
+                    <path d="M 360 240 A 60 60 0 0 1 374 201.4" fill="none" stroke="currentColor" stroke-opacity=".35" />
+                    <circle cx="238.5" cy="87.7" r="3.4" fill="#c9860f" />
+                    <circle cx="487.2" cy="296.4" r="3.4" fill="#c9860f" />
+                    <circle cx="420" cy="240" r="3.2" fill="#2b7bbf" />
+                    <text x="220" y="80" font-size="13" fill="currentColor" fill-opacity=".7">A</text>
+                    <text x="496" y="316" font-size="13" fill="currentColor" fill-opacity=".7">B</text>
+                    <text x="427" y="262" font-size="13" fill="currentColor" fill-opacity=".7">F</text>
+                    <text x="366" y="224" font-size="12" fill="currentColor" fill-opacity=".6">θ</text>
+                    <text x="250" y="262" font-size="12" fill="currentColor" fill-opacity=".45">极轴</text>
+                </svg>
+                <figcaption>以焦点 F 为极点，极轴背离另一个焦点（图中 θ = 0 指向左顶点，此时 r = a + c）：r = ep/(1 − e cos θ)。弦 AB 两端极角相差 π，于是 r(θ) + r(θ+π) = 2ep/(1 − e²cos²θ)。</figcaption>
+            </figure>
             <h3>5. 仿射变换：面积、中点、共线的捷径</h3>
             <p>把椭圆 x²/a² + y²/b² = 1 看成单位圆经 (u,v) → (au,bv) 变来的。圆里好算的东西，乘上比例就是椭圆的答案。</p>
             <ul>
