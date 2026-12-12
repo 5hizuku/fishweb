@@ -1149,9 +1149,17 @@ body[data-view="home"]::after {
     }
 }
 
-/* ---------- 页尾 GitHub 按钮 ----------
+/* ---------- 页尾社交按钮 ----------
    From Uiverse.io by EcheverriaJesus - https://uiverse.io/EcheverriaJesus/kind-badger-70
    MIT License, Copyright (c) EcheverriaJesus (Jesus) */
+
+/* 多个按钮并排居中 */
+.socials {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
 .gh {
     position: relative;
     display: inline-flex;
@@ -1174,6 +1182,12 @@ body[data-view="home"]::after {
 .gh-link:focus-visible svg {
     transform: scale(1.25);
     stroke: var(--accent);
+}
+
+/* 哔哩哔哩按钮悬停用 B 站自己的粉色，和 GitHub 那个主色区分开 */
+.gh-bili .gh-link:hover svg,
+.gh-bili .gh-link:focus-visible svg {
+    stroke: #fb7299;
 }
 
 .gh-tip {
