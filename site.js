@@ -81,13 +81,14 @@
         });
     }
 
-    /* ---------- 文件页：仓库里的文件，点一下直接下载 ---------- */
+    /* ---------- 文件页：书架，一本比一本低，点一本抽出来风琴展开 ---------- */
     const dlList = $("dl-list");
     const dlCount = $("dl-count");
     const dlSearch = $("dl-search");
+    const dlStats = $("dl-stats");
 
-    const FILE_SVG =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+    let openBook = null; // 同一时间只展开一本
+    let faceSeq = 0;
 
     // 字节数格式化：跟着大小换单位，别让几个 G 的包显示成四位数 MB
     function formatSize(bytes) {
@@ -126,10 +127,6 @@
         }
     }
 
-    function subtitleOf(item) {
-        return [item.desc, item.size, item.date].filter(Boolean).join(" · ");
-    }
-
     // 搜索时文件名、说明和所在文件夹一起匹配，省得记不住文件名
     function matched(item, keyword) {
         if (!keyword) return true;
@@ -152,110 +149,172 @@
         return parts.length > 2 ? parts.slice(1, -1).join("/") : "";
     }
 
-    const CARET_SVG =
-        '<svg class="dl-group-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+    // 一层书架：文件夹名 + 一排书
+    function shelfOf(folder, items) {
+        const shelf = document.createElement("section");
+        shelf.className = "shelf";
 
-    function fileRow(item) {
-        const li = document.createElement("li");
-        li.className = "dl-item";
-        li.dataset.path = item.path;
+        const head = document.createElement("header");
+        head.className = "shelf-head";
 
-        const icon = document.createElement("span");
-        icon.className = "dl-icon";
-        icon.innerHTML = FILE_SVG;
+        const name = document.createElement("h3");
+        name.className = "shelf-name";
+        name.textContent = folder || "根目录";
 
-        const meta = document.createElement("div");
-        meta.className = "dl-meta";
+        const count = document.createElement("span");
+        count.className = "shelf-count";
+        count.textContent = items.length + " 个文件";
 
-        const nameLink = document.createElement("a");
-        nameLink.className = "dl-name";
-        nameLink.href = item.path;
-        nameLink.setAttribute("download", item.name);
-        nameLink.title = item.name;
-        nameLink.textContent = item.name;
+        head.appendChild(name);
+        head.appendChild(count);
 
-        const sub = document.createElement("span");
-        sub.className = "dl-sub";
-        sub.textContent = subtitleOf(item) || "—";
+        const books = document.createElement("ul");
+        books.className = "shelf-books";
 
-        meta.appendChild(nameLink);
-        meta.appendChild(sub);
+        items.forEach((item) => books.appendChild(bookOf(item)));
+
+        shelf.appendChild(head);
+        shelf.appendChild(books);
+
+        return shelf;
+    }
+
+    // 一本书：书脊是开关；封面收着的时候贴在书脊上，点一下转出来摊平成横向
+    function bookOf(item) {
+        const slot = document.createElement("li");
+        slot.className = "book-slot";
+
+        const book = document.createElement("div");
+        book.className = "book";
+
+        const spine = document.createElement("button");
+        spine.type = "button";
+        spine.className = "book-spine";
+        spine.textContent = item.name;
+        spine.setAttribute("aria-expanded", "false");
+
+        const face = document.createElement("div");
+        face.className = "book-face";
+        face.id = "book-face-" + faceSeq++;
+        spine.setAttribute("aria-controls", face.id);
+
+        book.appendChild(spine);
+        book.appendChild(face);
+        slot.appendChild(book);
+
+        spine.addEventListener("click", () => toggleBook(book, spine, face, item));
+
+        return slot;
+    }
+
+    function closeBook() {
+        if (!openBook) return;
+
+        openBook.book.classList.remove("is-out");
+        openBook.spine.setAttribute("aria-expanded", "false");
+        openBook = null;
+    }
+
+    // 点的是当前那本就收回去；点别的先收回前一本再转出新的
+    function toggleBook(book, spine, face, item) {
+        const same = openBook && openBook.book === book;
+        closeBook();
+        if (same) return;
+
+        face.textContent = "";
+        face.appendChild(faceBody(item));
+
+        book.classList.add("is-out");
+        spine.setAttribute("aria-expanded", "true");
+        openBook = { book, spine, face, item };
+    }
+
+    const ARROW_SVG =
+        '<svg stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20px"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linejoin="round" stroke-linecap="round"></path></svg>';
+
+    // Uiverse 按钮：文字拆成单字，悬停时上面那行滑走、下面那行逐字滑上来
+    function actionButton(label, href, extraClass) {
+        const el = document.createElement(href ? "a" : "button");
+        el.className = "book-btn" + (extraClass ? " " + extraClass : "");
+        if (href) el.href = href;
+        else el.type = "button";
+
+        ["book-btn-text", "book-btn-clone"].forEach((cls) => {
+            const row = document.createElement("div");
+            row.className = cls;
+            Array.from(label).forEach((ch) => {
+                const span = document.createElement("span");
+                span.textContent = ch;
+                row.appendChild(span);
+            });
+            el.appendChild(row);
+        });
+
+        el.insertAdjacentHTML("beforeend", ARROW_SVG);
+        return el;
+    }
+
+    function faceBody(item) {
+        const body = document.createDocumentFragment();
+
+        const head = document.createElement("div");
+        head.className = "book-head";
+
+        const title = document.createElement("p");
+        title.className = "book-title";
+        title.textContent = item.name;
+        head.appendChild(title);
+
+        const meta = [item.size, item.date].filter(Boolean).join(" · ");
+        if (meta) {
+            const metaEl = document.createElement("p");
+            metaEl.className = "book-meta";
+            metaEl.textContent = meta;
+            head.appendChild(metaEl);
+        }
+
+        body.appendChild(head);
+
+        if (item.desc) {
+            const desc = document.createElement("p");
+            desc.className = "book-desc";
+            desc.textContent = item.desc;
+            body.appendChild(desc);
+        }
 
         const actions = document.createElement("div");
         actions.className = "dl-actions";
 
         // 蓝奏云链接在后台填；填了才显示，走它下载比直连 GitHub 快得多
         if (item.lanzou) {
-            const fastBtn = document.createElement("a");
-            fastBtn.className = "btn fast";
-            fastBtn.href = item.lanzou;
+            const fastBtn = actionButton("蓝奏云", item.lanzou, "is-fast");
             fastBtn.target = "_blank";
             fastBtn.rel = "noopener";
             fastBtn.title = "走蓝奏云下载，速度快很多";
-            fastBtn.textContent = "蓝奏云";
             actions.appendChild(fastBtn);
         }
 
         // 打开就是直接用：演示页面能在新标签页里交互，不用先存到本地
-        const openBtn = document.createElement("a");
-        openBtn.className = "btn";
-        openBtn.href = item.path;
+        const openBtn = actionButton("打开", item.path);
         openBtn.target = "_blank";
         openBtn.rel = "noopener";
-        openBtn.textContent = "打开";
 
-        const linkBtn = document.createElement("button");
-        linkBtn.className = "btn";
-        linkBtn.type = "button";
-        linkBtn.textContent = "复制链接";
+        const linkBtn = actionButton("复制链接", "");
         linkBtn.addEventListener("click", async () => {
             const ok = await copyToClipboard(absoluteLink(item.path));
             showToast(ok ? "链接已复制" : "复制失败，请手动选中链接", !ok);
         });
 
-        const dlBtn = document.createElement("a");
-        dlBtn.className = "btn";
-        dlBtn.href = item.path;
+        const dlBtn = actionButton("下载", item.path);
         dlBtn.setAttribute("download", item.name);
-        dlBtn.textContent = "下载";
 
         actions.appendChild(openBtn);
         actions.appendChild(linkBtn);
         actions.appendChild(dlBtn);
 
-        li.appendChild(icon);
-        li.appendChild(meta);
-        li.appendChild(actions);
+        body.appendChild(actions);
 
-        return li;
-    }
-
-    function folderGroup(name, items) {
-        const group = document.createElement("li");
-        group.className = "dl-group";
-
-        const head = document.createElement("button");
-        head.className = "dl-group-head";
-        head.type = "button";
-        head.setAttribute("aria-expanded", "true");
-        head.innerHTML = CARET_SVG + '<span class="dl-group-name"></span><span class="dl-group-count"></span>';
-        head.querySelector(".dl-group-name").textContent = name;
-        head.querySelector(".dl-group-count").textContent = items.length + " 个文件";
-
-        const body = document.createElement("ul");
-        body.className = "dl-group-body";
-        items.forEach((item) => body.appendChild(fileRow(item)));
-
-        head.addEventListener("click", () => {
-            const open = head.getAttribute("aria-expanded") !== "true";
-            head.setAttribute("aria-expanded", String(open));
-            group.classList.toggle("is-closed", !open);
-        });
-
-        group.appendChild(head);
-        group.appendChild(body);
-
-        return group;
+        return body;
     }
 
     function renderFileList() {
@@ -264,18 +323,19 @@
         const keyword = (dlSearch.value || "").trim();
         const shown = FILES.filter((item) => matched(item, keyword));
 
-        dlList.innerHTML = "";
+        closeBook();
+        dlList.textContent = "";
 
         if (!FILES.length) {
             dlList.innerHTML =
-                '<li class="dl-empty">还没有文件。<br>把文件丢进仓库的 <code>files/</code> 目录，' +
-                '再在 <code>index.html</code> 的 <code>FILES</code> 里登记一行，就会出现在这里。</li>';
+                '<div class="dl-empty">还没有文件。<br>把文件丢进仓库的 <code>files/</code> 目录，' +
+                '再在 <code>index.html</code> 的 <code>FILES</code> 里登记一行，就会出现在这里。</div>';
             dlCount.textContent = "";
             return;
         }
 
         if (!shown.length) {
-            dlList.innerHTML = '<li class="dl-empty">没有匹配「' + escapeHtml(keyword) + "」的文件</li>";
+            dlList.innerHTML = '<div class="dl-empty">没有匹配「' + escapeHtml(keyword) + "」的文件</div>";
             dlCount.textContent = "0 / " + FILES.length;
             return;
         }
@@ -284,34 +344,54 @@
 
         shown.forEach((item) => {
             const folder = folderOf(item);
-            if (!folder) {
-                dlList.appendChild(fileRow(item));
-                return;
-            }
-
             if (!folders.has(folder)) folders.set(folder, []);
             folders.get(folder).push(item);
         });
 
-        folders.forEach((items, name) => dlList.appendChild(folderGroup(name, items)));
+        folders.forEach((items, folder) => dlList.appendChild(shelfOf(folder, items)));
 
         dlCount.textContent = keyword
             ? shown.length + " / " + FILES.length
             : "共 " + FILES.length + " 个文件";
     }
 
+    function renderStats() {
+        if (!dlStats) return;
+
+        const folders = new Set(FILES.map(folderOf).filter(Boolean));
+        const dates = FILES.map((item) => item.date).filter(Boolean).sort();
+
+        const rows = [
+            [FILES.length, "个文件"],
+            [folders.size, "个文件夹"]
+        ];
+        if (dates.length) rows.push([dates[dates.length - 1], "最近更新"]);
+
+        dlStats.textContent = "";
+        rows.forEach(([value, label]) => {
+            const li = document.createElement("li");
+            const n = document.createElement("span");
+            n.className = "dl-stat-n";
+            n.textContent = value;
+            li.appendChild(n);
+            li.appendChild(document.createTextNode(" " + label));
+            dlStats.appendChild(li);
+        });
+    }
+
     if (dlList) {
+        renderStats();
+
         if (dlSearch) dlSearch.addEventListener("input", renderFileList);
 
         renderFileList();
-        // 大小是异步问的，拿到之后只回填那一行的副标题；整表重画会把折叠的文件夹重新展开
-        Promise.all(FILES.map(probeSize)).then(() => {
-            FILES.forEach((item) => {
-                if (!item.size) return;
 
-                const sub = dlList.querySelector('.dl-item[data-path="' + CSS.escape(item.path) + '"] .dl-sub');
-                if (sub) sub.textContent = subtitleOf(item) || "—";
-            });
+        // 大小是异步问的；封面是点开时才读的 item.size，所以只在有书摊开时重画那张封面
+        Promise.all(FILES.map(probeSize)).then(() => {
+            if (!openBook) return;
+
+            openBook.face.textContent = "";
+            openBook.face.appendChild(faceBody(openBook.item));
         });
     }
 

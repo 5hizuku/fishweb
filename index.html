@@ -92,10 +92,13 @@
             </div>
         </section>
 
-        <!-- 视图三：文件，仓库 files/ 目录里的下载 -->
+        <!-- 视图三：文件，仓库 files/ 目录里的书架 -->
         <section class="view" data-view="files" hidden>
             <div class="dl-box glass">
-                <p class="post-desc">文件都躺在仓库的 files/ 目录里，点「打开」直接用，点「下载」存到本地</p>
+                <header class="dl-header">
+                    <h2 class="page-title">文件</h2>
+                    <ul class="dl-stats" id="dl-stats"></ul>
+                </header>
                 <div class="dl-head">
                     <label class="dl-search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -108,7 +111,7 @@
                     </label>
                     <span class="dl-count" id="dl-count"></span>
                 </div>
-                <ul class="dl-list" id="dl-list"></ul>
+                <div class="shelf-list" id="dl-list"></div>
             </div>
         </section>
 
