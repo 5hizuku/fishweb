@@ -303,13 +303,23 @@ body.post-page {
     transform: rotate(180deg);
 }
 
+/* 收起的目录用 grid-template-rows 0fr -> 1fr 过渡高度，
+   display:none 是没法动画的；内层 .toc-inner 由 post-kit.js 生成 */
 .post-page .toc-list {
-    display: none;
-    margin-top: 10px;
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    transition: grid-template-rows .26s ease, margin-top .26s ease;
 }
 
 .post-page .toc.is-open .toc-list {
-    display: block;
+    grid-template-rows: 1fr;
+    margin-top: 10px;
+}
+
+.post-page .toc-inner {
+    min-height: 0;
+    overflow: hidden;
 }
 
 .post-page .toc-link {
@@ -359,5 +369,12 @@ body.post-page {
 
     .post-body h1 {
         font-size: 1.5rem;
+    }
+}
+
+/* 系统开了「减少动态效果」就把目录展开变成瞬变 */
+@media (prefers-reduced-motion: reduce) {
+    .post-page .toc-list {
+        transition: none;
     }
 }

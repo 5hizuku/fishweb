@@ -742,7 +742,12 @@
                 : "这个标签下还没有文章";
             postTree.appendChild(empty);
         } else {
-            state.items.forEach((post) => postTree.appendChild(postCard(post)));
+            // 每条带上序号，CSS 用 --i 错开入场；延迟有上限，一页 60 条也不会等到心焦
+            state.items.forEach((post, i) => {
+                const card = postCard(post);
+                card.style.setProperty("--i", i);
+                postTree.appendChild(card);
+            });
         }
 
         if (postCount) {
@@ -1086,6 +1091,12 @@
             return;
         }
 
+        // 目录里裹一层：窄屏展开靠 grid-template-rows 0fr -> 1fr 做高度过渡，
+        // 不用 JS 去量 scrollHeight
+        const inner = document.createElement("div");
+        inner.className = "toc-inner";
+        tocList.appendChild(inner);
+
         const links = [];
 
         heads.forEach((head, index) => {
@@ -1105,7 +1116,7 @@
             });
 
             li.appendChild(link);
-            tocList.appendChild(li);
+            inner.appendChild(li);
             links.push(link);
         });
 

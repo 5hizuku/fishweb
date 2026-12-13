@@ -23,6 +23,20 @@
     display: none;
 }
 
+/* ---------- 视图入场 ----------
+   六个视图靠 hidden 互切，从 display:none 变回来时浏览器会重播一次动画，
+   所以不用 JS 插手。位移只做 6px，再大就有「整页在抖」的感觉。 */
+.view:not([hidden]) {
+    animation: tf-view-in .26s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+@keyframes tf-view-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
 /* ---------- 通用按钮 ---------- */
 .btn {
     display: inline-flex;
@@ -289,6 +303,18 @@ body[data-view="home"]::after {
 
 .post-card {
     margin: 0 0 12px;
+
+    /* 每题筛选、搜索、翻页都会整块重建列表，所以每条都播一次；
+       --i 由 site.js 写进来，用 min() 封顶，一页 60 条时最后几条也只等 220ms */
+    animation: tf-card-in .3s cubic-bezier(.2, .7, .3, 1) both;
+    animation-delay: min(calc(var(--i, 0) * 22ms), 220ms);
+}
+
+@keyframes tf-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
 }
 
 .post-card-link {
@@ -882,6 +908,11 @@ body[data-view="home"]::after {
 }
 
 /* ---------- 站内阅读视图：正文 + 右侧目录 ---------- */
+/* 从列表点进文章，整块阅读区淡进来，比硬切更像「翻过去」 */
+.reader:not([hidden]) {
+    animation: tf-view-in .3s cubic-bezier(.2, .7, .3, 1) both;
+}
+
 .reader {
     display: grid;
     grid-template-columns: minmax(0, var(--reader)) 220px;
@@ -952,13 +983,23 @@ body[data-view="home"]::after {
         display: block;
     }
 
+    /* display:none 没法做过渡，改成 0fr -> 1fr：内容高度由网格自己算，
+       不用 JS 量 scrollHeight，目录多长都不会算错 */
     .toc-list {
-        display: none;
-        margin-top: 10px;
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 0;
+        transition: grid-template-rows .26s ease, margin-top .26s ease;
     }
 
     .toc.is-open .toc-list {
-        display: block;
+        grid-template-rows: 1fr;
+        margin-top: 10px;
+    }
+
+    .toc-inner {
+        min-height: 0;
+        overflow: hidden;
     }
 }
 
@@ -1258,5 +1299,16 @@ body[data-view="home"]::after {
     .clock-minute,
     .clock-second {
         animation: none;
+    }
+
+    /* 视图、文章卡片、阅读区、目录展开：系统开了「减少动态」就全部直接到位 */
+    .view:not([hidden]),
+    .post-card,
+    .reader:not([hidden]) {
+        animation: none;
+    }
+
+    .toc-list {
+        transition: none;
     }
 }

@@ -134,6 +134,11 @@
         const list = document.createElement("ul");
         list.className = "toc-list";
 
+        // 和 site.js 一样裹一层，收起/展开才能做高度过渡
+        const inner = document.createElement("div");
+        inner.className = "toc-inner";
+        list.appendChild(inner);
+
         const links = [];
 
         heads.forEach((head, index) => {
@@ -148,7 +153,7 @@
             link.textContent = head.textContent.trim();
 
             li.appendChild(link);
-            list.appendChild(li);
+            inner.appendChild(li);
             links.push(link);
         });
 
