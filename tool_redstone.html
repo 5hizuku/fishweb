@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>红石时钟计算器</title>
     <link href="tool-theme.css" rel="stylesheet" />
+<script src="site-theme.js"></script>
     <style>
         /* 顶栏、面板、按钮、提示条这些公共部分在 tool-theme.css 里，这里只写这个工具特有的规则 */
 
@@ -39,7 +40,7 @@
             padding: 3px;
             border: 1px solid var(--line);
             border-radius: var(--radius-sm);
-            background: rgba(255, 255, 255, .55);
+            background: var(--surface);
         }
 
         .seg-btn {
@@ -69,7 +70,7 @@
             padding: 0 12px;
             border: 1px solid var(--line);
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, .6);
+            background: var(--surface);
             color: var(--text);
             font-family: var(--font-mono);
             font-size: .78rem;
@@ -90,7 +91,7 @@
         .result {
             margin-top: 16px;
             padding: 14px;
-            background: rgba(255, 255, 255, .55);
+            background: var(--surface);
             border: 1px solid var(--line);
             border-radius: var(--radius-sm);
         }

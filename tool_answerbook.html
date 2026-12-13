@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>答案之书</title>
     <link href="tool-theme.css" rel="stylesheet" />
+<script src="site-theme.js"></script>
     <style>
         /* 顶栏、面板、按钮这些公共部分在 tool-theme.css 里，这里只写这本书特有的规则 */
 
@@ -61,7 +62,7 @@
             width: 100%;
             border-color: var(--accent);
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             font-family: var(--font-title);
             letter-spacing: 1px;
         }
@@ -69,7 +70,7 @@
         .ask-btn:hover {
             border-color: var(--accent);
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             filter: brightness(1.08);
         }
 

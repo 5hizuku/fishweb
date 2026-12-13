@@ -32,7 +32,7 @@ body {
     gap: 12px;
     padding: 10px 18px;
     background: var(--card);
-    border: 1px solid rgba(255, 255, 255, .65);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
@@ -79,7 +79,7 @@ main {
 .stat,
 .paper {
     background: var(--card);
-    border: 1px solid rgba(255, 255, 255, .65);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
@@ -153,7 +153,7 @@ main {
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, .6);
+    background: var(--surface);
     color: var(--text);
     font-family: inherit;
     font-size: .85rem;
@@ -177,7 +177,7 @@ input[type="number"] {
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, .6);
+    background: var(--surface);
     color: var(--text);
     outline: none;
     transition: border-color .2s ease;

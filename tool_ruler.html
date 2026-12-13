@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>屏幕尺子</title>
     <link href="tool-theme.css" rel="stylesheet" />
+<script src="site-theme.js"></script>
     <style>
         /* 顶栏、面板、按钮、提示条这些公共部分在 tool-theme.css 里，这里只写这个工具特有的规则 */
 
@@ -41,7 +42,7 @@
             background-color: var(--card);
             background-image: radial-gradient(rgba(60, 50, 90, .16) 1px, transparent 1px);
             background-size: 16px 16px;
-            border: 1px solid rgba(255, 255, 255, .65);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             overflow: hidden;
@@ -67,7 +68,7 @@
             padding: 3px 8px;
             border-radius: var(--radius-sm);
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             font-family: var(--font-mono);
             font-size: .72rem;
             white-space: nowrap;

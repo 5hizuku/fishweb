@@ -33,9 +33,9 @@
     var style = document.createElement("style");
     style.textContent = [
         ".tf-mask{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;",
-        "background:#fff;pointer-events:none;will-change:clip-path}",
+        "background:var(--bg,#fff);pointer-events:none;will-change:clip-path}",
         ".tf-mask span{font-family:deyihei,'PingFang SC','Microsoft YaHei',sans-serif;",
-        "font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.04em;color:#2f2a3a;",
+        "font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.04em;color:var(--text,#2f2a3a);",
         "opacity:0;transform:translateY(6px) scale(.98);transition:opacity .28s ease,transform .28s ease}",
         /* 加上 tf-show：字样淡入，之后一直轻轻呼吸，直到遮罩开始缩小 */
         ".tf-mask.tf-show span{opacity:1;transform:none;animation:tf-pulse 1.1s ease-in-out .28s infinite}",

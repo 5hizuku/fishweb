@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>配色生成器</title>
     <link href="tool-theme.css" rel="stylesheet" />
+<script src="site-theme.js"></script>
     <style>
         /* 顶栏、面板、按钮、提示条这些公共部分在 tool-theme.css 里，这里只写这个工具特有的规则 */
 
@@ -84,7 +85,7 @@
         pre {
             margin: 0;
             padding: 12px 14px;
-            background: rgba(255, 255, 255, .7);
+            background: var(--surface-strong);
             border: 1px solid var(--line);
             border-radius: var(--radius-sm);
             color: var(--text);

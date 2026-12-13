@@ -39,6 +39,30 @@
     --font-formula: Georgia, "Songti SC", serif;
     --code-bg: rgba(245, 243, 248, .9);
     --code-inline: #b3541e;
+    --glass-border: rgba(255, 255, 255, .65);
+    --surface: rgba(255, 255, 255, .6);
+    --surface-strong: rgba(255, 255, 255, .7);
+    --on-accent: #fff;
+    --spot: rgba(255, 255, 255, .55);
+    --toast-bg: rgba(47, 42, 58, .92);
+    --toast-fg: #fff;
+    --clock-face: conic-gradient(#fff 0%, #e9e6ee 10%, #fff 35%, #e9e6ee 45%, #fff 60%, #e9e6ee 70%, #fff 80%, #e9e6ee 95%, #fff 100%);
+    --clock-ring: #fff;
+    --toc-bg: rgba(255, 255, 255, .55);
+    --code-inline-bg: rgba(60, 50, 90, .07);
+    --th-bg: rgba(60, 50, 90, .05);
+    --bg-img-filter: blur(5px) saturate(1.05);
+    --tok-com: #8a8398;
+    --tok-str: #b3541e;
+    --tok-kw: #2f7d9e;
+    --tok-num: #a05cc0;
+    --tok-fn: #3b6ea8;
+    --tok-tag: #2f9e8f;
+    --tok-attr: #c08a2e;
+    --tok-at: #2f7d9e;
+    --tok-hex: #a05cc0;
+    --tok-prop: #2f9e8f;
+    --tok-punct: #8a8398;
     --toast-duration: 1.6s;
 }
 
@@ -100,7 +124,7 @@ body::after {
 /* ---------- 玻璃卡片 ---------- */
 .glass {
     background: var(--card);
-    border: 1px solid rgba(255, 255, 255, .65);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
@@ -204,7 +228,7 @@ body::after {
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, .6);
+    background: var(--surface);
     color: var(--text-2);
     font-size: .82rem;
     text-decoration: none;
@@ -219,7 +243,7 @@ body::after {
 .tag-pill.is-active {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .tag-pill .tag-n {
@@ -247,7 +271,7 @@ body::after {
     padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, .6);
+    background: var(--surface);
     color: var(--text-2);
     font-size: .86rem;
     text-decoration: none;
@@ -262,7 +286,7 @@ body::after {
 .pager .is-current {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .pager .is-disabled {
@@ -339,49 +363,49 @@ body::after {
 
 /* ---------- 代码着色（site.js 的 tokenize 输出） ---------- */
 .tok-com {
-    color: #8a8398;
+    color: var(--tok-com);
     font-style: italic;
 }
 
 .tok-str {
-    color: #b3541e;
+    color: var(--tok-str);
 }
 
 .tok-kw {
-    color: #2f7d9e;
+    color: var(--tok-kw);
     font-weight: 600;
 }
 
 .tok-num {
-    color: #a05cc0;
+    color: var(--tok-num);
 }
 
 .tok-fn {
-    color: #3b6ea8;
+    color: var(--tok-fn);
 }
 
 .tok-tag {
-    color: #2f9e8f;
+    color: var(--tok-tag);
 }
 
 .tok-attr {
-    color: #c08a2e;
+    color: var(--tok-attr);
 }
 
 .tok-at {
-    color: #2f7d9e;
+    color: var(--tok-at);
 }
 
 .tok-hex {
-    color: #a05cc0;
+    color: var(--tok-hex);
 }
 
 .tok-prop {
-    color: #2f9e8f;
+    color: var(--tok-prop);
 }
 
 .tok-punct {
-    color: #8a8398;
+    color: var(--tok-punct);
 }
 
 /* ---------- 提示条（site.js 的 showToast） ---------- */
@@ -392,8 +416,8 @@ body::after {
     z-index: 50;
     padding: 8px 16px;
     border-radius: var(--radius-pill);
-    background: rgba(47, 42, 58, .92);
-    color: #fff;
+    background: var(--toast-bg);
+    color: var(--toast-fg);
     font-size: .84rem;
     opacity: 0;
     transform: translate(-50%, 12px);
@@ -437,5 +461,208 @@ body::after {
         margin: 8px 12px 0;
         padding: 10px 12px;
         border-radius: var(--radius);
+    }
+}
+
+/* ---------- 主题切换按钮（site-theme.js 注入） ---------- */
+/* ---------- 主题开关 ----------
+   From Uiverse.io by Madflows - https://uiverse.io/Madflows/fresh-fireant-15
+   MIT License, Copyright (c) Madflows (Folarin Lawal)
+
+   原版是 100×50，顶栏放不下，这里整块按 --tf-scale 等比缩到 56×28；
+   内部尺寸一律沿用原版 px 值，靠 transform 缩放，所以边框粗细、
+   月牙的内阴影和 0.3s 过渡都跟原件一模一样。
+   原件里的 --link / --link-hover 没有任何规则用到，没搬过来。 */
+.tf-switch {
+    --tf-scale: .56;
+    --tf-light: #d8dbe0;
+    --tf-dark: #28292c;
+    position: relative;
+    width: calc(100px * var(--tf-scale));
+    height: calc(50px * var(--tf-scale));
+    flex: 0 0 auto;
+}
+
+/* 工具页顶栏内容多时会换行（科技树就是这样），靠右收，别落在第二行最左边 */
+.top > .tf-switch {
+    margin-left: auto;
+}
+/* 原版这里是 width:100%，父级缩了就会跟着变窄，所以直接写回 100px */
+.tf-switch-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100px;
+    height: 50px;
+    transform: scale(var(--tf-scale));
+    transform-origin: 0 0;
+    background-color: var(--tf-dark);
+    border-radius: 25px;
+    cursor: pointer;
+    border: 3px solid var(--tf-dark);
+}
+
+/* 原版是 display:none，键盘就够不着了；改成隐形但仍可聚焦，外观不变 */
+.tf-switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tf-switch-slider {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 25px;
+    transition: 0.3s;
+}
+
+.tf-switch-input:checked ~ .tf-switch-slider {
+    background-color: var(--tf-light);
+}
+
+.tf-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    box-shadow: inset 12px -4px 0px 0px var(--tf-light);
+    background-color: var(--tf-dark);
+    transition: 0.3s;
+}
+
+.tf-switch-input:checked ~ .tf-switch-slider::before {
+    transform: translateX(50px);
+    background-color: var(--tf-dark);
+    box-shadow: none;
+}
+
+.tf-switch-input:focus-visible ~ .tf-switch-slider {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* 深色页面里 #28292c 会和顶栏糊成一片，只把底色调亮一档、补一圈细描边，
+   深底 + 月牙的原设计不动 */
+html[data-theme="dark"] .tf-switch {
+    --tf-dark: #3a3b44;
+}
+
+html[data-theme="dark"] .tf-switch-label {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .14);
+}
+/* 文章独立页没有顶栏，开关固定在右上角 */
+.tf-switch-fixed {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 6;
+}
+
+/* ---------- 主题切换的圆形扩散 ----------
+   View Transitions 会在换主题前后各截一张整页快照：旧的那张不动，
+   新的那张从开关位置长成一个圆盖上去。圆心和半径由 site-theme.js
+   按开关的实时位置算好塞进 --tf-vt-x / y / r。
+   不支持的浏览器（Firefox 目前）根本不会进这段，直接换色，没有副作用。 */
+
+/* 默认的交叉淡入要关掉，否则和圆形展开叠在一起会闪；
+   UA 给两层加的 plus-lighter 也要改回 normal，不然两层相加会过曝 */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    animation: tf-theme-reveal var(--tf-vt-dur, .55s) cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@keyframes tf-theme-reveal {
+    from {
+        clip-path: circle(0 at var(--tf-vt-x, 50%) var(--tf-vt-y, 44px));
+    }
+
+    to {
+        clip-path: circle(var(--tf-vt-r, 150vmax) at var(--tf-vt-x, 50%) var(--tf-vt-y, 44px));
+    }
+}
+
+/* 系统里勾了「减少动态效果」就只换色，不做展开 */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
+
+/* ---------- 深色主题：同一套 token 换一遍值 ---------- */
+html[data-theme="dark"] {
+    --bg: #17151e;
+    --bg-rgb: 23, 21, 30;
+    --card: rgba(38, 35, 49, .74);
+    --card-solid: rgba(30, 28, 40, .95);
+    --line: rgba(255, 255, 255, .10);
+    --text: #e9e5f1;
+    --text-2: #b6aec6;
+    --text-3: #918aa2;
+    --accent: #4cc0a9;
+    --accent-rgb: 76, 192, 169;
+    --accent-2: #e5915a;
+    --accent-2-rgb: 229, 145, 90;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, .35);
+    --glass-border: rgba(255, 255, 255, .07);
+    --surface: rgba(255, 255, 255, .05);
+    --surface-strong: rgba(255, 255, 255, .07);
+    --on-accent: #08120f;
+    --spot: rgba(120, 210, 195, .12);
+    --toast-bg: rgba(236, 233, 244, .96);
+    --toast-fg: #1b1922;
+    --clock-face: conic-gradient(#2b2833 0%, #201e28 10%, #2b2833 35%, #201e28 45%, #2b2833 60%, #201e28 70%, #2b2833 80%, #201e28 95%, #2b2833 100%);
+    --clock-ring: rgba(255, 255, 255, .2);
+    --toc-bg: rgba(255, 255, 255, .04);
+    --code-inline-bg: rgba(255, 255, 255, .09);
+    --th-bg: rgba(255, 255, 255, .05);
+    --code-bg: rgba(0, 0, 0, .34);
+    --code-inline: #f0a86a;
+    --bg-img-filter: blur(5px) saturate(.6) brightness(.46);
+    --tok-com: #8b8499;
+    --tok-str: #e8a273;
+    --tok-kw: #7cc6e2;
+    --tok-num: #c79ae8;
+    --tok-fn: #8fbbec;
+    --tok-tag: #5fcab8;
+    --tok-attr: #e3b96b;
+    --tok-at: #7cc6e2;
+    --tok-hex: #c79ae8;
+    --tok-prop: #5fcab8;
+    --tok-punct: #8b8499;
+}
+
+/* 背景图压暗：属性选择器权重高于窄屏那条 body::before{filter:none} */
+html[data-theme="dark"] body::before {
+    filter: var(--bg-img-filter);
+}
+
+/* 深色下玻璃边框几乎看不见，补一道内高光，卡片边界才不糊 */
+html[data-theme="dark"] .glass,
+html[data-theme="dark"] .reader-card,
+html[data-theme="dark"] .post-card-link,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .paper,
+html[data-theme="dark"] .top {
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+@media (max-width: 40rem) {
+    html[data-theme="dark"] body::before {
+        filter: saturate(.6) brightness(.46);
     }
 }
