@@ -965,6 +965,45 @@
             });
         }
 
+        /* 页尾 ©：1.5 秒内连点三下，进那个没挂在导航上的页面 */
+        const copyMark = document.getElementById("copy-mark");
+
+        if (copyMark) {
+            let taps = 0;
+            let tapTimer = 0;
+
+            copyMark.addEventListener("click", () => {
+                taps += 1;
+                clearTimeout(tapTimer);
+                tapTimer = setTimeout(() => { taps = 0; }, 1500);
+
+                /* 每点一下闪一下，不然连点三下毫无反馈，不知道点到没有 */
+                copyMark.classList.add("is-tapped");
+                setTimeout(() => copyMark.classList.remove("is-tapped"), 140);
+
+                if (taps < 3) return;
+                taps = 0;
+
+                /* 造一个临时链接去点，这样能复用站点的转场遮罩；
+                   坐标取 © 自己的位置，遮罩就从这儿放大出去 */
+                const rect = copyMark.getBoundingClientRect();
+                const link = document.createElement("a");
+                link.href = "class12.html";
+                link.style.display = "none";
+                document.body.appendChild(link);
+
+                link.dispatchEvent(new MouseEvent("click", {
+                    bubbles: true,
+                    cancelable: true,
+                    button: 0,
+                    clientX: rect.left + rect.width / 2,
+                    clientY: rect.top + rect.height / 2
+                }));
+
+                link.remove();
+            });
+        }
+
         let step = 0;
 
         window.addEventListener("keydown", (event) => {

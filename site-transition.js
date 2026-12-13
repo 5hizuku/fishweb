@@ -119,13 +119,14 @@
     var busy = false;
 
     function isIndex(name) { return name === "" || name === "index.html"; }
-    function isTool(name) { return /^tool_[^/]+\.html$/.test(name); }
+    /* 独立页面：工具页，以及不挂在导航上的隐藏页 */
+    function isSide(name) { return /^tool_[^/]+\.html$/.test(name) || name === "class12.html"; }
 
-    /* 只在「工具列表 ↔ 工具页」之间转场，其他链接照常走 */
+    /* 只在「首页 ↔ 独立页面」之间转场，其他链接照常走 */
     function crosses(a) {
         var from = location.pathname.split("/").pop();
         var to = a.pathname.split("/").pop();
-        return (isIndex(from) && isTool(to)) || (isTool(from) && isIndex(to));
+        return (isIndex(from) && isSide(to)) || (isSide(from) && isIndex(to));
     }
 
     document.addEventListener("click", function (e) {

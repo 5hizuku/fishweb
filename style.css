@@ -1206,29 +1206,23 @@ body[data-view="home"]::after {
     margin-top: 10px;
 }
 
-/* 页尾彩蛋入口：默认完全透明，鼠标扫到才浮出一个很小的圆点
-   全局是 border-box，这里显式改回 content-box：
-   width/height 决定看得见的点（.55em ≈ 7px），padding 只用来扩热区（约 22px） */
-.egg {
-    box-sizing: content-box;
-    display: inline-block;
-    width: .55em;
-    height: .55em;
-    padding: .6em;
-    margin: -.6em .25em -.6em -.6em;
-    border-radius: 50%;
-    background-color: transparent;
-    background-clip: content-box;
-    vertical-align: -.02em;
-    transition: background-color .22s ease;
+/* 页尾彩蛋：© 自己就是触发器，1.5 秒内连点三下才进隐藏页
+   不加光标、不加下划线，看不出和普通版权符号有什么区别 */
+.copy-mark {
+    /* 三下连点会选中段落，这里禁掉选中；touch-action 去掉移动端双击缩放的延迟 */
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: color .14s ease;
 }
 
-.egg:hover {
-    background-color: rgba(var(--accent-rgb), .5);
+/* 每点一下颜色闪一下，不到 0.15 秒，用来确认点到了；嫌露馅删掉这条即可 */
+.copy-mark.is-tapped {
+    color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .egg {
+    .copy-mark {
         transition: none;
     }
 }
