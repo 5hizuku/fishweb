@@ -6,6 +6,7 @@
 <title>MC 生电科技树 · 矢量重建版</title>
 <!-- 站点公共样式：tool-theme.css 顶部 @import blog.css，带来配色变量、背景图层、玻璃卡片和按钮 -->
 <link href="tool-theme.css" rel="stylesheet" />
+<script src="site-theme.js"></script>
 <style>
   /* 这里只写这个工具特有的规则；颜色一律用 blog.css 的变量，和站点其他页保持一致 */
 
@@ -22,7 +23,7 @@
   body.embed #bar .back-link{display:none}
 
   input[type=search]{flex:0 1 190px;min-width:120px;height:34px;padding:0 12px;
-    border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.6);
+    border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);
     color:var(--text);font-family:inherit;font-size:.85rem;outline:none;transition:border-color .2s}
   input[type=search]:focus{border-color:var(--accent);outline:2px solid rgba(var(--accent-rgb),.6);outline-offset:2px}
   input[type=search]::placeholder{color:var(--text-3)}
@@ -30,9 +31,20 @@
   .btn.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);color:var(--accent)}
   #cnt{color:var(--text-3);font-size:.78rem;min-width:62px;text-align:right}
 
+  /* ---------- 导出菜单：点「导出 ▾」展开，四种组合 ---------- */
+  #expWrap{position:relative;display:inline-flex}
+  #expMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:none;min-width:176px;max-width:calc(100vw - 32px);padding:6px;
+    background:var(--card-solid);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+  #expMenu.show{display:block}
+  #expMenu button{display:block;width:100%;padding:8px 10px;border:0;border-radius:7px;background:none;color:var(--text);
+    font-family:inherit;font-size:.84rem;text-align:left;white-space:nowrap;cursor:pointer}
+  #expMenu button small{margin-left:8px;color:var(--text-3);font-size:.76rem}
+  #expMenu button:hover,#expMenu button:focus-visible{background:rgba(var(--accent-rgb),.12);color:var(--accent);outline:none}
+  #expMenu button:disabled{opacity:.5;cursor:default;background:none;color:var(--text)}
+
   /* ---------- 画布卡片：自带底色，不透出网页背景 ---------- */
   #svgwrap{position:fixed;left:16px;right:16px;top:calc(var(--barh,56px) + 24px);bottom:16px;
-    background:var(--card-solid);border:1px solid rgba(255,255,255,.65);border-radius:var(--radius);
+    background:var(--card-solid);border:1px solid var(--glass-border);border-radius:var(--radius);
     box-shadow:var(--shadow);overflow:hidden}
   svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
   svg.grabbing{cursor:grabbing}
@@ -47,6 +59,18 @@
   body.marks .u{opacity:1}
   .nd.dim{opacity:.2}
 
+  /* ---------- 折叠开关、定位闪烁 ---------- */
+  .tg{cursor:pointer}
+  .tg circle.h{fill:transparent;pointer-events:all}
+  .tg circle.v{fill:var(--card-solid);stroke:var(--line);stroke-width:1.15;transition:fill .15s,stroke .15s}
+  .tg text{font-size:12px;fill:var(--text-2);pointer-events:none}
+  .tg:hover circle.v{stroke:var(--accent);fill:rgba(var(--accent-rgb),.14)}
+  .tg.col circle.v{fill:rgba(var(--accent-rgb),.16);stroke:var(--accent)}
+  .tg.col text{fill:var(--accent)}
+  .fl{fill:rgba(var(--accent-2-rgb),.18);stroke:var(--accent-2);stroke-width:1.6;pointer-events:none;animation:fl 1.4s ease-out forwards}
+  @keyframes fl{0%,65%{opacity:1}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.fl{animation:none}}
+
   /* ---------- 图例和存疑面板：玻璃小卡 ---------- */
   #legend{position:fixed;left:32px;bottom:32px;max-width:calc(100% - 64px);
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
@@ -58,7 +82,7 @@
     border:1px solid var(--line)}
   #legend .dash{display:inline-block;width:16px;border-top:2px dashed var(--accent-2);vertical-align:3px;margin-right:5px}
   #panel{position:fixed;right:32px;top:calc(var(--barh,56px) + 36px);width:min(340px,calc(100% - 64px));
-    max-height:calc(100% - var(--barh,56px) - 72px);overflow:auto;
+    max-height:calc(100% - var(--barh,56px) - 206px);overflow:auto;   /* 底部给右下角小地图让位 */
     background:var(--card-solid);border:1px solid var(--line);border-radius:var(--radius-sm);
     box-shadow:var(--shadow);padding:12px 15px;font-size:.82rem;color:var(--text);z-index:11;
     display:none;line-height:1.6}
@@ -66,10 +90,33 @@
   #panel h2{margin:0 0 9px;font-size:.86rem;color:var(--accent-2);font-weight:600}
   #panel ol{margin:0;padding-left:18px}
   #panel li{margin-bottom:9px}
+  #panel li[data-i]{cursor:pointer;border-radius:6px;padding:2px 4px;margin-left:-4px}
+  #panel li[data-i]:hover,#panel li[data-i]:focus-visible{background:rgba(var(--accent-rgb),.1);outline:none}
+  #panel li[data-i]:focus-visible{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.45)}
+  #colRow button{border:0;background:none;padding:0;color:var(--accent);font:inherit;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px}
   #panel .p{color:var(--text-3);font-size:.75rem;display:block}
   #panel .hint{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);color:var(--text-3);font-size:.75rem}
   #panel::-webkit-scrollbar{width:8px}
-  #panel::-webkit-scrollbar-thumb{background:rgba(60,50,90,.2);border-radius:4px}
+  #panel::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+  /* ---------- 搜索定位条（只在有命中时出现）和右下角小地图 ---------- */
+  #find{position:absolute;left:14px;top:14px;z-index:6;display:flex;align-items:center;gap:4px;height:34px;padding:0 6px;
+    background:var(--card-solid);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);
+    font-size:.8rem;color:var(--text-2)}
+  #find[hidden]{display:none}
+  #find button{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);
+    color:var(--text);font-family:inherit;font-size:.9rem;line-height:1;cursor:pointer;
+    transition:border-color .15s,background-color .15s,color .15s}
+  #find button:hover{border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+  #findT{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+  #mini{position:absolute;right:14px;bottom:14px;z-index:5;width:200px;height:132px;cursor:crosshair;touch-action:none;
+    background:var(--card-solid);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm)}
+  #mini .lk,#mini .trunk{fill:none;stroke:rgba(60,50,90,.26);stroke-width:.6;vector-effect:non-scaling-stroke}
+  #mini .mr{fill:rgba(60,50,90,.4)}
+  #mini .mr.b1{fill:#9cc9c1}
+  #mini .mr.b0{fill:#238578}
+  #miniView{fill:rgba(var(--accent-rgb),.14);stroke:var(--accent);stroke-width:1.2;vector-effect:non-scaling-stroke}
 
   /* ---------- 窄屏：副标题让位，画布和卡片贴边收一点 ---------- */
   @media (max-width:720px){
@@ -78,12 +125,24 @@
     input[type=search]{flex:1 1 100px;min-width:90px}
     #cnt{min-width:0}
     #cnt:empty{display:none}
-    #bar{gap:6px}
-    .btn{padding:0 10px;font-size:.8rem}
+    /* 按钮不在这里缩小：窄屏靠顶栏折行，按钮始终是 tool-theme.css 的标准 .btn */
     #svgwrap{left:10px;right:10px;bottom:10px;top:calc(var(--barh,56px) + 20px)}
     #legend{left:20px;bottom:20px;font-size:.7rem;padding:8px 10px}
-    #panel{right:20px;width:calc(100% - 40px)}
+    #panel{right:20px;width:calc(100% - 40px);max-height:calc(100% - var(--barh,56px) - 72px)}
+    #mini{display:none}                 /* 窄屏放不下小地图，拖拽平移够用 */
   }
+
+  /* ---------- 深色：SVG 的颜色是画上去的属性，这里用属性选择器接管 ---------- */
+  html[data-theme="dark"] .lk,html[data-theme="dark"] .trunk{stroke:rgba(255,255,255,.28)}
+  html[data-theme="dark"] #svg text[fill="#2f2a3a"]{fill:var(--text-2)}
+  html[data-theme="dark"] #svg text[fill="#1d6b61"]{fill:#b7ece2}
+  html[data-theme="dark"] #svg text[fill="#cfe9e4"]{fill:#a8dbd1}
+  html[data-theme="dark"] #svg rect[fill="#dcefeb"]{fill:rgba(76,192,169,.16)}
+  html[data-theme="dark"] #svg rect[fill="#238578"]{fill:#2f9e8a}
+  html[data-theme="dark"] #mini .lk,html[data-theme="dark"] #mini .trunk{stroke:rgba(255,255,255,.18)}
+  html[data-theme="dark"] #mini .mr{fill:rgba(255,255,255,.34)}
+  html[data-theme="dark"] #mini .mr.b1{fill:#6bbdb1}
+  html[data-theme="dark"] #mini .mr.b0{fill:#3fb39f}
 </style>
 </head>
 <body>
@@ -92,22 +151,41 @@
   <a class="back-link" href="index.html#/tools">← 返回</a>
   <h1>Minecraft Java Edition 科技树</h1><span class="sub">矢量重建版 · 241 节点 · 12 处存疑</span>
   <span class="sp"></span>
-  <input id="q" type="search" placeholder="搜索节点…">
-  <span id="cnt"></span>
-  <button class="btn" id="bFit">适应窗口</button>
-  <button class="btn" id="bIn">＋</button>
-  <button class="btn" id="bOut">－</button>
-  <button class="btn" id="bMark">标记存疑</button>
-  <button class="btn" id="bSvg">下载 SVG</button>
+  <input id="q" type="search" placeholder="搜索节点…" aria-label="搜索节点">
+  <span id="cnt" role="status"></span>
+  <button class="btn" id="bFit" type="button">适应窗口</button>
+  <button class="btn" id="bIn" type="button">＋</button>
+  <button class="btn" id="bOut" type="button">－</button>
+  <button class="btn" id="bMark" type="button">标记存疑</button>
+  <span id="expWrap">
+    <button class="btn" id="bExp" type="button" aria-haspopup="true" aria-expanded="false">导出 ▾</button>
+    <div id="expMenu" role="menu">
+      <button type="button" role="menuitem" data-k="svg" data-s="all">SVG<small>整棵树</small></button>
+      <button type="button" role="menuitem" data-k="svg" data-s="view">SVG<small>当前视图</small></button>
+      <button type="button" role="menuitem" data-k="png" data-s="all">PNG<small>整棵树</small></button>
+      <button type="button" role="menuitem" data-k="png" data-s="view">PNG<small>当前视图</small></button>
+    </div>
+  </span>
 </div>
-<div id="svgwrap"><svg id="svg"><g id="world"></g></svg></div>
+<div id="svgwrap">
+  <svg id="svg"><g id="world"></g></svg>
+  <div id="find" hidden>
+    <button id="bPrev" type="button" aria-label="上一个命中">‹</button>
+    <span id="findT" role="status">–/0</span>
+    <button id="bNext" type="button" aria-label="下一个命中">›</button>
+    <button id="bClear" type="button" aria-label="清除搜索">×</button>
+  </div>
+  <svg id="mini" viewBox="0 0 200 132" aria-label="小地图"><g id="miniWorld"></g><rect id="miniView" x="0" y="0" width="0" height="0"></rect></svg>
+</div>
 <div id="legend">
-  <div><b>操作</b>：滚轮缩放 · 拖拽平移 · 双击空白处适应窗口</div>
+  <div><b>操作</b>：滚轮/双指缩放 · 拖拽平移 · 双击空白处适应窗口 · 双击节点折叠</div>
   <div><span class="k" style="background:#238578"></span>中心主题　
        <span class="k" style="background:#dcefeb"></span>一级分支</div>
   <div><span class="dash"></span>源图 6px 小字，转录存疑</div>
+  <div id="colRow" hidden>已折叠 <b id="colN">0</b> 处分支 · <button id="bExpand" type="button">全部展开</button></div>
 </div>
 <div id="panel"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const PAYLOAD = {"data":{"left":[{"t":"复制","c":[{"t":"方块复制","c":[{"t":"刷地毯机","c":[],"u":null},{"t":"刷铁轨机","c":[],"u":null},{"t":"TNT复制器","c":[{"t":"TNT复制阵列","c":[],"u":null}],"u":null}],"u":null},{"t":"物品复制","c":[{"t":"末地门复制","c":[],"u":null},{"t":"溺尸/尸壳转换复制","c":[],"u":null},{"t":"展示框复制","c":[],"u":null},{"t":"合成书复制","c":[],"u":null}],"u":null},{"t":"区块复制","c":[{"t":"区块保存剪贴书","c":[],"u":null}],"u":null}],"u":null},{"t":"资源管理&处理","c":[{"t":"熔炉","c":[{"t":"熔炉组","c":[],"u":null},{"t":"经验炉","c":[],"u":null},{"t":"分支主题","c":[],"u":"原图中未填写的遗留占位节点"}],"u":null},{"t":"炼药机","c":[{"t":"单药水炼药机","c":[],"u":null},{"t":"全药水炼药机","c":[],"u":null},{"t":"快速炼药机","c":[],"u":null}],"u":null},{"t":"快速合成器","c":[],"u":null},{"t":"物品分类","c":[{"t":"普通物品分类","c":[],"u":null},{"t":"双倍速物品分类","c":[],"u":null},{"t":"自适应物品分类","c":[],"u":null},{"t":"墙分类","c":[],"u":"该字在源图中仅 6px，可能是「矿分类」「桶分类」"},{"t":"全物品分类","c":[],"u":null},{"t":"特殊物品分类","c":[],"u":null},{"t":"不可堆叠物品分类","c":[],"u":null},{"t":"不可堆叠物品分离","c":[],"u":null},{"t":"盔甲分类","c":[],"u":null}],"u":null},{"t":"潜影箱","c":[{"t":"潜影箱装填器","c":[],"u":null},{"t":"潜影箱卸货器","c":[],"u":null},{"t":"潜影箱展示器","c":[],"u":null}],"u":null}],"u":null},{"t":"交通传输","c":[{"t":"生物传输","c":[{"t":"20m/s传送带","c":[],"u":null},{"t":"活塞传送","c":[],"u":null},{"t":"恶魔扫带","c":[],"u":"可能是「恶魂扫带」或「恶魔传送带」"}],"u":null},{"t":"物品传输","c":[{"t":"投掷器物品电梯","c":[],"u":null},{"t":"挤压上传物品电梯","c":[],"u":null},{"t":"不间断水流","c":[],"u":null}],"u":null},{"t":"玩家移动","c":[{"t":"铁路","c":[],"u":null},{"t":"冰船","c":[],"u":null},{"t":"活塞传送系统","c":[],"u":null},{"t":"超传/地狱门折跃","c":[],"u":null}],"u":null},{"t":"珍珠炮","c":[{"t":"矢量珍珠炮","c":[],"u":null}],"u":null},{"t":"玩家电梯","c":[{"t":"飞行器电梯","c":[],"u":null},{"t":"气泡柱电梯","c":[],"u":null},{"t":"矿车上弹电梯","c":[],"u":null},{"t":"羊驼电梯","c":[],"u":null},{"t":"幽匿方块电梯","c":[],"u":null}],"u":null}],"u":null},{"t":"世界改造","c":[{"t":"轰炸机","c":[{"t":"双向轰炸机","c":[],"u":null},{"t":"单向高频轰炸机","c":[],"u":null},{"t":"三向轰炸机","c":[],"u":null},{"t":"四向轰炸机","c":[],"u":null},{"t":"世界吞噬者","c":[],"u":null},{"t":"地狱吞噬者","c":[],"u":null},{"t":"可编轨迹三向轰炸机","c":[],"u":null}],"u":null},{"t":"排水机","c":[],"u":null},{"t":"破基岩","c":[{"t":"全自动飞行器","c":[{"t":"无头活塞","c":[],"u":null}],"u":null},{"t":"afk大圆机飞行器","c":[{"t":"龙蛋","c":[],"u":null}],"u":null}],"u":null},{"t":"盾构机","c":[],"u":null},{"t":"采矿机","c":[],"u":null},{"t":"方块建造","c":[{"t":"重力方块雕刻机","c":[],"u":null},{"t":"铺地板机","c":[],"u":null},{"t":"石墙制造器","c":[],"u":null}],"u":null},{"t":"区块加载","c":[{"t":"主世界纬度加载器","c":[],"u":null},{"t":"村庄加载器","c":[],"u":null},{"t":"活塞加载器","c":[],"u":null},{"t":"箱子/末影箱加载器","c":[],"u":null},{"t":"首区块永久加载","c":[],"u":null},{"t":"信标永久加载","c":[],"u":null}],"u":null},{"t":"区块卸载","c":[{"t":"自动保存检测器","c":[],"u":null},{"t":"卸载检测器","c":[],"u":null}],"u":null}],"u":null},{"t":"世界控制","c":[{"t":"伪和平/生物刷新开关","c":[{"t":"怪物","c":[],"u":null},{"t":"动物","c":[],"u":null},{"t":"蝙蝠","c":[],"u":null},{"t":"水生","c":[],"u":null}],"u":null},{"t":"生物生成控制","c":[],"u":null},{"t":"世界随机数控制","c":[{"t":"闪电发生器","c":[],"u":null},{"t":"天气控制器","c":[],"u":null},{"t":"随机刻控制器","c":[],"u":null}],"u":null},{"t":"玩家随机数控制","c":[{"t":"定向附魔","c":[],"u":null},{"t":"控制耐久附魔","c":[],"u":null}],"u":null},{"t":"方块更新","c":[{"t":"方块更新抑制器","c":[],"u":null},{"t":"方块计划EMP","c":[],"u":null}],"u":null},{"t":"生成控制","c":[{"t":"人造刷怪笼","c":[],"u":null},{"t":"移动折跃门","c":[],"u":"折跃门（末地传送门）在源图中形近「斩跃门」"},{"t":"末地矿石","c":[],"u":null}],"u":null}],"u":null}],"right":[{"t":"方块资源获取","c":[{"t":"木材","c":[{"t":"橡木/白桦树场","c":[],"u":null},{"t":"高速白桦树场","c":[],"u":null},{"t":"小丛林树/1*1树场","c":[],"u":null},{"t":"金树种树场","c":[],"u":null},{"t":"大云杉树场","c":[],"u":null},{"t":"黑色橡木树场","c":[],"u":null},{"t":"飞行器树场","c":[],"u":null}],"u":null},{"t":"石材","c":[{"t":"圆石刷石机","c":[],"u":null},{"t":"石头挖石机","c":[],"u":null}],"u":null},{"t":"铁","c":[{"t":"单村刷铁机","c":[],"u":null},{"t":"堆叠刷铁机","c":[],"u":null},{"t":"RNG刷铁塔","c":[],"u":null}],"u":null},{"t":"冰","c":[{"t":"大尧刷造冰机","c":[],"u":"源图此处极模糊，可能是「大尧制造冰机」或人名 + 刷冰机"},{"t":"移动玩家式刷冰机","c":[],"u":null},{"t":"移动冰式刷冰机","c":[],"u":null}],"u":null},{"t":"雪","c":[{"t":"铲雪机","c":[],"u":null}],"u":null},{"t":"重力方块","c":[{"t":"刷沙机","c":[],"u":null},{"t":"通用网重力方块机","c":[],"u":null}],"u":null},{"t":"混凝土","c":[{"t":"混凝土固化器","c":[],"u":null},{"t":"混凝土工厂","c":[],"u":null}],"u":null},{"t":"黑曜石","c":[{"t":"基于地狱门","c":[],"u":null},{"t":"基于末地黑曜石平台","c":[],"u":null},{"t":"基于岩浆锅转换","c":[],"u":null}],"u":null},{"t":"末地石","c":[{"t":"修末之地末地石农场","c":[],"u":"首二字在源图中难以确认，可能是「幽末之地」"},{"t":"折跃门末地石农场","c":[],"u":"源图中形近「斩跃门」"}],"u":null},{"t":"土","c":[{"t":"泥土增殖器","c":[],"u":null},{"t":"灰化土转换器","c":[],"u":null}],"u":null},{"t":"树叶","c":[{"t":"afk树叶机","c":[],"u":null}],"u":null}],"u":null},{"t":"方块资源处理","c":[{"t":"特殊方块","c":[{"t":"幽匿方块生成器","c":[],"u":null},{"t":"无计划刻方块生成器","c":[],"u":null}],"u":null},{"t":"TNT处理","c":[{"t":"TNT处理模块","c":[],"u":null}],"u":null},{"t":"凋灵笼","c":[{"t":"漏斗笼","c":[],"u":null},{"t":"基岩笼","c":[],"u":null},{"t":"无敌水晶笼","c":[],"u":null},{"t":"可移动凋灵笼","c":[],"u":null}],"u":null}],"u":null},{"t":"生物资源获取","c":[{"t":"多怪物类型刷怪塔","c":[{"t":"岩浆式刷怪塔","c":[],"u":null},{"t":"水流刷怪塔","c":[],"u":null},{"t":"推地板刷怪塔","c":[],"u":null},{"t":"地裂堡金刷怪塔","c":[],"u":"可能是「地狱堡垒刷怪塔」"},{"t":"下弹加速刷怪塔","c":[],"u":null},{"t":"TNT炸怪塔","c":[],"u":null},{"t":"侧弹加速地狱门刷怪塔","c":[],"u":null}],"u":null},{"t":"刷怪笼改造","c":[],"u":null},{"t":"单怪物类型刷怪塔","c":[{"t":"小黑塔","c":[],"u":null},{"t":"女巫塔","c":[],"u":null},{"t":"自然刷新猪人塔","c":[],"u":null},{"t":"地狱门刷新猪人塔","c":[],"u":null},{"t":"守卫者农场","c":[],"u":null},{"t":"史莱姆农场","c":[],"u":null},{"t":"苦力怕塔","c":[],"u":null},{"t":"蜘蛛塔","c":[],"u":null},{"t":"骷髅马农场","c":[],"u":null},{"t":"RNG刷怪塔","c":[],"u":null},{"t":"袭击农场","c":[],"u":null},{"t":"末影人农场","c":[],"u":null}],"u":null},{"t":"特殊生物资源","c":[{"t":"凋灵刷宰器","c":[],"u":"后三字在源图中仅 6px，无法确认"},{"t":"末影龙农场","c":[],"u":null},{"t":"CD农场","c":[],"u":null},{"t":"头颅农场","c":[],"u":null},{"t":"afk龙蛋机","c":[],"u":null},{"t":"afk迷之炖菜机","c":[],"u":null}],"u":null}],"u":null},{"t":"农业","c":[{"t":"小麦、胡萝卜、马铃薯、甜菜","c":[{"t":"村民苦力田","c":[],"u":null},{"t":"微型农场","c":[],"u":null}],"u":null},{"t":"瓜类","c":[{"t":"飞行器/单活塞收割","c":[],"u":null},{"t":"检测式强强瓜机","c":[],"u":"中间二字无法确认，可能是「检测式西瓜机」"},{"t":"小黑西瓜块塔","c":[],"u":null}],"u":null},{"t":"紫颂植物","c":[{"t":"afk紫颂花农场","c":[],"u":null},{"t":"0tick紫颂果农场","c":[],"u":null},{"t":"飞行器/单活塞收割","c":[],"u":null}],"u":null},{"t":"甘蔗/竹子","c":[{"t":"飞行器/单活塞收割","c":[],"u":null},{"t":"0tick甘蔗","c":[],"u":null}],"u":null},{"t":"仙人掌","c":[{"t":"自然生长密植田","c":[],"u":null},{"t":"0tick仙人掌","c":[],"u":null}],"u":null},{"t":"小蘑菇","c":[{"t":"时钟水流式","c":[],"u":null},{"t":"检测式","c":[],"u":null}],"u":null},{"t":"大蘑菇","c":[{"t":"棕蘑菇场","c":[],"u":null},{"t":"红蘑菇场","c":[],"u":null},{"t":"通用蘑菇场","c":[],"u":null}],"u":null},{"t":"地狱疣","c":[],"u":null},{"t":"珊瑚","c":[{"t":"珊瑚机","c":[],"u":null},{"t":"死珊瑚机","c":[],"u":null}],"u":null},{"t":"浆果","c":[{"t":"狐狸浆果机","c":[],"u":null}],"u":null},{"t":"烤鸡机","c":[],"u":null}],"u":null},{"t":"牧业","c":[{"t":"基于动物繁殖","c":[{"t":"猪链浇牛机","c":[],"u":"前三字无法确认"},{"t":"afk/全自动羊毛机","c":[],"u":null},{"t":"兔子机","c":[],"u":null}],"u":null},{"t":"基于自然刷新","c":[{"t":"蘑菇牛农场","c":[],"u":null},{"t":"通用动物农场","c":[],"u":null},{"t":"刷鱼塔","c":[],"u":null},{"t":"蟹农场","c":[],"u":"首字在源图中难以确认"}],"u":null},{"t":"钓鱼机","c":[],"u":null},{"t":"村民","c":[{"t":"村民繁殖","c":[{"t":"无限繁殖","c":[],"u":null}],"u":null},{"t":"村民筛选","c":[],"u":null},{"t":"村民储存","c":[],"u":null}],"u":null}],"u":null}]},"uncertain":[{"path":["资源管理&处理","熔炉","分支主题"],"note":"原图中未填写的遗留占位节点"},{"path":["资源管理&处理","物品分类","墙分类"],"note":"该字在源图中仅 6px，可能是「矿分类」「桶分类」"},{"path":["交通传输","生物传输","恶魔扫带"],"note":"可能是「恶魂扫带」或「恶魔传送带」"},{"path":["世界控制","生成控制","移动折跃门"],"note":"折跃门（末地传送门）在源图中形近「斩跃门」"},{"path":["方块资源获取","冰","大尧刷造冰机"],"note":"源图此处极模糊，可能是「大尧制造冰机」或人名 + 刷冰机"},{"path":["方块资源获取","末地石","修末之地末地石农场"],"note":"首二字在源图中难以确认，可能是「幽末之地」"},{"path":["方块资源获取","末地石","折跃门末地石农场"],"note":"源图中形近「斩跃门」"},{"path":["生物资源获取","多怪物类型刷怪塔","地裂堡金刷怪塔"],"note":"可能是「地狱堡垒刷怪塔」"},{"path":["生物资源获取","特殊生物资源","凋灵刷宰器"],"note":"后三字在源图中仅 6px，无法确认"},{"path":["农业","瓜类","检测式强强瓜机"],"note":"中间二字无法确认，可能是「检测式西瓜机」"},{"path":["牧业","基于动物繁殖","猪链浇牛机"],"note":"前三字无法确认"},{"path":["牧业","基于自然刷新","蟹农场"],"note":"首字在源图中难以确认"}]};
@@ -166,30 +244,47 @@ COLX[1] = root.inW/2 + GAPROOT;
 for (let d = 1; d <= 3; d++) COLX[d+1] = COLX[d] + (maxInW[d]||0) + GAP;
 world.removeChild(meas);   // 量尺用完即撤，避免影响 getBBox
 
-/* ---------- 3. 定位 ---------- */
+/* ---------- 3. 节点编号、父子关系、存疑路径索引（折叠重排和定位都靠它） ---------- */
+root.c = [...left, ...right];
+const allNodes = [];
+(function walk(n, p){
+  n._id = allNodes.length; n._p = p; n._col = false; n.hidden = false; n._hit = false;
+  allNodes.push(n);
+  n.c.forEach(c => walk(c, n));
+})(root, null);
+function byPath(path){
+  let list = root.c, n = null;
+  for (const name of path){
+    n = list.find(x => x.t === name);
+    if (!n) return null;
+    list = n.c;
+  }
+  return n;
+}
+
+/* ---------- 4. 定位 + 绘制：折叠会重排，所以整段做成可重入的 layout() ---------- */
+const gLink = el("g", {}, world), gBox = el("g", {}, world), gText = el("g", {}, world);
+
+function calcRows(n){
+  n.rows = (!n.c.length || n._col) ? 1 : n.c.reduce((s, c) => s + calcRows(c), 0);
+  return n.rows;
+}
 function placeY(n, top, side){
   n.side = side; n.y = top + n.rows*ROW/2;
   let cur = top;
-  if (n.c) for (const c of n.c){ placeY(c, cur, side); cur += c.rows*ROW; }
+  if (n.c.length && !n._col) for (const c of n.c){ placeY(c, cur, side); cur += c.rows*ROW; }
 }
 function placeX(n, side){
   const base = COLX[Math.min(n.depth, COLX.length-1)];
   n.x = side === 'R' ? base : -base;
-  if (n.c) for (const c of n.c) placeX(c, side);
+  if (n.c.length && !n._col) for (const c of n.c) placeX(c, side);
 }
-let cur = -lRows*ROW/2;
-for (const b of left){  placeY(b, cur, 'L'); cur += b.rows*ROW; }
-cur = -rRows*ROW/2;
-for (const b of right){ placeY(b, cur, 'R'); cur += b.rows*ROW; }
-for (const b of left)  placeX(b, 'L');
-for (const b of right) placeX(b, 'R');
-
-/* ---------- 4. 绘制 ---------- */
-const gLink = el("g", {}, world), gBox = el("g", {}, world), gText = el("g", {}, world);
-const allNodes = [];
+/* 节点横向占位：左半边从 n.x 往左、右半边往右，根节点居中 */
+const spanX = n => n.depth === 0 ? [-n.inW/2, n.inW/2] : (n.side === 'L' ? [n.x - n.inW, n.x] : [n.x, n.x + n.inW]);
+const spanH = n => n.boxed ? n.h : 20;
 
 function drawNode(n){
-  const g = el("g", {class:"nd"}, gText); n._g = g;
+  const g = el("g", {class:"nd", "data-id":n._id}, gText); n._g = g;
   const isL = n.side === 'L', dir = isL ? -1 : 1;
   const tx = n.x + dir * (n.boxed ? PAD : BUL);
 
@@ -205,49 +300,85 @@ function drawNode(n){
       "font-size":14, fill:"#2f2a3a"}, g).textContent = n.t;
   }
   if (n.u){
-    const x0 = isL ? n.x - n.inW : n.x, x1 = isL ? n.x : n.x + n.inW;
+    const [x0, x1] = spanX(n);
     el("line", {x1:x0, y1:n.y+11, x2:x1, y2:n.y+11, class:"u"}, g);
   }
-  allNodes.push(n);
+  /* 折叠开关：画在节点外侧、连线的起点上；点它或双击节点本身都能折/展开 */
+  if (n.c.length && n.depth > 0){
+    const cx = n.x + dir*(n.inW + 9);
+    const t = el("g", {class:"tg" + (n._col ? " col" : ""), "data-id":n._id}, gBox);
+    el("circle", {cx, cy:n.y, r:14, class:"h"}, t);
+    el("circle", {cx, cy:n.y, r:7, class:"v"}, t);
+    el("text", {x:cx, y:n.y, "text-anchor":"middle", "dominant-baseline":"central"}, t).textContent = n._col ? "+" : "−";
+  }
 }
 function drawLinks(n){
-  if (!n.c || !n.c.length) return;
+  if (!n.c.length || n._col) return;
   const dir = n.side === 'L' ? -1 : 1;
   const trunkX = dir * (COLX[Math.min(n.c[0].depth, COLX.length-1)] - 20);
   const pOut = n.x + dir * n.inW;
-  el("path", {d:`M ${pOut} ${n.y} L ${trunkX} ${n.y}`, class:"lk"}, gLink);
+  const kids = n.c.map(c => c._id).join(",");   // 导出「当前视图」时用它判断这条线还留不留
+  el("path", {d:`M ${pOut} ${n.y} L ${trunkX} ${n.y}`, class:"lk", "data-p":n._id, "data-kids":kids}, gLink);
   const y0 = n.c[0].y + STUB, y1 = n.c[n.c.length-1].y + STUB;
   el("path", {d:`M ${trunkX} ${y1} L ${trunkX} ${y0+RAD} Q ${trunkX} ${y0} ${trunkX+dir*RAD} ${y0}`,
-    class:"trunk"}, gLink);
+    class:"trunk", "data-p":n._id, "data-kids":kids}, gLink);
   for (const c of n.c){
-    el("line", {x1:trunkX, y1:c.y+STUB, x2:c.x + dir*c.inW + dir*10, y2:c.y+STUB, class:"lk"}, gLink);
+    el("line", {x1:trunkX, y1:c.y+STUB, x2:c.x + dir*c.inW + dir*10, y2:c.y+STUB, class:"lk",
+      "data-p":n._id, "data-c":c._id}, gLink);
     drawLinks(c);
   }
 }
-
-for (const b of [...left, ...right]){ drawNode(b); (function go(n){ if(n.c) n.c.forEach(c => { drawNode(c); go(c); }); })(b); }
-for (const b of [...left, ...right]) drawLinks(b);
-
-/* 中心主题 */
-el("rect", {x:-root.inW/2, y:-root.h/2, width:root.inW, height:root.h, rx:root.h/2, fill:"#238578"}, gBox);
-el("text", {x:0, y:-10, "text-anchor":"middle", "dominant-baseline":"central",
-  "font-size":25, "font-weight":700, fill:"#ffffff"}, gText).textContent = root.t;
-el("text", {x:0, y:13, "text-anchor":"middle", "dominant-baseline":"central",
-  "font-size":12.5, fill:"#cfe9e4"}, gText).textContent = root.sub;
-/* 根 -> 一级分支辐射线 */
-for (const b of [...left, ...right]){
-  const dir = b.side === 'L' ? -1 : 1;
-  const sx = dir * root.inW/2, ex = b.x, mx = sx + (ex - sx)*0.5;
-  el("path", {d:`M ${sx} 0 C ${mx} 0, ${mx} ${b.y}, ${ex} ${b.y}`, class:"lk"}, gLink);
+function drawRoot(){
+  el("rect", {x:-root.inW/2, y:-root.h/2, width:root.inW, height:root.h, rx:root.h/2, fill:"#238578"}, gBox);
+  el("text", {x:0, y:-10, "text-anchor":"middle", "dominant-baseline":"central",
+    "font-size":25, "font-weight":700, fill:"#ffffff"}, gText).textContent = root.t;
+  el("text", {x:0, y:13, "text-anchor":"middle", "dominant-baseline":"central",
+    "font-size":12.5, fill:"#cfe9e4"}, gText).textContent = root.sub;
+  /* 根 -> 一级分支辐射线 */
+  for (const b of root.c){
+    const dir = b.side === 'L' ? -1 : 1;
+    const sx = dir * root.inW/2, ex = b.x, mx = sx + (ex - sx)*0.5;
+    el("path", {d:`M ${sx} 0 C ${mx} 0, ${mx} ${b.y}, ${ex} ${b.y}`, class:"lk", "data-c":b._id}, gLink);
+  }
 }
 
-/* ---------- 5. 缩放 / 平移 ---------- */
+function layout(){
+  let l = 0, r = 0;
+  for (const b of left)  l += calcRows(b);
+  for (const b of right) r += calcRows(b);
+  let cur = -l*ROW/2;
+  for (const b of left){ placeY(b, cur, 'L'); cur += b.rows*ROW; }
+  cur = -r*ROW/2;
+  for (const b of right){ placeY(b, cur, 'R'); cur += b.rows*ROW; }
+  for (const b of left)  placeX(b, 'L');
+  for (const b of right) placeX(b, 'R');
+
+  gLink.textContent = ""; gBox.textContent = ""; gText.textContent = "";
+  for (const n of allNodes){ n._g = null; n.hidden = true; }
+  root.hidden = false;
+  const draw = n => { n.hidden = false; drawNode(n); if (n.c.length && !n._col) n.c.forEach(draw); };
+  for (const b of root.c) draw(b);
+  for (const b of root.c) drawLinks(b);
+  drawRoot();
+  applySearch();   // 重排后把搜索的高亮重新贴到新画出来的节点上
+  buildMini();
+  apply();
+}
+const visibleNodes = () => allNodes.filter(n => !n.hidden);
+
+/* ---------- 5. 视图：平移 / 缩放 / 定位动画 ---------- */
 const svg = document.getElementById("svg");
 let tf = {x:0, y:0, k:1};
-const apply = () => world.setAttribute("transform", `translate(${tf.x},${tf.y}) scale(${tf.k})`);
+let anim = 0;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const apply = () => {
+  world.setAttribute("transform", `translate(${tf.x},${tf.y}) scale(${tf.k})`);
+  syncMini();
+};
 function fit(){
   const bb = world.getBBox(), W = svg.clientWidth, H = svg.clientHeight, pad = 36;
   if (!bb.width || !W) return;
+  stopAnim();
   tf.k = Math.min((W-pad*2)/bb.width, (H-pad*2)/bb.height, 1.8);
   tf.x = W/2 - (bb.x + bb.width/2)*tf.k;
   tf.y = H/2 - (bb.y + bb.height/2)*tf.k;
@@ -257,82 +388,379 @@ function zoomAt(cx, cy, f){
   const k2 = Math.max(0.05, Math.min(8, tf.k*f)), r = k2/tf.k;
   tf.x = cx - (cx-tf.x)*r; tf.y = cy - (cy-tf.y)*r; tf.k = k2; apply();
 }
+function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim = 0; } }
+/* 定位用补间：缩放保持当前倍率，但夹在看得清字的范围里 */
+function animateTo(to, ms){
+  stopAnim();
+  if (REDUCE){ tf.x = to.x; tf.y = to.y; tf.k = to.k; apply(); return; }
+  const from = {x:tf.x, y:tf.y, k:tf.k}, t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0)/ms), e = 1 - Math.pow(1 - p, 3);
+    tf.x = from.x + (to.x - from.x)*e;
+    tf.y = from.y + (to.y - from.y)*e;
+    tf.k = from.k + (to.k - from.k)*e;
+    apply();
+    anim = p < 1 ? requestAnimationFrame(step) : 0;
+  };
+  anim = requestAnimationFrame(step);
+}
+let flTimer = 0;
+function flash(n){
+  gBox.querySelectorAll(".fl").forEach(e => e.remove());
+  clearTimeout(flTimer);
+  const [a] = spanX(n), h = spanH(n) + 8;
+  el("rect", {x:a - 4, y:n.y - h/2, width:n.inW + 8, height:h, rx:6, class:"fl"}, gBox);
+  flTimer = setTimeout(() => gBox.querySelectorAll(".fl").forEach(e => e.remove()), 1400);
+}
+function expandTo(n){
+  let changed = false;
+  for (let p = n._p; p; p = p._p) if (p._col){ p._col = false; changed = true; }
+  if (changed){ layout(); syncColRow(); }
+}
+function focusNode(n){
+  if (n.hidden) expandTo(n);
+  const k = Math.max(0.9, Math.min(tf.k, 1.6));
+  const [a, b] = spanX(n);
+  animateTo({x: svg.clientWidth/2 - (a+b)/2*k, y: svg.clientHeight/2 - n.y*k, k}, 340);
+  flash(n);
+}
+
+/* ---------- 6. 指针：滚轮、拖拽、双指捏合、双击折叠（自己判点击，不用 click） ---------- */
 svg.addEventListener("wheel", e => {
   e.preventDefault();
+  stopAnim();
   const r = svg.getBoundingClientRect();
   zoomAt(e.clientX-r.left, e.clientY-r.top, e.deltaY < 0 ? 1.12 : 1/1.12);
 }, {passive:false});
-let drag = null;
+
+const ptrs = new Map();
+let drag = null, pinch = null, tap = null, lastTap = null;
 svg.addEventListener("pointerdown", e => {
-  drag = {x:e.clientX, y:e.clientY, tx:tf.x, ty:tf.y};
-  svg.classList.add("grabbing"); try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+  stopAnim();
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+  tap = ptrs.size === 1
+    ? {id:e.pointerId, x:e.clientX, y:e.clientY, tg:e.target.closest(".tg"), nd:e.target.closest(".nd")}
+    : null;   /* 第二根手指落下就作废，避免捏合完被当成点击 */
+  if (ptrs.size === 1){
+    drag = {x:e.clientX, y:e.clientY, tx:tf.x, ty:tf.y};
+    svg.classList.add("grabbing");
+  } else if (ptrs.size === 2){
+    drag = null;
+    const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect();
+    const mx = (a.x+b.x)/2 - r.left, my = (a.y+b.y)/2 - r.top;
+    pinch = {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, k: tf.k, wx: (mx - tf.x)/tf.k, wy: (my - tf.y)/tf.k};
+  }
 });
 svg.addEventListener("pointermove", e => {
-  if (!drag) return;
-  tf.x = drag.tx + (e.clientX-drag.x); tf.y = drag.ty + (e.clientY-drag.y); apply();
+  const p = ptrs.get(e.pointerId);
+  if (!p) return;
+  p.x = e.clientX; p.y = e.clientY;
+  if (pinch && ptrs.size >= 2){
+    const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect();
+    const mx = (a.x+b.x)/2 - r.left, my = (a.y+b.y)/2 - r.top;
+    const k = Math.max(0.05, Math.min(8, pinch.k * (Math.hypot(a.x-b.x, a.y-b.y) / pinch.d)));
+    tf.k = k; tf.x = mx - pinch.wx*k; tf.y = my - pinch.wy*k;   // 捏合中点始终压在同一个世界坐标上
+    apply();
+  } else if (drag && ptrs.size === 1){
+    tf.x = drag.tx + (e.clientX - drag.x); tf.y = drag.ty + (e.clientY - drag.y); apply();
+  }
 });
-svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("grabbing"); });
-svg.addEventListener("dblclick", e => { if (!e.target.closest(".nd")) fit(); });
+function endPtr(e){
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  const t = tap;
+  tap = null;
+  const wasTap = !!t && t.id === e.pointerId && e.type === "pointerup" && ptrs.size === 0 &&
+                 Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6;
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 1){
+    const p = [...ptrs.values()][0];
+    drag = {x:p.x, y:p.y, tx:tf.x, ty:tf.y};
+  } else if (ptrs.size === 0){
+    drag = null; svg.classList.remove("grabbing");
+  }
+  if (wasTap) handleTap(t);
+}
+svg.addEventListener("pointerup", endPtr);
+svg.addEventListener("pointercancel", endPtr);
+function handleTap(t){
+  if (t.tg){ toggle(allNodes[+t.tg.dataset.id]); return; }   // 点开关：立刻折/展开
+  const now = performance.now(), nd = t.nd ? allNodes[+t.nd.dataset.id] : null;
+  if (lastTap && now - lastTap.t < 360 && lastTap.nd === nd && Math.hypot(t.x - lastTap.x, t.y - lastTap.y) < 12){
+    lastTap = null;
+    if (nd && nd.c.length && nd.depth > 0) toggle(nd); else fit();
+  } else lastTap = {t:now, x:t.x, y:t.y, nd};
+}
 
-/* ---------- 6. 控件 ---------- */
+/* ---------- 7. 折叠 ---------- */
+function toggle(n){
+  stopAnim();
+  n._col = !n._col;
+  const before = n.y;
+  layout();
+  tf.y += (n.y - before) * tf.k;   // 被点的节点留在原来的屏幕位置
+  apply();
+  syncColRow();
+}
+const colRow = document.getElementById("colRow"), colN = document.getElementById("colN");
+function syncColRow(){
+  const c = allNodes.filter(n => n._col).length;
+  colN.textContent = c;
+  colRow.hidden = !c;
+}
+document.getElementById("bExpand").addEventListener("click", () => {
+  allNodes.forEach(n => n._col = false);
+  layout(); syncColRow(); fit();
+});
+
+/* ---------- 8. 小地图：整棵树缩略 + 当前视野框，可拖动跳转 ---------- */
+const mini = document.getElementById("mini"), miniWorld = document.getElementById("miniWorld"), miniView = document.getElementById("miniView");
+const MW = 200, MH = 132, mm = {s:0, x:0, y:0};
+function contentBox(list){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const n of list){
+    const [a, b] = spanX(n), h = spanH(n)/2;
+    if (a < x0) x0 = a;
+    if (b > x1) x1 = b;
+    if (n.y - h < y0) y0 = n.y - h;
+    if (n.y + h > y1) y1 = n.y + h;
+  }
+  return {x:x0, y:y0, width:x1-x0, height:y1-y0};
+}
+function buildMini(){
+  const list = visibleNodes(), bb = contentBox(list);
+  if (!(bb.width > 0) || !(bb.height > 0)) return;
+  mm.s = Math.min((MW - 10)/bb.width, (MH - 10)/bb.height);
+  mm.x = (MW - bb.width*mm.s)/2 - bb.x*mm.s;
+  mm.y = (MH - bb.height*mm.s)/2 - bb.y*mm.s;
+  miniWorld.textContent = "";
+  miniWorld.setAttribute("transform", `translate(${mm.x},${mm.y}) scale(${mm.s})`);
+  miniWorld.appendChild(gLink.cloneNode(true));
+  for (const n of list){
+    const [a] = spanX(n), h = spanH(n);
+    el("rect", {x:a, y:n.y - h/2, width:n.inW, height:h, rx:h/2,
+      class:"mr" + (n.depth === 0 ? " b0" : n.depth === 1 ? " b1" : "")}, miniWorld);
+  }
+  syncMini();
+}
+function syncMini(){
+  if (!mm.s) return;
+  const vx = -tf.x/tf.k, vy = -tf.y/tf.k, vw = svg.clientWidth/tf.k, vh = svg.clientHeight/tf.k;
+  miniView.setAttribute("x", mm.x + vx*mm.s);
+  miniView.setAttribute("y", mm.y + vy*mm.s);
+  miniView.setAttribute("width", vw*mm.s);
+  miniView.setAttribute("height", vh*mm.s);
+}
+let miniDrag = false;
+function miniJump(e){
+  const r = mini.getBoundingClientRect();
+  if (!r.width) return;
+  const wx = ((e.clientX - r.left) * (MW/r.width) - mm.x)/mm.s;
+  const wy = ((e.clientY - r.top) * (MH/r.height) - mm.y)/mm.s;
+  stopAnim();
+  tf.x = svg.clientWidth/2 - wx*tf.k; tf.y = svg.clientHeight/2 - wy*tf.k; apply();
+}
+mini.addEventListener("pointerdown", e => {
+  miniDrag = true;
+  try{ mini.setPointerCapture(e.pointerId); }catch(_){}
+  miniJump(e); e.preventDefault();
+});
+mini.addEventListener("pointermove", e => { if (miniDrag) miniJump(e); });
+mini.addEventListener("pointerup", () => { miniDrag = false; });
+mini.addEventListener("pointercancel", () => { miniDrag = false; });
+
+/* ---------- 9. 控件：适应窗口、缩放、存疑面板 ---------- */
 document.getElementById("bFit").onclick = fit;
 document.getElementById("bIn").onclick  = () => zoomAt(svg.clientWidth/2, svg.clientHeight/2, 1.25);
 document.getElementById("bOut").onclick = () => zoomAt(svg.clientWidth/2, svg.clientHeight/2, 1/1.25);
 
 const bMark = document.getElementById("bMark"), panel = document.getElementById("panel");
 let marks = false;
+const UNSURE = PAYLOAD.uncertain.map(u => ({u, n:byPath(u.path)}));
 bMark.onclick = () => {
   marks = !marks;
   document.body.classList.toggle("marks", marks);
   bMark.classList.toggle("on", marks);
   panel.classList.toggle("show", marks);
   if (marks && !panel.innerHTML){
-    panel.innerHTML = "<h2>源图存疑标签 " + PAYLOAD.uncertain.length + " 处</h2><ol>" +
-      PAYLOAD.uncertain.map(u => "<li><b>" + u.path.join(" › ") +
-        "</b><span class='p'>" + u.note + "</span></li>").join("") +
-      "</ol><div class='hint'>这些标签在 720px 源图中字高仅 6px，已按最可能读法录入。知道正确写法的话，直接改本文件里 PAYLOAD 的对应字符串即可。</div>";
+    panel.innerHTML = "<h2>源图存疑标签 " + UNSURE.length + " 处</h2><ol>" +
+      UNSURE.map((o, i) => "<li" + (o.n ? " data-i=\"" + i + "\" tabindex=\"0\" role=\"button\"" : "") + "><b>" + o.u.path.join(" › ") +
+        "</b><span class='p'>" + o.u.note + "</span></li>").join("") +
+      "</ol><div class='hint'>点任意一条可跳到对应节点。这些标签在 720px 源图中字高仅 6px，已按最可能读法录入。知道正确写法的话，直接改本文件里 PAYLOAD 的对应字符串即可。</div>";
   }
 };
+function jumpUnsure(i){ const n = UNSURE[i] && UNSURE[i].n; if (n) focusNode(n); }
+panel.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) jumpUnsure(+li.dataset.i); });
+panel.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const li = e.target.closest("li[data-i]");
+  if (li){ e.preventDefault(); jumpUnsure(+li.dataset.i); }
+});
 
+/* ---------- 10. 搜索：命中高亮 + 回车/按钮在命中间循环定位 ---------- */
 const q = document.getElementById("q"), cnt = document.getElementById("cnt");
-q.oninput = () => {
+const find = document.getElementById("find"), findT = document.getElementById("findT");
+let hits = [], hi = -1;
+function applySearch(){
   const s = q.value.trim().toLowerCase();
-  if (!s){ allNodes.forEach(n => n._g.classList.remove("hit","dim")); cnt.textContent=""; return; }
-  let hits = 0;
-  allNodes.forEach(n => {
-    const ok = n.t.toLowerCase().includes(s);
-    n._g.classList.toggle("hit", ok); n._g.classList.toggle("dim", !ok);
-    if (ok) hits++;
-  });
-  cnt.textContent = hits ? hits + " 个匹配" : "无匹配";
-};
+  hits = [];
+  for (const n of allNodes){
+    const ok = !!s && n.t.toLowerCase().includes(s);
+    n._hit = ok;
+    if (ok) hits.push(n);
+    if (n._g){ n._g.classList.toggle("hit", ok); n._g.classList.toggle("dim", !!s && !ok); }
+  }
+  cnt.textContent = !s ? "" : (hits.length ? hits.length + " 个匹配" : "无匹配");
+  syncFind();
+}
+function syncFind(){
+  find.hidden = !hits.length;
+  findT.textContent = (hi < 0 ? "–" : hi + 1) + "/" + hits.length;
+}
+function stepHit(d){
+  if (!hits.length) return;
+  hi = hi < 0 ? (d > 0 ? 0 : hits.length - 1) : (hi + d + hits.length) % hits.length;
+  focusNode(hits[hi]);
+  syncFind();
+}
+q.addEventListener("input", () => { hi = -1; applySearch(); });
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter"){ e.preventDefault(); stepHit(e.shiftKey ? -1 : 1); }
+  else if (e.key === "Escape"){ q.value = ""; hi = -1; applySearch(); }
+});
+document.getElementById("bNext").addEventListener("click", () => stepHit(1));
+document.getElementById("bPrev").addEventListener("click", () => stepHit(-1));
+document.getElementById("bClear").addEventListener("click", () => { q.value = ""; hi = -1; applySearch(); q.focus(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  e.preventDefault(); q.focus(); q.select();
+});
 
-document.getElementById("bSvg").onclick = () => {
+/* ---------- 11. 导出：SVG / PNG × 整棵树 / 当前视图 ---------- */
+const expWrap = document.getElementById("expWrap"), bExp = document.getElementById("bExp"), expMenu = document.getElementById("expMenu");
+const toastEl = document.getElementById("toast");
+let busy = false, toastTimer = 0;
+function toast(msg, err){
+  toastEl.textContent = msg;
+  toastEl.classList.toggle("toast-error", !!err);
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+function openExp(on, focusIt){
+  expMenu.classList.toggle("show", on);
+  bExp.setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) expMenu.querySelector("button").focus();
+  else if (focusIt) bExp.focus();
+}
+bExp.addEventListener("click", e => { e.stopPropagation(); openExp(!expMenu.classList.contains("show")); });
+document.addEventListener("click", e => { if (!expWrap.contains(e.target)) openExp(false, false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && expMenu.classList.contains("show")) openExp(false, true); });
+expMenu.addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if (!b || b.disabled) return;
+  openExp(false, true);
+  doExport(b.dataset.k, b.dataset.s);
+});
+
+/* 「当前视图」= 没被折叠隐藏的节点；正在搜索时只留命中节点和它们的上级路径 */
+function scopeNodes(){
+  const s = q.value.trim().toLowerCase(), list = visibleNodes();
+  if (!s) return list;
+  const keep = new Set();
+  for (const n of list) if (n._hit){ keep.add(n); for (let p = n._p; p; p = p._p) keep.add(p); }
+  return list.filter(n => keep.has(n));
+}
+function buildClone(nodes){
+  const keep = new Set(nodes.map(n => n._id));
   const clone = svg.cloneNode(true);
   clone.setAttribute("xmlns", NS);
-  const bb = world.getBBox(), p = 40;
+  clone.querySelectorAll(".tg,.fl").forEach(e => e.remove());
+  const w = clone.querySelector("#world");
+  w.removeAttribute("transform");
+  /* 只留范围内的节点和连线：节点按 id 留；父出线留「还有孩子在范围内」的，竖干要至少两个孩子才留 */
+  clone.querySelectorAll(".nd").forEach(g => { if (!keep.has(+g.dataset.id)) g.remove(); });
+  clone.querySelectorAll("[data-c]").forEach(p => {
+    if (!keep.has(+p.dataset.c) || (p.dataset.p !== undefined && !keep.has(+p.dataset.p))) p.remove();
+  });
+  clone.querySelectorAll("[data-kids]").forEach(p => {
+    const left = p.dataset.kids.split(",").filter(id => keep.has(+id)).length;
+    if (!keep.has(+p.dataset.p) || (p.classList.contains("trunk") ? left < 2 : left < 1)) p.remove();
+  });
+  const bb = contentBox(nodes), p = 40;
+  const W = Math.round(bb.width + p*2), H = Math.round(bb.height + p*2);
   clone.setAttribute("viewBox", `${bb.x-p} ${bb.y-p} ${bb.width+p*2} ${bb.height+p*2}`);
-  clone.setAttribute("width", Math.round(bb.width+p*2));
-  clone.setAttribute("height", Math.round(bb.height+p*2));
-  clone.querySelector("#world").removeAttribute("transform");
+  clone.setAttribute("width", W);
+  clone.setAttribute("height", H);
   /* 导出图跟着页面走同一套浅色；存疑下划线按当前开关决定带不带 */
   const showMarks = document.body.classList.contains("marks");
   const st = document.createElementNS(NS, "style");
   st.textContent = "text{font-family:'Microsoft YaHei','PingFang SC',sans-serif}" +
-    ".lk,.trunk{fill:none;stroke:rgba(60,50,90,.34);stroke-width:1.15;stroke-linecap:round}.bul{fill:#5d566e}" +
+    ".lk,.trunk{fill:none;stroke:rgba(60,50,90,.34);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.bul{fill:#5d566e}" +
     ".u{stroke:#c8642c;stroke-width:1.7;stroke-dasharray:3 2.6;opacity:" + (showMarks ? 1 : 0) + "}";
   clone.insertBefore(st, clone.firstChild);
   const bg = document.createElementNS(NS, "rect");
   bg.setAttribute("x", bb.x-p); bg.setAttribute("y", bb.y-p);
   bg.setAttribute("width", bb.width+p*2); bg.setAttribute("height", bb.height+p*2);
   bg.setAttribute("fill", "#faf9fc");
-  clone.insertBefore(bg, clone.querySelector("#world"));
-  const blob = new Blob([new XMLSerializer().serializeToString(clone)], {type:"image/svg+xml"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "mc生电科技树_矢量版.svg"; a.click();
-};
+  clone.insertBefore(bg, w);
+  return {clone, W, H};
+}
+function download(blob, name){
+  const a = document.createElement("a"), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function doExport(kind, scope){
+  if (busy){ toast("上一张还在导出，稍等"); return; }
+  const nodes = scope === "view" ? scopeNodes() : visibleNodes();
+  if (!nodes.length){ toast("当前视图没有可导出的节点", true); return; }
+  const hidden = scope === "view" && q.value.trim() ? hits.filter(n => n.hidden).length : 0;
+  const base = "mc生电科技树_" + (scope === "view" ? "当前视图" : "矢量版");
+  const note = hidden ? "（" + hidden + " 个命中被折叠，未包含）" : "";
+  const {clone, W, H} = buildClone(nodes);
+  const src = new XMLSerializer().serializeToString(clone);
+  if (kind === "svg"){
+    download(new Blob([src], {type:"image/svg+xml"}), base + ".svg");
+    toast("已导出 " + base + ".svg" + note);
+    return;
+  }
+  busy = true;
+  expMenu.querySelectorAll("button").forEach(b => b.disabled = true);
+  const done = (ok, msg) => {
+    busy = false;
+    expMenu.querySelectorAll("button").forEach(b => b.disabled = false);
+    toast(msg, !ok);
+  };
+  const url = URL.createObjectURL(new Blob([src], {type:"image/svg+xml;charset=utf-8"}));
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(2, 6000/Math.max(W, H));   // 最长边压到 6000px，避免超大画布失败
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(W*s); cv.height = Math.round(H*s);
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#faf9fc"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    cv.toBlob(b => {
+      if (!b){ done(false, "导出 PNG 失败"); return; }
+      download(b, base + ".png");
+      done(true, "已导出 " + base + ".png" + note);
+    }, "image/png");
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); done(false, "导出 PNG 失败"); };
+  img.src = url;
+}
 
-/* ---------- 7. 顶栏高度同步 + 嵌入模式 ---------- */
+/* 首次排版 */
+layout();
+syncColRow();
+
+/* ---------- 12. 顶栏高度同步 + 嵌入模式 ---------- */
 /* 顶栏在窄屏会折成两行，这里把它的真实高度写进 --barh，画布和右侧面板才不会被压住 */
 const bar = document.getElementById("bar");
 function syncBar(){
