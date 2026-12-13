@@ -12,6 +12,8 @@
 </head>
 
 <body>
+    <!-- 转场遮罩：必须排在最前面，落地时才能在第一帧就盖住白幕 -->
+    <script src="site-transition.js"></script>
     <header class="site-header glass">
         <a class="brand" href="#/">Thirtyfish</a>
         <nav class="site-nav" id="site-nav">
@@ -147,7 +149,7 @@
         <p>© 2026 Thirtyfish</p>
         <p>小工具：<a href="tool_answerbook.html">答案之书</a> · <a href="tool_palette.html">配色生成器</a> · <a
                 href="tool_ruler.html">屏幕尺子</a> · <a href="tool_typing.html">打字测速</a> · <a
-                href="tool_redstone.html">红石时钟</a></p>
+                href="tool_redstone.html">红石时钟</a> · <a href="tool_mctechtree.html">生电科技树</a></p>
 
         <!-- 页脚社交按钮：两个都是同一套写法，图标和链接不同 -->
         <div class="socials">
@@ -526,6 +528,11 @@
                 name: "红石时钟计算器",
                 path: "tool_redstone.html",
                 desc: "目标周期反推搭建参数，也能从实物反算周期"
+            },
+            {
+                name: "生电科技树",
+                path: "tool_mctechtree.html",
+                desc: "Java 版生电科技树矢量图，241 个节点，可缩放、搜索、导出 SVG"
             }
         ];
 
