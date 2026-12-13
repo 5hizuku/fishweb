@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粒子文字</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        /* ---------- 舞台 ---------- */
+        .stage {
+            position: relative;
+            height: clamp(280px, 46vh, 440px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            background:
+                radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), .07), transparent 70%),
+                var(--surface);
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stage-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            color: var(--muted);
+            font-size: .72rem;
+            letter-spacing: .02em;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ---------- 输入行 ---------- */
+        .word-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .word-row input {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-family: var(--font-title);
+            font-size: 1rem;
+            letter-spacing: .02em;
+        }
+
+        .word-row .btn {
+            flex: none;
+        }
+
+        @media (max-width: 30rem) {
+            .word-row {
+                flex-wrap: wrap;
+            }
+
+            .word-row input,
+            .word-row .btn {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>粒子文字</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel" style="padding:10px">
+            <div class="stage" id="stage">
+                <span class="stage-hint">移动鼠标拨开粒子 · 点一下打散</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <strong>写点什么</strong>
+                <span>最多 16 个字，中文也行</span>
+            </div>
+            <div class="word-row">
+                <input id="word" type="text" maxlength="16" value="Thirtyfish" autocomplete="off" spellcheck="false"
+                    aria-label="要拼成字的文字" />
+                <button class="btn" id="again" type="button">重新聚一次</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="vendor/three.min.js"></script>
+    <script>
+        (function () {
+            const FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
+            const SCALE = 46;          /* 像素 → 世界单位 */
+            const MAX = 11000;         /* 粒子上限 */
+            const TEXT_W = 23;         /* 文字最多占多宽（世界单位），相机按它避让 */
+            const PULL = 0.075;        /* 回收速度 */
+            const FAR = 999;           /* 鼠标不在画布上时的哨兵值 */
+
+            const host = document.getElementById("stage");
+            const input = document.getElementById("word");
+            const again = document.getElementById("again");
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            host.appendChild(renderer.domElement);
+            const canvas = renderer.domElement;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+            camera.position.set(0, 0, 21);
+            camera.lookAt(0, 0, 0);
+
+            /* ---------- 配色 ---------- */
+            function accent() {
+                const v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+                return v || "#2f7d63";
+            }
+
+            /* ---------- 圆形粒子贴图 ---------- */
+            function dotTexture() {
+                const c = document.createElement("canvas");
+                c.width = c.height = 64;
+                const ctx = c.getContext("2d");
+                const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+                g.addColorStop(0, "rgba(255,255,255,1)");
+                g.addColorStop(0.45, "rgba(255,255,255,.9)");
+                g.addColorStop(1, "rgba(255,255,255,0)");
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 64, 64);
+                return new THREE.CanvasTexture(c);
+            }
+
+            const pointsMat = new THREE.PointsMaterial({
+                size: 2.2,
+                sizeAttenuation: false,
+                map: dotTexture(),
+                color: new THREE.Color(accent()),
+                transparent: true,
+                opacity: 0.88,
+                depthWrite: false
+            });
+
+            const geo = new THREE.BufferGeometry();
+            const points = new THREE.Points(geo, pointsMat);
+            scene.add(points);
+
+            /* ---------- 采样：把字切成像素点 ---------- */
+            function sampleText(text) {
+                const W = 1000, Hc = 280;
+                const c = document.createElement("canvas");
+                c.width = W;
+                c.height = Hc;
+                const ctx = c.getContext("2d", { willReadFrequently: true });
+
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, W, Hc);
+                ctx.fillStyle = "#fff";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                let size = 172;
+                ctx.font = "700 " + size + "px " + FONT;
+                while (ctx.measureText(text).width > W * 0.9 && size > 20) {
+                    size -= 5;
+                    ctx.font = "700 " + size + "px " + FONT;
+                }
+                ctx.fillText(text, W / 2, Hc / 2);
+
+                const data = ctx.getImageData(0, 0, W, Hc).data;
+
+                function grab(step) {
+                    const out = [];
+                    for (let y = 0; y < Hc; y += step) {
+                        for (let x = 0; x < W; x += step) {
+                            if (data[(y * W + x) * 4] > 128) {
+                                out.push((x - W / 2) / SCALE, (Hc / 2 - y) / SCALE, 0);
+                            }
+                        }
+                    }
+                    return out;
+                }
+
+                /* 字小或者笔画密的时候把采样加密，不然中文会糊成一团 */
+                let pts = grab(3);
+                if (pts.length / 3 < 4200) pts = grab(2);
+                if (pts.length / 3 < 2400) pts = grab(1);
+                return pts;
+            }
+
+            /* ---------- 粒子状态 ---------- */
+            let n = 0;
+            let pos = null;       /* 当前位置 */
+            let home = null;      /* 目标位置 */
+            let wob = null;       /* 每个粒子的相位，让呼吸不同步 */
+
+            /* 画布小的设备：粒子和点径一起按比例缩，不然挤成一块实心 */
+            function budget() {
+                const w = host.clientWidth || 736;
+                const scaled = Math.round(MAX * Math.pow(w / 736, 2));
+                return Math.max(2200, Math.min(MAX, scaled));
+            }
+
+            function rebuild(text) {
+                const pts = sampleText(text || "?");
+
+                /* 太多了就按画布大小抽稀，别让手机卡 */
+                let list = pts;
+                const cap = budget();
+                if (pts.length / 3 > cap) {
+                    const stride = Math.ceil(pts.length / 3 / cap);
+                    list = [];
+                    for (let i = 0; i < pts.length / 3; i += stride) {
+                        list.push(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]);
+                    }
+                }
+
+                const count = list.length / 3;
+                if (!count) return;
+
+                const nextPos = new Float32Array(count * 3);
+                const nextHome = new Float32Array(list);
+                const nextWob = new Float32Array(count);
+
+                for (let i = 0; i < count; i++) {
+                    const i3 = i * 3;
+
+                    /* 有旧粒子就接着用，多出来的从随机位置飞进来 */
+                    if (i < n) {
+                        nextPos[i3] = pos[i3];
+                        nextPos[i3 + 1] = pos[i3 + 1];
+                        nextPos[i3 + 2] = pos[i3 + 2];
+                    } else {
+                        const r = 9 + Math.random() * 9;
+                        const a = Math.random() * Math.PI * 2;
+                        const b = Math.acos(2 * Math.random() - 1);
+                        nextPos[i3] = r * Math.sin(b) * Math.cos(a);
+                        nextPos[i3 + 1] = r * Math.sin(b) * Math.sin(a);
+                        nextPos[i3 + 2] = r * Math.cos(b) * 0.5;
+                    }
+
+                    nextWob[i] = Math.random() * Math.PI * 2;
+                }
+
+                n = count;
+                pos = nextPos;
+                home = nextHome;
+                wob = nextWob;
+
+                geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+                geo.attributes.position.needsUpdate = true;
+            }
+
+            /* ---------- 鼠标：屏幕坐标换算到 z = 0 平面 ---------- */
+            let mx = FAR, my = FAR;
+
+            function toWorld(clientX, clientY) {
+                const r = canvas.getBoundingClientRect();
+                const ndcX = ((clientX - r.left) / r.width) * 2 - 1;
+                const ndcY = -(((clientY - r.top) / r.height) * 2 - 1);
+
+                const halfH = Math.tan(camera.fov * Math.PI / 360) * camera.position.z;
+                const halfW = halfH * camera.aspect;
+
+                mx = ndcX * halfW;
+                my = ndcY * halfH;
+            }
+
+            canvas.addEventListener("pointermove", (e) => toWorld(e.clientX, e.clientY));
+            canvas.addEventListener("pointerleave", () => { mx = FAR; my = FAR; });
+
+            /* 点一下：给每个粒子一个随机的甩出去的速度 */
+            canvas.addEventListener("pointerdown", () => {
+                for (let i = 0; i < n; i++) {
+                    const i3 = i * 3;
+                    pos[i3] += (Math.random() - 0.5) * 7;
+                    pos[i3 + 1] += (Math.random() - 0.5) * 5;
+                    pos[i3 + 2] += (Math.random() - 0.5) * 3;
+                }
+            });
+
+            /* ---------- 主循环 ---------- */
+            const clock = new THREE.Clock();
+            const R = 2.4;          /* 鼠标排斥半径 */
+            const R2 = R * R;
+
+            function loop() {
+                requestAnimationFrame(loop);
+                if (!n) return;
+
+                /* 按时间收敛：帧率低的设备上也一样快，不会拖出残影 */
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const t = clock.elapsedTime;
+                const k = 1 - Math.pow(1 - PULL, dt * 60);
+
+                const arr = geo.attributes.position.array;
+
+                for (let i = 0; i < n; i++) {
+                    const i3 = i * 3;
+
+                    /* 目标位置带一点呼吸抖动 */
+                    const tx = home[i3] + Math.sin(t * 1.1 + wob[i]) * 0.022;
+                    const ty = home[i3 + 1] + Math.cos(t * 1.4 + wob[i]) * 0.022;
+
+                    let x = arr[i3];
+                    let y = arr[i3 + 1];
+                    let z = arr[i3 + 2];
+
+                    x += (tx - x) * k;
+                    y += (ty - y) * k;
+                    z += (0 - z) * k;
+
+                    /* 鼠标附近往外推 */
+                    const dx = x - mx, dy = y - my;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < R2 && d2 > 1e-6) {
+                        const f = (1 - d2 / R2) * 0.55 * Math.min(1, dt * 60);
+                        const d = Math.sqrt(d2);
+                        x += dx / d * f;
+                        y += dy / d * f;
+                    }
+
+                    arr[i3] = x;
+                    arr[i3 + 1] = y;
+                    arr[i3 + 2] = z;
+                }
+
+                geo.attributes.position.needsUpdate = true;
+                renderer.render(scene, camera);
+            }
+
+            /* ---------- 尺寸 ---------- */
+            function resize() {
+                const w = host.clientWidth;
+                const h = host.clientHeight;
+                if (!w || !h) return;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+
+                /* 窄屏要往后退，不然长句子两头会被切掉 */
+                const need = TEXT_W / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
+                camera.position.z = Math.max(21, need);
+                camera.updateProjectionMatrix();
+
+                /* 点径跟着画布宽度走，窄屏用细点，不然会糊成实心 */
+                pointsMat.size = Math.max(1.2, Math.min(2.4, 2.2 * (w / 736)));
+            }
+
+            window.addEventListener("resize", resize);
+
+            /* ---------- 输入 ---------- */
+            let timer = 0;
+            input.addEventListener("input", () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => rebuild(input.value.trim()), 160);
+            });
+
+            again.addEventListener("click", () => {
+                /* 全部甩出去，再让它们自己聚回来 */
+                for (let i = 0; i < n; i++) {
+                    const i3 = i * 3;
+                    pos[i3] += (Math.random() - 0.5) * 14;
+                    pos[i3 + 1] += (Math.random() - 0.5) * 10;
+                    pos[i3 + 2] += (Math.random() - 0.5) * 6;
+                }
+            });
+
+            /* ---------- 主题变了重新上色 ---------- */
+            new MutationObserver(() => {
+                pointsMat.color.set(accent());
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+            resize();
+            rebuild(input.value.trim());
+            loop();
+        })();
+    </script>
+</body>
+
+</html>

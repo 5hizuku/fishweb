@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平面截圆锥</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        /* ---------- 舞台 ---------- */
+        .stage {
+            position: relative;
+            height: clamp(260px, 44vh, 420px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            background:
+                radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), .07), transparent 68%),
+                var(--surface);
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .stage:active {
+            cursor: grabbing;
+        }
+
+        .stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stage-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            color: var(--muted);
+            font-size: .72rem;
+            letter-spacing: .02em;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ---------- 滑块 ---------- */
+        .ctl {
+            display: grid;
+            grid-template-columns: 62px 1fr 58px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ctl + .ctl {
+            margin-top: 14px;
+        }
+
+        .ctl>span {
+            color: var(--text-2);
+            font-size: .82rem;
+            white-space: nowrap;
+        }
+
+        .ctl>b {
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: .82rem;
+            font-weight: normal;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--line);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border: 0;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .14);
+            transition: box-shadow .2s ease;
+        }
+
+        input[type="range"]:hover::-webkit-slider-thumb {
+            box-shadow: 0 0 0 6px rgba(var(--accent-rgb), .18);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border: 0;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* ---------- 结论条 ---------- */
+        .verdict {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            font-size: .82rem;
+            line-height: 1.75;
+        }
+
+        .verdict b {
+            color: var(--accent);
+            font-weight: normal;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>平面截圆锥</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel" style="padding:10px">
+            <div class="stage" id="stage">
+                <span class="stage-hint">拖动旋转 · 滚轮缩放</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <strong>切面和圆锥</strong>
+                <span>拖滑块看曲线怎么变</span>
+            </div>
+
+            <label class="ctl">
+                <span>切面倾角</span>
+                <input type="range" id="beta" min="0" max="88" step="0.5" value="25" />
+                <b id="beta-v">25°</b>
+            </label>
+
+            <label class="ctl">
+                <span>切面高度</span>
+                <input type="range" id="offset" min="-160" max="160" step="1" value="80" />
+                <b id="offset-v">0.80</b>
+            </label>
+
+            <label class="ctl">
+                <span>圆锥半顶角</span>
+                <input type="range" id="alpha" min="28" max="62" step="0.5" value="45" />
+                <b id="alpha-v">45°</b>
+            </label>
+
+            <div class="verdict" id="verdict">—</div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <strong>读数</strong>
+                <span>离心率按 e = sin β / cos α 算</span>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <span class="k">截线</span>
+                    <b id="type">椭圆</b>
+                </div>
+                <div class="stat">
+                    <span class="k">离心率 e</span>
+                    <b id="ecc">0.68</b>
+                </div>
+                <div class="stat">
+                    <span class="k">轴线夹角</span>
+                    <b id="gamma">65°</b>
+                </div>
+                <div class="stat">
+                    <span class="k">半顶角 α</span>
+                    <b id="alpha-o">45°</b>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="vendor/three.min.js"></script>
+    <script>
+        (function () {
+            const H = 2.2;              /* 单叶圆锥的高，尖在原点 */
+            const RAD = Math.PI / 180;
+
+            let alpha = 45;             /* 半顶角 */
+            let beta = 25;              /* 切面法线与轴的夹角 */
+            let offset = 0.8;           /* 切面在轴上截到的 y */
+
+            const host = document.getElementById("stage");
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            host.appendChild(renderer.domElement);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+
+            /* ---------- 配色：跟着站点主题走 ---------- */
+            function accent() {
+                const v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+                return v || "#2f7d63";
+            }
+
+            function muted() {
+                const v = getComputedStyle(document.documentElement).getPropertyValue("--text-2").trim();
+                return v || "#8a8a94";
+            }
+
+            /* ---------- 相机：自己写轨道，省一个 addon 文件 ---------- */
+            let yaw = 0.62, pitch = 0.26, dist = 9.6;
+            let dirty = true;
+
+            function placeCamera() {
+                const cp = Math.cos(pitch), sp = Math.sin(pitch);
+                camera.position.set(
+                    dist * cp * Math.sin(yaw),
+                    dist * sp,
+                    dist * cp * Math.cos(yaw)
+                );
+                camera.lookAt(0, 0, 0);
+                dirty = true;
+            }
+
+            /* ---------- 圆锥：两叶，半透明 + 母线 ---------- */
+            let coneGroup = null;
+
+            function buildCone() {
+                if (coneGroup) {
+                    scene.remove(coneGroup);
+                    coneGroup.traverse((o) => {
+                        if (o.geometry) o.geometry.dispose();
+                        if (o.material) o.material.dispose();
+                    });
+                }
+
+                coneGroup = new THREE.Group();
+                scene.add(coneGroup);
+
+                const k = Math.tan(alpha * RAD);
+                const R = H * k;
+                const col = new THREE.Color(accent());
+
+                /* 面：尖在原点，口朝上下 */
+                const shell = new THREE.ConeGeometry(R, H, 96, 1, true);
+                shell.translate(0, H / 2, 0);
+
+                const faceMat = new THREE.MeshBasicMaterial({
+                    color: col,
+                    transparent: true,
+                    opacity: 0.13,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+
+                coneGroup.add(new THREE.Mesh(shell, faceMat));
+                coneGroup.add(new THREE.Mesh(shell.clone().scale(1, -1, 1), faceMat));
+
+                /* 线：母线和两道等高圈 */
+                const verts = [];
+                const N = 24;
+                for (let i = 0; i < N; i++) {
+                    const a = i / N * Math.PI * 2;
+                    const x = R * Math.cos(a), z = R * Math.sin(a);
+                    verts.push(0, 0, 0, x, H, z);
+                    verts.push(0, 0, 0, x, -H, z);
+                }
+
+                for (const t of [0.55, 1]) {
+                    const r = R * t, y = H * t;
+                    for (let i = 0; i < 72; i++) {
+                        const a1 = i / 72 * Math.PI * 2;
+                        const a2 = (i + 1) / 72 * Math.PI * 2;
+                        verts.push(r * Math.cos(a1), y, r * Math.sin(a1), r * Math.cos(a2), y, r * Math.sin(a2));
+                        verts.push(r * Math.cos(a1), -y, r * Math.sin(a1), r * Math.cos(a2), -y, r * Math.sin(a2));
+                    }
+                }
+
+                const lineGeo = new THREE.BufferGeometry();
+                lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+
+                coneGroup.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+                    color: col,
+                    transparent: true,
+                    opacity: 0.4
+                })));
+
+                /* 轴 */
+                const axisGeo = new THREE.BufferGeometry();
+                axisGeo.setAttribute("position", new THREE.Float32BufferAttribute(
+                    [0, -H * 1.18, 0, 0, H * 1.18, 0], 3));
+                coneGroup.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({
+                    color: new THREE.Color(muted()),
+                    transparent: true,
+                    opacity: 0.35
+                })));
+
+                buildPlane();
+                dirty = true;
+            }
+
+            /* ---------- 切面：一块跟着圆锥大小的淡圆盘，只留一圈细边 ---------- */
+            const planeGroup = new THREE.Group();
+            scene.add(planeGroup);
+
+            function buildPlane() {
+                while (planeGroup.children.length) {
+                    const o = planeGroup.children.pop();
+                    if (o.geometry) o.geometry.dispose();
+                    if (o.material) o.material.dispose();
+                }
+
+                const R = H * Math.tan(alpha * RAD);
+                const rad = R * 1.42;
+
+                const disc = new THREE.Mesh(
+                    new THREE.CircleGeometry(rad, 96),
+                    new THREE.MeshBasicMaterial({
+                        color: new THREE.Color(muted()),
+                        transparent: true,
+                        opacity: 0.045,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    })
+                );
+                planeGroup.add(disc);
+
+                const pts = [];
+                for (let i = 0; i <= 96; i++) {
+                    const a = i / 96 * Math.PI * 2;
+                    pts.push(new THREE.Vector3(rad * Math.cos(a), rad * Math.sin(a), 0));
+                }
+                planeGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(pts),
+                    new THREE.LineBasicMaterial({
+                        color: new THREE.Color(muted()),
+                        transparent: true,
+                        opacity: 0.32
+                    })
+                ));
+            }
+
+            function placePlane() {
+                const b = beta * RAD;
+                const n = new THREE.Vector3(Math.sin(b), Math.cos(b), 0);
+                planeGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+                planeGroup.position.set(0, offset, 0);
+                dirty = true;
+            }
+
+            /* ---------- 截线：解 r(φ) 的二次方程 ---------- */
+            const curveGeo = new THREE.BufferGeometry();
+            const curveMat = new THREE.LineBasicMaterial({ color: new THREE.Color(accent()) });
+            const curve = new THREE.LineSegments(curveGeo, curveMat);
+            scene.add(curve);
+
+            function solveCurve() {
+                const k = Math.tan(alpha * RAD);
+                const T = k * k;
+                const B = Math.tan(beta * RAD);
+                const h = offset;
+
+                const A = 1 - T * B * B;
+                const D = T * h * B;
+                const F = -T * h * h;
+
+                const N = 720;
+                const rings = [[], []];
+
+                for (let i = 0; i <= N; i++) {
+                    const phi = i / N * Math.PI * 2;
+                    const c = Math.cos(phi), s = Math.sin(phi);
+                    const P = A * c * c + s * s;
+                    const Q = 2 * D * c;
+                    const disc = Q * Q - 4 * P * F;
+
+                    if (Math.abs(P) < 1e-9 || disc < 0) {
+                        rings[0].push(null);
+                        rings[1].push(null);
+                        continue;
+                    }
+
+                    const sq = Math.sqrt(disc);
+                    for (let j = 0; j < 2; j++) {
+                        const r = (-Q + (j === 0 ? sq : -sq)) / (2 * P);
+                        if (!(r > 0)) { rings[j].push(null); continue; }
+
+                        const x = r * c, z = r * s;
+                        const y = h - x * B;
+                        if (Math.abs(y) > H + 1e-3) { rings[j].push(null); continue; }
+
+                        rings[j].push([x, y, z]);
+                    }
+                }
+
+                const verts = [];
+                for (const ring of rings) {
+                    for (let i = 0; i < ring.length - 1; i++) {
+                        const p = ring[i], q = ring[i + 1];
+                        if (!p || !q) continue;
+                        const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+                        if (d > 0.55) continue;
+                        verts.push(p[0], p[1], p[2], q[0], q[1], q[2]);
+                    }
+                }
+
+                curveGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+                curveGeo.computeBoundingSphere();
+                dirty = true;
+            }
+
+            /* ---------- 读数 ---------- */
+            const elBeta = document.getElementById("beta");
+            const elOffset = document.getElementById("offset");
+            const elAlpha = document.getElementById("alpha");
+            const outBeta = document.getElementById("beta-v");
+            const outOffset = document.getElementById("offset-v");
+            const outAlpha = document.getElementById("alpha-v");
+            const outType = document.getElementById("type");
+            const outEcc = document.getElementById("ecc");
+            const outGamma = document.getElementById("gamma");
+            const outAlphaO = document.getElementById("alpha-o");
+            const verdict = document.getElementById("verdict");
+
+            function classify() {
+                const k = Math.tan(alpha * RAD);
+                const T = k * k;
+                const B = Math.tan(beta * RAD);
+                const A = 1 - T * B * B;
+
+                if (beta >= 87.5) return { name: "退化：两条母线", note: "切面几乎过轴，截出来是两条直线，不算圆锥曲线。" };
+                if (beta < 0.4) return { name: "圆", note: "切面垂直于轴，截线是圆。" };
+                if (Math.abs(A) < 2e-3) return { name: "抛物线", note: "切面和平行于母线，e 刚好等于 1。" };
+                if (A > 0) return { name: "椭圆", note: "切面只碰到同一叶，截线是闭合的椭圆。" };
+                return { name: "双曲线", note: "切面同时穿过两叶，截线是分开的两支。" };
+            }
+
+            function paint() {
+                const info = classify();
+                const e = Math.sin(beta * RAD) / Math.cos(alpha * RAD);
+
+                outBeta.textContent = beta.toFixed(1).replace(/\.0$/, "") + "°";
+                outOffset.textContent = offset.toFixed(2);
+                outAlpha.textContent = alpha.toFixed(1).replace(/\.0$/, "") + "°";
+
+                outType.textContent = info.name;
+                outEcc.textContent = info.name.indexOf("退化") === 0 ? "—" : e.toFixed(3);
+                outGamma.textContent = (90 - beta).toFixed(1).replace(/\.0$/, "") + "°";
+                outAlphaO.textContent = alpha.toFixed(1).replace(/\.0$/, "") + "°";
+
+                const formula = "e = sin " + beta.toFixed(1) + "° ÷ cos " + alpha.toFixed(1) +
+                    "° = " + e.toFixed(3);
+                verdict.innerHTML = "<b>" + info.name + "</b>　" + info.note +
+                    (info.name.indexOf("退化") === 0 ? "" : "<br>" + formula);
+            }
+
+            function refresh(rebuild) {
+                if (rebuild) buildCone();
+                placePlane();
+                solveCurve();
+                paint();
+            }
+
+            /* ---------- 交互 ---------- */
+            const pointers = new Map();
+            let pinchPrev = 0;
+
+            const canvas = renderer.domElement;
+
+            canvas.addEventListener("pointerdown", (e) => {
+                canvas.setPointerCapture(e.pointerId);
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.size === 2) pinchPrev = pinchDist();
+            });
+
+            canvas.addEventListener("pointermove", (e) => {
+                if (!pointers.has(e.pointerId)) return;
+                const prev = pointers.get(e.pointerId);
+
+                if (pointers.size === 1) {
+                    yaw -= (e.clientX - prev.x) * 0.008;
+                    pitch = Math.max(-1.15, Math.min(1.15, pitch + (e.clientY - prev.y) * 0.006));
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    placeCamera();
+                } else {
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    const d = pinchDist();
+                    if (pinchPrev > 0 && d > 0) {
+                        dist = Math.max(5.5, Math.min(16, dist * pinchPrev / d));
+                        placeCamera();
+                    }
+                    pinchPrev = d;
+                }
+            });
+
+            function release(e) {
+                pointers.delete(e.pointerId);
+                if (pointers.size < 2) pinchPrev = 0;
+            }
+
+            canvas.addEventListener("pointerup", release);
+            canvas.addEventListener("pointercancel", release);
+
+            function pinchDist() {
+                const list = [...pointers.values()];
+                if (list.length < 2) return 0;
+                return Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y);
+            }
+
+            canvas.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                dist = Math.max(5.5, Math.min(16, dist * (1 + e.deltaY * 0.0011)));
+                placeCamera();
+            }, { passive: false });
+
+            elBeta.addEventListener("input", () => {
+                beta = Number(elBeta.value);
+                refresh(false);
+            });
+
+            elOffset.addEventListener("input", () => {
+                offset = Number(elOffset.value) / 100;
+                refresh(false);
+            });
+
+            elAlpha.addEventListener("input", () => {
+                alpha = Number(elAlpha.value);
+                refresh(true);
+            });
+
+            /* ---------- 尺寸 ---------- */
+            function resize() {
+                const w = host.clientWidth;
+                const h = host.clientHeight;
+                if (!w || !h) return;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                dirty = true;
+            }
+
+            window.addEventListener("resize", resize);
+
+            /* ---------- 主题变了要重新上色 ---------- */
+            new MutationObserver(() => {
+                curveMat.color.set(accent());
+                buildCone();
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+            /* ---------- 主循环：没变就不画 ---------- */
+            function loop() {
+                requestAnimationFrame(loop);
+                if (dirty) {
+                    renderer.render(scene, camera);
+                    dirty = false;
+                }
+            }
+
+            resize();
+            placeCamera();
+            refresh(true);
+            loop();
+        })();
+    </script>
+</body>
+
+</html>
