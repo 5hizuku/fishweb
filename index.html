@@ -25,7 +25,6 @@
             <a data-nav="links" href="#/links">友链</a>
             <a data-nav="tools" href="#/tools">工具</a>
             <a data-nav="about" href="#/about">关于</a>
-            <a class="nav-dice" id="nav-dice" href="#/posts" title="随机看一篇">随机</a>
         </nav>
     </header>
 
@@ -73,6 +72,17 @@
                                 aria-label="搜索文章">
                         </label>
                         <span class="dl-count" id="post-count"></span>
+                        <button class="post-shuffle" id="post-shuffle" type="button" title="随机抽一篇打开">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m18 14 4 4-4 4"></path>
+                                <path d="m18 2 4 4-4 4"></path>
+                                <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"></path>
+                                <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"></path>
+                                <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path>
+                            </svg>
+                            <span>随便看一篇</span>
+                        </button>
                     </div>
                     <nav class="tag-bar" id="tag-bar" aria-label="标签筛选"></nav>
                     <ul class="post-list" id="post-tree"></ul>

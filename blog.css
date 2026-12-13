@@ -484,9 +484,9 @@ body::after {
         white-space: nowrap;
     }
 
-    .site-nav a.nav-dice {
-        margin-left: 3px;
-        padding-left: 11px;
+    /* 搜索框放不下时，「随便看一篇」换到第二行，靠右和上面的篇数对齐 */
+    .post-shuffle {
+        margin-left: auto;
     }
 }
 

@@ -1413,9 +1413,9 @@
         });
     }
 
-    /* ---------- 导航上的「随机」：随便抽一篇打开 ---------- */
+    /* ---------- 文章列表的「随便看一篇」：随便抽一篇打开 ---------- */
     function initDice() {
-        const dice = $("nav-dice");
+        const dice = $("post-shuffle");
         if (!dice) return;
 
         dice.addEventListener("click", (event) => {

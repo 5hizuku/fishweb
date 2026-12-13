@@ -418,6 +418,40 @@ body[data-view="home"]::after {
     font-size: .88rem;
 }
 
+/* ---------- 文章列表的「随便看一篇」 ----------
+   搜索框旁边的小胶囊按钮：跟搜索框同高同圆角，悬停才上主色，
+   平时不抢视线——它是个备用入口，不是主操作 */
+.post-shuffle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-strong);
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: .82rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.post-shuffle:hover,
+.post-shuffle:focus-visible {
+    color: var(--accent);
+    border-color: rgba(var(--accent-rgb), .5);
+    background: rgba(var(--accent-rgb), .08);
+}
+
+.post-shuffle svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+}
+
 /* ---------- 文件页：书架 ---------- */
 .dl-box {
     padding: 22px 24px 26px;
@@ -1332,17 +1366,6 @@ body[data-view="home"]::after {
     .toc-list {
         transition: none;
     }
-}
-
-/* ---------- 导航上的「随机」 ----------
-   跟其他导航项同一套内边距和圆角，只是左边用一条竖线隔开，
-   一眼看得出它不是视图，是个动作。
-   选择器写成 .site-nav a.nav-dice 才压得住上面那条 .site-nav a 的 padding */
-.site-nav a.nav-dice {
-    margin-left: 6px;
-    border-left: 1px solid var(--glass-border);
-    padding-left: 16px;
-    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
 }
 
 /* ---------- 页尾的彩蛋门 ----------
