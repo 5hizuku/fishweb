@@ -214,17 +214,33 @@
     white-space: nowrap;
 }
 
-/* 公式（MathJax 之类没接，这里只给手写的行间公式留个版式） */
+/* 行间公式：正文由 KaTeX 接管，这里只管外边距与居中 */
 .post-body .formula {
     margin: 1.3em 0;
-    padding: .3em 0;
+    padding: 0;
     color: var(--text);
     font-family: var(--font-formula);
     font-size: 1.02rem;
     text-align: center;
 }
 
+/* 公式改用 KaTeX 之后：外边距由 .formula 一层负责，KaTeX 自己那层清掉 */
+/* KaTeX 字号相对 .formula 的 1.02rem 再放大一级，分式才和正文等重 */
+.post-body .formula .katex {
+    font-size: 1.16em;
+}
+
+.post-body .formula .katex-display {
+    margin: 0;
+}
+
 /* 文末的注 / 小结 */
+
+/* 长公式在窄屏上横向滚动，不撑破卡片 */
+.post-body .formula .katex-display > .katex {
+    max-width: 100%;
+}
+
 .post-body .post-note {
     margin: 1.6em 0 0;
     padding-top: .9em;
@@ -268,7 +284,7 @@ body.post-page {
     margin: 0 0 28px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: rgba(255, 255, 255, .55);
+    background: var(--toc-bg);
 }
 
 .post-page .toc-toggle {

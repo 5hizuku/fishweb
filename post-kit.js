@@ -168,6 +168,28 @@
         observeToc(links, heads);
     }
 
+    /* ---------- 公式 ---------- */
+
+    // 和 site.js 的 renderMath 同一套参数，两边渲染出来才一致
+    function renderMath() {
+        if (!window.renderMathInElement) return;
+
+        try {
+            window.renderMathInElement(postBody, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "\\[", right: "\\]", display: true },
+                    { left: "\\(", right: "\\)", display: false }
+                ],
+                throwOnError: false,
+                ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+            });
+        } catch (error) {
+            /* 公式写错不该挡住正文 */
+        }
+    }
+
     highlightCode();
     buildToc();
+    renderMath();
 })();

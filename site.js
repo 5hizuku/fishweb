@@ -1195,6 +1195,26 @@
         });
     }
 
+    /* 公式：KaTeX 的 auto-render 扫一遍正文。没加载到 KaTeX（断网、文件没推上去）
+       就原样留着 \( \) 的字面文本，正文照常能读，不抛错、不挡住渲染流程 */
+    function renderMath() {
+        if (!window.renderMathInElement) return;
+
+        try {
+            window.renderMathInElement(postBody, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "\\[", right: "\\]", display: true },
+                    { left: "\\(", right: "\\)", display: false }
+                ],
+                throwOnError: false,
+                ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+            });
+        } catch (error) {
+            /* 单条公式写错只影响那一条，别把整篇阅读打断 */
+        }
+    }
+
     async function openPost(folder, slug) {
         const post = POSTS.find((item) => item.folder === folder && item.slug === slug);
 
@@ -1233,6 +1253,7 @@
             rebasePostAssets(post);
             buildToc();
             highlightCode();
+            renderMath();
         } catch (error) {
             if (request !== postRequest) return;
             showPostError(post, error);
