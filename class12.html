@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>高二十二班看啥呢</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        /* 这一页特有的部分，公共的顶栏、面板都在 tool-theme.css 里 */
+
+        .lead {
+            margin: 0 0 4px;
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .sub {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.7;
+        }
+
+        /* ---------- 清单 ---------- */
+        .watch-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .watch-item {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            background: rgba(var(--accent-rgb), .04);
+            transition: background-color .22s ease, border-color .22s ease;
+        }
+
+        .watch-item:hover {
+            background: rgba(var(--accent-rgb), .09);
+            border-color: rgba(var(--accent-rgb), .4);
+        }
+
+        /* 序号：等宽数字，两位数也不会把标题挤歪 */
+        .watch-no {
+            flex: none;
+            min-width: 1.6em;
+            color: var(--accent);
+            font-family: var(--font-title);
+            font-variant-numeric: tabular-nums;
+            font-size: .86rem;
+        }
+
+        .watch-title {
+            color: var(--text);
+            font-size: .95rem;
+            line-height: 1.6;
+        }
+
+        .watch-note {
+            display: block;
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.65;
+        }
+
+        /* ---------- 空态 ---------- */
+        .empty {
+            padding: 42px 10px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .9rem;
+            line-height: 1.9;
+        }
+
+        .empty strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--text);
+            font-weight: normal;
+            font-size: 1rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .watch-item {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>高二十二班看啥呢</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel">
+            <p class="lead">从页尾那个小点儿点进来的吧。</p>
+            <p class="sub">这页不挂在导航上，也不出现在任何列表里，知道地址才进得来。</p>
+
+            <ul class="watch-list" id="watch-list"></ul>
+        </section>
+    </main>
+
+    <script>
+        /* ============================================================
+           往里放东西只需要改下面这个数组，格式：
+               { title: "名字", note: "一句备注，可以不写" }
+           顺序就是页面上的顺序，序号自动生成。
+           ============================================================ */
+        const ITEMS = [
+            // 例：{ title: "让子弹飞", note: "班里放过两遍，第二遍还是笑" }
+        ];
+
+        const EMPTY_TEXT = `
+            <strong>还没往里放东西</strong>
+            等想好了看什么，往 ITEMS 里加一行就行
+        `;
+
+        const list = document.getElementById("watch-list");
+
+        if (!ITEMS.length) {
+            const li = document.createElement("li");
+            li.className = "empty";
+            li.innerHTML = EMPTY_TEXT;
+            list.appendChild(li);
+        } else {
+            ITEMS.forEach((item, i) => {
+                const li = document.createElement("li");
+                li.className = "watch-item";
+
+                const no = document.createElement("span");
+                no.className = "watch-no";
+                no.textContent = String(i + 1).padStart(2, "0");
+
+                const body = document.createElement("div");
+                const title = document.createElement("span");
+                title.className = "watch-title";
+                title.textContent = item.title;
+                body.appendChild(title);
+
+                if (item.note) {
+                    const note = document.createElement("span");
+                    note.className = "watch-note";
+                    note.textContent = item.note;
+                    body.appendChild(note);
+                }
+
+                li.appendChild(no);
+                li.appendChild(body);
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+
+</html>

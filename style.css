@@ -1206,6 +1206,33 @@ body[data-view="home"]::after {
     margin-top: 10px;
 }
 
+/* 页尾彩蛋入口：默认完全透明，鼠标扫到才浮出一个很小的圆点
+   全局是 border-box，这里显式改回 content-box：
+   width/height 决定看得见的点（.55em ≈ 7px），padding 只用来扩热区（约 22px） */
+.egg {
+    box-sizing: content-box;
+    display: inline-block;
+    width: .55em;
+    height: .55em;
+    padding: .6em;
+    margin: -.6em .25em -.6em -.6em;
+    border-radius: 50%;
+    background-color: transparent;
+    background-clip: content-box;
+    vertical-align: -.02em;
+    transition: background-color .22s ease;
+}
+
+.egg:hover {
+    background-color: rgba(var(--accent-rgb), .5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .egg {
+        transition: none;
+    }
+}
+
 .site-footer .gh-link {
     display: inline-flex;
     border-bottom: 0;
