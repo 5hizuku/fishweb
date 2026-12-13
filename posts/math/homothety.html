@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>位似：把图形放大缩小，还能对得上</title>
     <link href="../../article.css" rel="stylesheet" />
+    <script src="../../site-theme.js"></script>
+    <link href="../../assets/katex/katex.min.css" rel="stylesheet" />
 </head>
 
 <body class="post-page">
@@ -20,7 +22,7 @@
 
             <h2>两个参数就够了</h2>
             <p>固定一个点 O，再定一个非零实数 k。对平面上每个点 P，把它沿 OP 方向按比例推一下，落到 P′：</p>
-            <p class="formula">OP′ = k · OP</p>
+            <p class="formula">\[\overrightarrow{OP'}=k\cdot\overrightarrow{OP}\]</p>
             <p>写成坐标就是 P′ = O + k(P − O)。这就是以 O 为中心、比例 k 的位似。k &gt; 1 放大，0 &lt; k &lt; 1 缩小，k &lt; 0 会甩到 O 的另一侧，相当于「倒过来再缩」。</p>
 
             <h2>它保住什么、改什么</h2>
@@ -46,6 +48,8 @@
             <p class="post-note">记法：位似 = 中心 + 比例。中心决定往哪缩，比例决定缩多少，符号决定在不在同一侧。</p>
         </article>
     </div>
+    <script src="../../assets/katex/katex.min.js" defer></script>
+    <script src="../../assets/katex/auto-render.min.js" defer></script>
     <script src="../../post-kit.js" defer></script>
 </body>
 
