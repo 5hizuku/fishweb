@@ -120,7 +120,9 @@
 
     function isIndex(name) { return name === "" || name === "index.html"; }
     /* 独立页面：工具页，以及不挂在导航上的隐藏页 */
-    function isSide(name) { return /^tool_[^/]+\.html$/.test(name) || name === "class12.html"; }
+    function isSide(name) {
+        return /^tool_[^/]+\.html$/.test(name) || name === "class12.html" || name === "eggs.html";
+    }
 
     /* 只在「首页 ↔ 独立页面」之间转场，其他链接照常走 */
     function crosses(a) {

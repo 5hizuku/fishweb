@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间戳转换</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        /* ---------- 当前时间 ---------- */
+        .now-box {
+            padding: 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            background: rgba(var(--accent-rgb), .05);
+            text-align: center;
+        }
+
+        /* 等宽 + tabular-nums：数字每秒跳也不左右晃 */
+        .now-num {
+            display: block;
+            color: var(--accent);
+            font-family: var(--font-title);
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.6rem, 7vw, 2.3rem);
+            letter-spacing: .01em;
+            line-height: 1.2;
+            word-break: break-all;
+        }
+
+        .now-date {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: .82rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .now-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        /* ---------- 互转 ---------- */
+        .conv + .conv {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .conv-title {
+            margin: 0 0 10px;
+            color: var(--text);
+            font-size: .9rem;
+        }
+
+        .conv-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .conv-row input {
+            flex: 1 1 200px;
+            min-width: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 结果：等宽字，左对齐好读 */
+        .conv-out {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .82rem;
+            line-height: 1.8;
+            word-break: break-all;
+            transition: border-color .2s ease, color .2s ease;
+        }
+
+        .conv-out.is-bad {
+            border-color: rgba(220, 90, 90, .5);
+            color: #c0504d;
+        }
+
+        .conv-out b {
+            color: var(--accent);
+            font-weight: normal;
+        }
+
+        @media (max-width: 30rem) {
+            .conv-row input,
+            .conv-row .btn {
+                flex: 1 1 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .conv-out {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>时间戳转换</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <strong>现在</strong>
+                <span>每秒刷新</span>
+            </div>
+
+            <div class="now-box">
+                <span class="now-num" id="now-sec">—</span>
+                <div class="now-date" id="now-ms">—</div>
+                <div class="now-actions">
+                    <button class="btn" id="copy-sec" type="button">复制秒</button>
+                    <button class="btn" id="copy-ms" type="button">复制毫秒</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <strong>互转</strong>
+                <span>本地时区</span>
+            </div>
+
+            <div class="conv">
+                <p class="conv-title">时间戳 → 日期</p>
+                <div class="conv-row">
+                    <input type="text" id="ts-in" placeholder="粘贴时间戳，秒或毫秒都行" inputmode="numeric" />
+                    <button class="btn" id="ts-go" type="button">转成日期</button>
+                </div>
+                <div class="conv-out" id="ts-out">还没转。</div>
+            </div>
+
+            <div class="conv">
+                <p class="conv-title">日期 → 时间戳</p>
+                <div class="conv-row">
+                    <input type="datetime-local" id="dt-in" />
+                    <button class="btn" id="dt-go" type="button">转成时间戳</button>
+                </div>
+                <div class="conv-out" id="dt-out">还没转。</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const nowSec = document.getElementById("now-sec");
+        const nowMs = document.getElementById("now-ms");
+
+        function pad(n) {
+            return n < 10 ? "0" + n : String(n);
+        }
+
+        /* 本地时间，格式 2026-12-13 14:05:33，不搞时区偏移那套 */
+        function localText(ms) {
+            const d = new Date(ms);
+            return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+                " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+        }
+
+        let curSec = 0;
+        let curMs = 0;
+
+        function tickNow() {
+            const now = Date.now();
+            curSec = Math.floor(now / 1000);
+            curMs = now;
+
+            nowSec.textContent = curSec;
+            nowMs.textContent = curMs + " / " + localText(now);
+        }
+
+        tickNow();
+        setInterval(tickNow, 1000);
+
+        /* ---------- 复制 ---------- */
+        function fallback(text, done) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (err) { /* 复制不了就算了 */ }
+            ta.remove();
+        }
+
+        function copy(text, btn) {
+            const done = () => {
+                const old = btn.textContent;
+                btn.textContent = "已复制";
+                setTimeout(() => { btn.textContent = old; }, 1200);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+            } else {
+                fallback(text, done);
+            }
+        }
+
+        document.getElementById("copy-sec").addEventListener("click", (e) => {
+            copy(String(curSec), e.currentTarget);
+        });
+
+        document.getElementById("copy-ms").addEventListener("click", (e) => {
+            copy(String(curMs), e.currentTarget);
+        });
+
+        /* ---------- 时间戳 → 日期 ---------- */
+        const tsIn = document.getElementById("ts-in");
+        const tsOut = document.getElementById("ts-out");
+
+        function toDate() {
+            const raw = tsIn.value.trim();
+            const digits = raw.replace(/[^\d-]/g, "");
+
+            if (!digits || digits === "-") {
+                tsOut.classList.add("is-bad");
+                tsOut.textContent = "先填个时间戳，纯数字。";
+                return;
+            }
+
+            const n = Number(digits);
+            if (!isFinite(n)) {
+                tsOut.classList.add("is-bad");
+                tsOut.textContent = "这个数读不出来。";
+                return;
+            }
+
+            /* 13 位当毫秒，10 位当秒 */
+            const isMs = Math.abs(n) > 1e11;
+            const ms = isMs ? n : n * 1000;
+            const d = new Date(ms);
+
+            if (isNaN(d.getTime())) {
+                tsOut.classList.add("is-bad");
+                tsOut.textContent = "超出能表示的范围了。";
+                return;
+            }
+
+            tsOut.classList.remove("is-bad");
+            tsOut.innerHTML = [
+                "本地　<b>" + localText(ms) + "</b>",
+                "ISO　 " + d.toISOString(),
+                "按 " + (isMs ? "毫秒" : "秒") + " 读的"
+            ].join("<br>");
+        }
+
+        document.getElementById("ts-go").addEventListener("click", toDate);
+        tsIn.addEventListener("keydown", (e) => { if (e.key === "Enter") toDate(); });
+
+        /* ---------- 日期 → 时间戳 ---------- */
+        const dtIn = document.getElementById("dt-in");
+        const dtOut = document.getElementById("dt-out");
+
+        function toStamp() {
+            if (!dtIn.value) {
+                dtOut.classList.add("is-bad");
+                dtOut.textContent = "先选个日期和时间。";
+                return;
+            }
+
+            const d = new Date(dtIn.value);
+            if (isNaN(d.getTime())) {
+                dtOut.classList.add("is-bad");
+                dtOut.textContent = "这个日期读不出来。";
+                return;
+            }
+
+            const ms = d.getTime();
+            dtOut.classList.remove("is-bad");
+            dtOut.innerHTML = [
+                "秒　　 <b>" + Math.floor(ms / 1000) + "</b>",
+                "毫秒　 <b>" + ms + "</b>"
+            ].join("<br>");
+        }
+
+        document.getElementById("dt-go").addEventListener("click", toStamp);
+        dtIn.addEventListener("keydown", (e) => { if (e.key === "Enter") toStamp(); });
+
+        /* 默认填上现在，省得手点日历 */
+        (function () {
+            const d = new Date();
+            dtIn.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+                "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        })();
+    </script>
+</body>
+
+</html>

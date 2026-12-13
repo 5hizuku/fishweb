@@ -1333,3 +1333,112 @@ body[data-view="home"]::after {
         transition: none;
     }
 }
+
+/* ---------- 导航上的「随机」 ----------
+   跟其他导航项同一套内边距和圆角，只是左边用一条竖线隔开，
+   一眼看得出它不是视图，是个动作。
+   选择器写成 .site-nav a.nav-dice 才压得住上面那条 .site-nav a 的 padding */
+.site-nav a.nav-dice {
+    margin-left: 6px;
+    border-left: 1px solid var(--glass-border);
+    padding-left: 16px;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+/* ---------- 页尾的彩蛋门 ----------
+   一个问号，平时压得很淡，鼠标扫过才亮 */
+.egg-door {
+    opacity: .4;
+    transition: opacity .2s ease, color .2s ease;
+}
+
+.egg-door:hover,
+.egg-door:focus-visible {
+    opacity: 1;
+}
+
+/* ---------- 快捷键说明面板 ---------- */
+.keys-help {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(18, 15, 24, .52);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: tf-view-in .2s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+/* 卡片必须是实底：--card 是半透明玻璃色，铺在这层遮罩上会把底下的页面透出来 */
+.keys-card {
+    width: min(400px, 100%);
+    max-height: calc(100vh - 60px);
+    overflow: auto;
+    padding: 22px 24px 18px;
+    background: var(--bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+}
+
+.keys-card h2 {
+    margin: 0 0 14px;
+    color: var(--text);
+    font-family: var(--font-title);
+    font-size: 1.05rem;
+    font-weight: normal;
+    letter-spacing: .02em;
+}
+
+/* 两栏：左边按键，右边说明。dt 定宽，dd 才不会被长说明挤走 */
+.keys-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    margin: 0;
+    align-items: center;
+}
+
+.keys-card dt {
+    display: flex;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.keys-card dd {
+    margin: 0;
+    color: var(--text-2);
+    font-size: .88rem;
+}
+
+.keys-card kbd {
+    min-width: 22px;
+    padding: 2px 6px;
+    border: 1px solid var(--glass-border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: rgba(var(--accent-rgb), .07);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .76rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.keys-hint {
+    margin: 16px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--glass-border);
+    color: var(--muted);
+    font-size: .78rem;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .keys-help {
+        animation: none;
+    }
+}

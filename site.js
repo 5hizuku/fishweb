@@ -17,6 +17,27 @@
     const $ = (id) => document.getElementById(id);
     const siteTitle = document.title;
 
+    /* ---------- 彩蛋记录 ----------
+       四个彩蛋的发现情况存在 localStorage 的 tf-eggs 里，eggs.html 读这份数据显示进度。
+       只用字符串 id，顺序就是 eggs.html 里的展示顺序 */
+    const EGG_KEY = "tf-eggs";
+
+    function eggsFound() {
+        try {
+            const list = JSON.parse(localStorage.getItem(EGG_KEY) || "[]");
+            return Array.isArray(list) ? list : [];
+        } catch (err) {
+            return [];
+        }
+    }
+
+    function eggFound(id) {
+        const list = eggsFound();
+        if (list.indexOf(id) !== -1) return;
+        list.push(id);
+        try { localStorage.setItem(EGG_KEY, JSON.stringify(list)); } catch (err) { /* 存不了就算了 */ }
+    }
+
     /* ---------- 提示条 + 复制 ---------- */
     const toastEl = $("copy-toast");
     let toastTimer = null;
@@ -962,6 +983,8 @@
                 copyToClipboard(qq).then((copied) => {
                     showToast(copied ? "QQ：" + qq + "（已复制）" : "QQ：" + qq);
                 });
+
+                eggFound("logo");
             });
         }
 
@@ -983,6 +1006,7 @@
 
                 if (taps < 3) return;
                 taps = 0;
+                eggFound("copy");
 
                 /* 造一个临时链接去点，这样能复用站点的转场遮罩；
                    坐标取 © 自己的位置，遮罩就从这儿放大出去 */
@@ -1013,6 +1037,7 @@
             if (step === KONAMI.length) {
                 step = 0;
                 party();
+                eggFound("konami");
             }
         });
     }
@@ -1388,9 +1413,191 @@
         });
     }
 
+    /* ---------- 导航上的「随机」：随便抽一篇打开 ---------- */
+    function initDice() {
+        const dice = $("nav-dice");
+        if (!dice) return;
+
+        dice.addEventListener("click", (event) => {
+            event.preventDefault();
+            if (!POSTS.length) return;
+
+            /* 避开正在看的那篇，免得点一下等于没点 */
+            const viewing = location.hash.match(/^#\/post\/([^/]+)\/([^/]+)/);
+            let pool = POSTS;
+
+            if (viewing) {
+                const rest = POSTS.filter(
+                    (p) => !(p.folder === viewing[1] && p.slug === viewing[2])
+                );
+                if (rest.length) pool = rest;
+            }
+
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            location.hash = "#/post/" + pick.folder + "/" + pick.slug;
+        });
+    }
+
+    /* ---------- 键盘快捷键 ----------
+       / 搜文章、g 加字母跳视图、? 看说明、Esc 关掉。
+       在输入框里打字一律不拦 */
+    function initKeys() {
+        let gMode = false;
+        let gTimer = 0;
+        let panel = null;
+
+        const ROUTES = { h: "home", p: "posts", f: "files", l: "links", t: "tools", a: "about" };
+
+        function isTyping(el) {
+            if (!el || !el.tagName) return false;
+            const tag = el.tagName.toLowerCase();
+            return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+        }
+
+        function closePanel() {
+            if (!panel) return;
+            panel.remove();
+            panel = null;
+        }
+
+        function openPanel() {
+            if (panel) { closePanel(); return; }
+
+            panel = document.createElement("div");
+            panel.className = "keys-help";
+            panel.innerHTML = [
+                '<div class="keys-card">',
+                '<h2>键盘快捷键</h2>',
+                '<dl>',
+                '<dt><kbd>/</kbd></dt><dd>搜索文章</dd>',
+                '<dt><kbd>g</kbd> <kbd>h</kbd></dt><dd>回首页</dd>',
+                '<dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>文章</dd>',
+                '<dt><kbd>g</kbd> <kbd>f</kbd></dt><dd>文件</dd>',
+                '<dt><kbd>g</kbd> <kbd>l</kbd></dt><dd>友链</dd>',
+                '<dt><kbd>g</kbd> <kbd>t</kbd></dt><dd>工具</dd>',
+                '<dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>关于</dd>',
+                '<dt><kbd>Esc</kbd></dt><dd>关掉这个面板</dd>',
+                '</dl>',
+                '<p class="keys-hint">按 <kbd>?</kbd> 或点面板外面关闭</p>',
+                '</div>'
+            ].join("");
+
+            /* 点遮罩本身才关，点里面的文字不关 */
+            panel.addEventListener("click", (event) => {
+                if (event.target === panel) closePanel();
+            });
+
+            document.body.appendChild(panel);
+        }
+
+        function focusSearch() {
+            location.hash = "#/posts";
+            /* 视图刚切过去，输入框还是 hidden，等一帧再聚焦 */
+            setTimeout(() => {
+                if (postSearch) {
+                    postSearch.focus();
+                    postSearch.select();
+                }
+            }, 60);
+        }
+
+        window.addEventListener("keydown", (event) => {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+            if (event.key === "Escape") {
+                closePanel();
+                if (postSearch && document.activeElement === postSearch) postSearch.blur();
+                return;
+            }
+
+            if (isTyping(event.target)) return;
+
+            const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+
+            if (gMode) {
+                clearTimeout(gTimer);
+                gMode = false;
+
+                if (ROUTES[key]) {
+                    event.preventDefault();
+                    location.hash = "#/" + ROUTES[key];
+                }
+                return;
+            }
+
+            if (key === "g") {
+                gMode = true;
+                clearTimeout(gTimer);
+                gTimer = setTimeout(() => { gMode = false; }, 1200);
+                return;
+            }
+
+            if (key === "/") {
+                event.preventDefault();
+                focusSearch();
+                return;
+            }
+
+            if (event.key === "?") {
+                event.preventDefault();
+                openPanel();
+            }
+        });
+    }
+
+    /* ---------- 阅读视图顶部的进度条 ----------
+       独立文章页那份在 site-theme.js 里；这里只管首页里的 #post-reader。
+       起点是阅读区顶部进入视口，终点是它的底部贴到视口底部 */
+    function initReaderProgress() {
+        if (!postReader) return;
+
+        const bar = document.createElement("div");
+        bar.className = "read-progress";
+        document.body.appendChild(bar);
+
+        let ticking = false;
+
+        function update() {
+            ticking = false;
+
+            if (postReader.hidden) {
+                bar.style.transform = "scaleX(0)";
+                return;
+            }
+
+            const box = postReader.getBoundingClientRect();
+            const span = postReader.offsetHeight - window.innerHeight;
+            const passed = -box.top;
+
+            const ratio = span > 0
+                ? Math.min(1, Math.max(0, passed / span))
+                : (passed > 0 ? 1 : 0);
+
+            bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        }
+
+        function request() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        }
+
+        window.addEventListener("scroll", request, { passive: true });
+        window.addEventListener("resize", request);
+        window.addEventListener("hashchange", () => {
+            update();
+            setTimeout(update, 320);   /* 文章是 fetch 回来的，等它撑开高度再算一次 */
+        });
+
+        update();
+    }
+
     if (views.length) {
         initHomeFx();
         initEasterEggs();
+        initDice();
+        initKeys();
+        initReaderProgress();
         window.addEventListener("hashchange", route);
         route();
     }

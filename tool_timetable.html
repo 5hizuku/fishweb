@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课表</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        /* 表格窄屏放不下就横向滚，别把格子挤成一条缝 */
+        .tt-wrap {
+            overflow-x: auto;
+            margin: 0 -16px;
+            padding: 0 16px;
+        }
+
+        .tt {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .tt th,
+        .tt td {
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            font-weight: normal;
+        }
+
+        .tt thead th {
+            padding: 9px 4px;
+            color: var(--muted);
+            font-size: .8rem;
+            letter-spacing: .02em;
+        }
+
+        /* 行首的节次 */
+        .tt tbody th {
+            width: 62px;
+            padding: 8px 4px;
+            color: var(--muted);
+            font-size: .76rem;
+        }
+
+        /* 单元格：点一下就能打字 */
+        .tt td {
+            height: 46px;
+            padding: 6px 4px;
+            color: var(--text);
+            font-size: .82rem;
+            line-height: 1.45;
+            outline: none;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+            transition: background-color .18s ease;
+        }
+
+        .tt td:hover {
+            background: rgba(var(--accent-rgb), .06);
+        }
+
+        .tt td:focus {
+            background: rgba(var(--accent-rgb), .1);
+            box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .5);
+        }
+
+        /* 今天那一列：表头加实心色，格子里铺一层很淡的主色 */
+        .tt .is-today {
+            background: rgba(var(--accent-rgb), .07);
+        }
+
+        .tt thead .is-today {
+            background: rgba(var(--accent-rgb), .16);
+            color: var(--accent);
+        }
+
+        .tt tbody .is-today:hover {
+            background: rgba(var(--accent-rgb), .12);
+        }
+
+        .tt-tip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: .78rem;
+            line-height: 1.7;
+        }
+
+        .tt-clear {
+            flex: none;
+            padding: 4px 10px;
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: .76rem;
+            cursor: pointer;
+            transition: color .2s, border-color .2s, background-color .2s;
+        }
+
+        .tt-clear:hover {
+            border-color: rgba(220, 90, 90, .5);
+            background: rgba(220, 90, 90, .1);
+            color: #c0504d;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tt td,
+            .tt-clear {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>课表</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <strong>一周的课</strong>
+                <span id="tt-today">今天</span>
+            </div>
+
+            <div class="tt-wrap">
+                <table class="tt" id="tt"></table>
+            </div>
+
+            <div class="tt-tip">
+                <span>点格子直接改，改完自动存，存在这台设备上。</span>
+                <button class="tt-clear" id="tt-clear" type="button">清空全部</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* ============================================================
+           课表：7 列（周一~周日）× 8 行（第 1~8 节）
+           数据存 localStorage 的 tf-timetable，就是一个二维数组：
+               [[周一第1节, 周一第2节, ...], [周二第1节, ...], ...]
+           下标 [day][slot]，day 0 = 周一
+           ============================================================ */
+        const KEY = "tf-timetable";
+        const DAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+        const SLOTS = 8;
+
+        const table = document.getElementById("tt");
+        const todayEl = document.getElementById("tt-today");
+        const clearBtn = document.getElementById("tt-clear");
+
+        function blank() {
+            return DAYS.map(() => Array.from({ length: SLOTS }, () => ""));
+        }
+
+        function load() {
+            try {
+                const data = JSON.parse(localStorage.getItem(KEY) || "null");
+                if (!Array.isArray(data) || data.length !== DAYS.length) return blank();
+
+                /* 老数据行数可能不够，补齐 */
+                return DAYS.map((_, day) => {
+                    const row = Array.isArray(data[day]) ? data[day] : [];
+                    return Array.from({ length: SLOTS }, (_, slot) => row[slot] || "");
+                });
+            } catch (err) {
+                return blank();
+            }
+        }
+
+        let data = load();
+        let saveTimer = 0;
+
+        /* 打字时别每按一个键就写一次，停手 400ms 再存 */
+        function saveSoon() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* 存不了就算了 */ }
+            }, 400);
+        }
+
+        /* JS 的 getDay()：周日是 0。这里换成周一 = 0 */
+        const jsDay = new Date().getDay();
+        const today = jsDay === 0 ? 6 : jsDay - 1;
+
+        todayEl.textContent = "今天是" + DAYS[today];
+
+        /* ---------- 建表头 ---------- */
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+
+        const corner = document.createElement("th");
+        headRow.appendChild(corner);
+
+        DAYS.forEach((name, day) => {
+            const th = document.createElement("th");
+            th.textContent = name;
+            if (day === today) th.classList.add("is-today");
+            headRow.appendChild(th);
+        });
+
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        /* ---------- 建表格 ---------- */
+        const tbody = document.createElement("tbody");
+
+        for (let slot = 0; slot < SLOTS; slot += 1) {
+            const tr = document.createElement("tr");
+
+            const th = document.createElement("th");
+            th.textContent = "第 " + (slot + 1) + " 节";
+            tr.appendChild(th);
+
+            for (let day = 0; day < DAYS.length; day += 1) {
+                const td = document.createElement("td");
+                td.contentEditable = "true";
+                td.spellcheck = false;
+                td.dataset.day = day;
+                td.dataset.slot = slot;
+                td.textContent = data[day][slot];
+
+                if (day === today) td.classList.add("is-today");
+
+                td.addEventListener("input", () => {
+                    data[day][slot] = td.textContent.trim();
+                    saveSoon();
+                });
+
+                /* 回车不要换行，直接跳出去；Tab 交给浏览器自己走 */
+                td.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        td.blur();
+                    }
+                });
+
+                tr.appendChild(td);
+            }
+
+            tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+
+        /* ---------- 清空 ---------- */
+        clearBtn.addEventListener("click", () => {
+            const has = data.some((row) => row.some((cell) => cell));
+            if (!has) return;
+            if (!window.confirm("清空整张课表？清掉就找不回来了。")) return;
+
+            data = blank();
+            try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* 忽略 */ }
+
+            table.querySelectorAll("td").forEach((td) => {
+                td.textContent = "";
+            });
+        });
+
+        /* 关页面前把没来得及存的补一次 */
+        window.addEventListener("beforeunload", () => {
+            clearTimeout(saveTimer);
+            try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* 忽略 */ }
+        });
+    </script>
+</body>
+
+</html>

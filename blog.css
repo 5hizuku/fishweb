@@ -462,6 +462,32 @@ body::after {
         padding: 10px 12px;
         border-radius: var(--radius);
     }
+
+    /* 七个导航项挤在 420 宽里会被压成竖排字（每行一个字）。
+       收紧内边距让它们排成一行，再窄就横向滑动，不换行也不缩成两行字 */
+    .site-nav {
+        flex-wrap: nowrap;
+        gap: 2px;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .site-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .site-nav a {
+        flex: none;
+        padding: 6px 9px;
+        font-size: .85rem;
+        white-space: nowrap;
+    }
+
+    .site-nav a.nav-dice {
+        margin-left: 3px;
+        padding-left: 11px;
+    }
 }
 
 /* ---------- 主题切换按钮（site-theme.js 注入） ---------- */
@@ -664,5 +690,32 @@ html[data-theme="dark"] .top {
 @media (max-width: 40rem) {
     html[data-theme="dark"] body::before {
         filter: saturate(.6) brightness(.46);
+    }
+}
+
+/* ---------- 文章页顶部的阅读进度条 ----------
+   只沿顶边一条 2px 的线，滚多少走多少。
+   用 transform: scaleX 而不是改 width：改宽度每帧都要重排，
+   缩放只走合成层，滚动时不会掉帧。
+   transform-origin 必须在左边，否则会从中间往两边长 */
+.read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* 减少动态效果时不要这条跟着动的线，直接不给它增长的机会不管用，
+       所以这里只保留线本身，JS 那边照常算，但线不动也没关系 */
+    .read-progress {
+        display: none;
     }
 }

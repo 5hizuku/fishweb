@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>404 · 这条鱼游走了</title>
+
+    <!-- GitHub Pages 的项目站点挂在 /fishweb/ 下，404 页的 URL 却可能是任意层级，
+         相对路径会解析到不存在的目录。所以先试绝对路径，失败再退回相对路径（本地打开时用） -->
+    <link rel="stylesheet" href="/fishweb/tool-theme.css"
+        onerror="this.onerror=null;this.href='tool-theme.css'" />
+    <script src="/fishweb/site-theme.js" onerror="this.onerror=null;this.src='site-theme.js'"></script>
+
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .nf {
+            width: min(460px, 100%);
+            text-align: center;
+        }
+
+        /* 大号 404：用标题字体，字距拉开，像站点的其他大标题 */
+        .nf-code {
+            margin: 0;
+            color: rgba(var(--accent-rgb), .28);
+            font-family: var(--font-title);
+            font-size: clamp(5rem, 22vw, 8.5rem);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .08em;
+            line-height: 1;
+        }
+
+        .nf h1 {
+            margin: 4px 0 0;
+            color: var(--text);
+            font-family: var(--font-title);
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            font-weight: normal;
+            letter-spacing: .02em;
+        }
+
+        .nf-desc {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.85;
+        }
+
+        /* 把走丢的地址显示出来，方便自己看出是哪儿打错了 */
+        .nf-path {
+            margin: 14px 0 0;
+            padding: 8px 12px;
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .78rem;
+            line-height: 1.7;
+            word-break: break-all;
+        }
+
+        /* 宽度跟着文字走，再用 auto 外边距居中；
+           只写 inline-flex 时会被某些默认规则拉成全宽 */
+        .nf-back {
+            display: flex;
+            width: fit-content;
+            margin: 22px auto 0;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 22px;
+            border-radius: var(--radius-pill);
+            background: rgba(var(--accent-rgb), .12);
+            color: var(--accent);
+            font-size: .88rem;
+            text-decoration: none;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .nf-back:hover {
+            background: rgba(var(--accent-rgb), .2);
+            transform: translateY(-1px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nf-back {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="nf">
+        <p class="nf-code">404</p>
+        <h1>这条鱼游走了</h1>
+        <p class="nf-desc">你要找的页面不在这儿。可能是地址打错了，也可能是它从来就没存在过。</p>
+        <p class="nf-path" id="nf-path"></p>
+        <a class="nf-back" id="nf-back" href="index.html">回首页</a>
+    </main>
+
+    <script>
+        /* 站点根：线上在 /fishweb/ 下，本地直接在根目录 */
+        var root = location.pathname.indexOf("/fishweb/") === 0 ? "/fishweb/" : "/";
+
+        document.getElementById("nf-back").href = root + "index.html";
+        document.getElementById("nf-path").textContent = decodeURIComponent(location.pathname);
+    </script>
+</body>
+
+</html>

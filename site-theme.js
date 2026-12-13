@@ -34,7 +34,13 @@
     }
 
     function resolve() {
-        return stored() || (systemDark() ? "dark" : "light");
+        /* 没手动选过时，凌晨 0–5 点先给深色：这个点开网页的人，屏幕越暗越好 */
+        return stored() || (deepNight() || systemDark() ? "dark" : "light");
+    }
+
+    function deepNight() {
+        var hour = new Date().getHours();
+        return hour >= 0 && hour < 5;
     }
 
     function apply(theme) {
@@ -167,4 +173,53 @@
     } else {
         place();
     }
+
+    /* ---------- 文章页顶部的阅读进度条 ----------
+       只给独立的文章页（body.post-page）；首页里的阅读视图由 site.js 另管。
+       用 scaleX 而不是改 width：改宽度会触发布局，缩放只走合成层 */
+    function initProgress() {
+        if (!document.body || !document.body.classList.contains("post-page")) return;
+
+        var bar = document.createElement("div");
+        bar.className = "read-progress";
+        document.body.appendChild(bar);
+
+        var ticking = false;
+
+        function update() {
+            ticking = false;
+            var doc = document.documentElement;
+            var max = doc.scrollHeight - window.innerHeight;
+            var ratio = max > 0 ? doc.scrollTop / max : 0;
+            bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        }
+
+        function request() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        }
+
+        window.addEventListener("scroll", request, { passive: true });
+        window.addEventListener("resize", request);
+        update();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initProgress);
+    } else {
+        initProgress();
+    }
+
+    /* ---------- 控制台彩蛋 ----------
+       会按 F12 的人基本只有同行和好奇的同学，给他们留一行字 */
+    try {
+        console.log(
+            "%c Thirtyfish ",
+            "background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px"
+        );
+        console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。", "color:#2f9e8f");
+        console.log("源码：https://github.com/5hizuku/fishweb");
+        console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+    } catch (err) { /* 控制台被封了就跳过 */ }
 })();

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>倒计时</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        .add-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .add-row #cd-name {
+            flex: 1 1 140px;
+            min-width: 0;
+        }
+
+        .add-row #cd-date {
+            flex: 1 1 190px;
+            min-width: 0;
+        }
+
+        /* ---------- 列表 ---------- */
+        .cd-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cd-item {
+            padding: 14px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            background: rgba(var(--accent-rgb), .04);
+            transition: background-color .22s ease, border-color .22s ease;
+        }
+
+        .cd-item:hover {
+            background: rgba(var(--accent-rgb), .08);
+            border-color: rgba(var(--accent-rgb), .35);
+        }
+
+        /* 已经过期的整条压暗 */
+        .cd-item.is-past {
+            opacity: .6;
+        }
+
+        .cd-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .cd-name {
+            color: var(--text);
+            font-family: var(--font-title);
+            font-size: 1rem;
+        }
+
+        .cd-del {
+            flex: none;
+            padding: 2px 8px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: .78rem;
+            cursor: pointer;
+            transition: color .2s, background-color .2s;
+        }
+
+        .cd-del:hover {
+            background: rgba(220, 90, 90, .12);
+            color: #c0504d;
+        }
+
+        /* 大数字：等宽，秒数跳动时宽度不抖 */
+        .cd-time {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 2px 6px;
+            margin: 8px 0 2px;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cd-time b {
+            font-family: var(--font-title);
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: normal;
+            line-height: 1.1;
+        }
+
+        .cd-time span {
+            margin-right: 6px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .cd-when {
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .cd-empty {
+            padding: 36px 10px;
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.9;
+            text-align: center;
+        }
+
+        @media (max-width: 30rem) {
+            .add-row #cd-date,
+            .add-row #cd-name,
+            .add-row .btn {
+                flex: 1 1 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cd-item,
+            .cd-del {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>倒计时</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <strong>加一个</strong>
+                <span>名称 + 日期，点添加</span>
+            </div>
+            <div class="add-row">
+                <input type="text" id="cd-name" placeholder="名称，比如 高考" maxlength="20" />
+                <input type="datetime-local" id="cd-date" />
+                <button class="btn" id="cd-add" type="button">添加</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <strong>还有多久</strong>
+                <span>每秒刷新</span>
+            </div>
+            <ul class="cd-list" id="cd-list"></ul>
+        </section>
+    </main>
+
+    <script>
+        /* ============================================================
+           数据存在 localStorage 的 tf-countdown 里，结构：
+               [{ name: "高考", at: "2027-06-07T09:00" }]
+           at 是 datetime-local 的原样字符串，本地时区，不做时区换算
+           ============================================================ */
+        const KEY = "tf-countdown";
+
+        const nameEl = document.getElementById("cd-name");
+        const dateEl = document.getElementById("cd-date");
+        const addBtn = document.getElementById("cd-add");
+        const listEl = document.getElementById("cd-list");
+
+        function load() {
+            try {
+                const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+                return Array.isArray(list) ? list : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function save(list) {
+            try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (err) { /* 存不了就算了 */ }
+        }
+
+        let items = load();
+
+        /* 第一次来给一个能删的例子，省得面对空页面。
+           localStorage 被禁用时读不出来，那就不预置 */
+        try {
+            if (!localStorage.getItem(KEY)) {
+                items = [{ name: "高考", at: "2027-06-07T09:00" }];
+                save(items);
+            }
+        } catch (err) { /* 隐私模式，跳过 */ }
+
+        function pad(n) {
+            return n < 10 ? "0" + n : String(n);
+        }
+
+        /* 把一个日期拆成 天/时/分/秒；已经过了就返回 null */
+        function split(target, now) {
+            let ms = target - now;
+            const past = ms < 0;
+            ms = Math.abs(ms);
+
+            const sec = Math.floor(ms / 1000);
+            return {
+                past: past,
+                d: Math.floor(sec / 86400),
+                h: Math.floor((sec % 86400) / 3600),
+                m: Math.floor((sec % 3600) / 60),
+                s: sec % 60
+            };
+        }
+
+        function box(label, value) {
+            return "<b>" + value + "</b><span>" + label + "</span>";
+        }
+
+        function render() {
+            listEl.innerHTML = "";
+
+            if (!items.length) {
+                const li = document.createElement("li");
+                li.className = "cd-empty";
+                li.textContent = "还没加。上面填个名字和日期，回车也行。";
+                listEl.appendChild(li);
+                return;
+            }
+
+            const now = Date.now();
+
+            items.forEach((item, index) => {
+                const target = new Date(item.at);
+                if (isNaN(target.getTime())) return;
+
+                const t = split(target, now);
+
+                const li = document.createElement("li");
+                li.className = "cd-item" + (t.past ? " is-past" : "");
+                li.dataset.at = item.at;
+
+                const top = document.createElement("div");
+                top.className = "cd-top";
+
+                const name = document.createElement("span");
+                name.className = "cd-name";
+                name.textContent = item.name;
+
+                const del = document.createElement("button");
+                del.className = "cd-del";
+                del.type = "button";
+                del.textContent = "删除";
+                del.addEventListener("click", () => {
+                    items.splice(index, 1);
+                    save(items);
+                    render();
+                });
+
+                top.appendChild(name);
+                top.appendChild(del);
+
+                const time = document.createElement("div");
+                time.className = "cd-time";
+                time.innerHTML = t.past
+                    ? "<span>已经过去了</span>" + box("天", t.d) + box("时", pad(t.h)) + box("分", pad(t.m)) + box("秒", pad(t.s))
+                    : box("天", t.d) + box("时", pad(t.h)) + box("分", pad(t.m)) + box("秒", pad(t.s));
+
+                const when = document.createElement("div");
+                when.className = "cd-when";
+                when.textContent = item.at.replace("T", " ");
+
+                li.appendChild(top);
+                li.appendChild(time);
+                li.appendChild(when);
+                listEl.appendChild(li);
+            });
+        }
+
+        function add() {
+            const name = nameEl.value.trim();
+            const at = dateEl.value;
+
+            if (!name) { nameEl.focus(); return; }
+            if (!at) { dateEl.focus(); return; }
+
+            items.push({ name: name, at: at });
+            save(items);
+
+            nameEl.value = "";
+            dateEl.value = "";
+            nameEl.focus();
+            render();
+        }
+
+        addBtn.addEventListener("click", add);
+
+        /* 输入框里回车直接加 */
+        [nameEl, dateEl].forEach((el) => {
+            el.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") add();
+            });
+        });
+
+        /* 每秒只改数字，不重建列表 —— 重建会把 hover 和按钮的点击状态打断 */
+        function tick() {
+            const now = Date.now();
+
+            listEl.querySelectorAll(".cd-item").forEach((li) => {
+                const target = new Date(li.dataset.at);
+                if (isNaN(target.getTime())) return;
+
+                const t = split(target, now);
+                li.classList.toggle("is-past", t.past);
+
+                const time = li.querySelector(".cd-time");
+                if (!time) return;
+
+                time.innerHTML = t.past
+                    ? "<span>已经过去了</span>" + box("天", t.d) + box("时", pad(t.h)) + box("分", pad(t.m)) + box("秒", pad(t.s))
+                    : box("天", t.d) + box("时", pad(t.h)) + box("分", pad(t.m)) + box("秒", pad(t.s));
+            });
+        }
+
+        render();
+        setInterval(tick, 1000);
+    </script>
+</body>
+
+</html>

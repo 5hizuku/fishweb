@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>藏起来的东西</title>
+    <link href="tool-theme.css" rel="stylesheet" />
+    <script src="site-theme.js"></script>
+    <style>
+        .head-line {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+
+        .head-line h2 {
+            margin: 0;
+            color: var(--text);
+            font-family: var(--font-title);
+            font-size: 1.05rem;
+            font-weight: normal;
+        }
+
+        /* 进度：已找到 / 总数，全找到时变主色 */
+        .count {
+            color: var(--muted);
+            font-family: var(--font-title);
+            font-variant-numeric: tabular-nums;
+            font-size: .9rem;
+            transition: color .3s ease;
+        }
+
+        .count.is-full {
+            color: var(--accent);
+        }
+
+        .sub {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.7;
+        }
+
+        /* ---------- 清单 ---------- */
+        .egg-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .egg-item {
+            display: flex;
+            gap: 12px;
+            padding: 13px 14px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            background: rgba(var(--accent-rgb), .04);
+            transition: background-color .22s ease, border-color .22s ease;
+        }
+
+        .egg-item:hover {
+            background: rgba(var(--accent-rgb), .08);
+            border-color: rgba(var(--accent-rgb), .35);
+        }
+
+        /* 没找到的整行压暗，找到的正常显示 */
+        .egg-item.is-locked {
+            opacity: .55;
+        }
+
+        /* 状态点：找到是实心，没找到是空心 */
+        .egg-dot {
+            flex: none;
+            width: 9px;
+            height: 9px;
+            margin-top: .45em;
+            border: 1px solid rgba(var(--accent-rgb), .6);
+            border-radius: 50%;
+            background: transparent;
+            transition: background-color .3s ease;
+        }
+
+        .egg-item.is-found .egg-dot {
+            background: var(--accent);
+        }
+
+        .egg-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .egg-name {
+            color: var(--text);
+            font-size: .95rem;
+            line-height: 1.6;
+        }
+
+        /* 没找到时名字是问号，用等宽更整齐 */
+        .egg-item.is-locked .egg-name {
+            color: var(--muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: .1em;
+        }
+
+        .egg-note {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.7;
+        }
+
+        /* 全收集的收尾一句 */
+        .done {
+            margin: 18px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid var(--glass-border);
+            color: var(--accent);
+            font-size: .86rem;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .egg-item,
+            .egg-dot,
+            .count {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="site-transition.js"></script>
+
+    <div class="top">
+        <h1>藏起来的东西</h1>
+        <a class="back-link" href="index.html">← 返回</a>
+    </div>
+
+    <main>
+        <section class="panel">
+            <div class="head-line">
+                <h2>站点里埋了四个</h2>
+                <span class="count" id="egg-count">0 / 4</span>
+            </div>
+            <p class="sub">找到几个就记几个，记录存在这台设备的浏览器里，换台设备要重新找。</p>
+
+            <ul class="egg-list" id="egg-list"></ul>
+            <p class="done" id="egg-done" hidden>四个都找到了。这站里再没有别的了 —— 大概。</p>
+        </section>
+    </main>
+
+    <script>
+        /* ============================================================
+           彩蛋清单：id 必须和 site.js / class12.html 里 eggFound() 传的一致
+           ============================================================ */
+        const EGGS = [
+            {
+                id: "logo",
+                name: "点破一条鱼",
+                hint: "站点顶端左边那个名字，点五下",
+                note: "藏得最浅的一个，也是最早埋下的。"
+            },
+            {
+                id: "konami",
+                name: "老玩家的暗号",
+                hint: "上上下下左右左右，后面那两下你肯定知道",
+                note: "在首页敲完那串键，会掉一屏纸屑。"
+            },
+            {
+                id: "copy",
+                name: "版权符号",
+                hint: "页尾那行字，最左边那个符号，一秒内点三下",
+                note: "它看起来只是个版权符号。"
+            },
+            {
+                id: "class12",
+                name: "高二十二班看啥呢",
+                hint: "它不在导航里，也不在任何列表里",
+                note: "找到了也别说出去。"
+            }
+        ];
+
+        const KEY = "tf-eggs";
+
+        function found() {
+            try {
+                const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+                return Array.isArray(list) ? list : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        const got = found();
+        const list = document.getElementById("egg-list");
+        const countEl = document.getElementById("egg-count");
+        const doneEl = document.getElementById("egg-done");
+
+        let hit = 0;
+
+        EGGS.forEach((egg) => {
+            const isFound = got.indexOf(egg.id) !== -1;
+            if (isFound) hit += 1;
+
+            const li = document.createElement("li");
+            li.className = "egg-item " + (isFound ? "is-found" : "is-locked");
+
+            const dot = document.createElement("span");
+            dot.className = "egg-dot";
+
+            const body = document.createElement("div");
+            body.className = "egg-body";
+
+            const name = document.createElement("span");
+            name.className = "egg-name";
+            name.textContent = isFound ? egg.name : "？ ？ ？";
+
+            const note = document.createElement("span");
+            note.className = "egg-note";
+            note.textContent = isFound ? egg.note : "线索：" + egg.hint;
+
+            body.appendChild(name);
+            body.appendChild(note);
+            li.appendChild(dot);
+            li.appendChild(body);
+            list.appendChild(li);
+        });
+
+        countEl.textContent = hit + " / " + EGGS.length;
+
+        if (hit === EGGS.length) {
+            countEl.classList.add("is-full");
+            doneEl.hidden = false;
+        }
+    </script>
+</body>
+
+</html>
