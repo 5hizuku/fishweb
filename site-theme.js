@@ -9,7 +9,7 @@
    - 点过开关之后记住选择，系统再变也不跟了；
    - 主题存在 localStorage 的 tf-theme 里，值只有 light / dark。
 
-   开关用 Uiverse 的胶囊款，样式在 blog.css 的 .tf-switch 那一块：
+   开关用 Uiverse 的胶囊款，样式在 article.css 的 .tf-switch 那一块：
    From Uiverse.io by Madflows - https://uiverse.io/Madflows/fresh-fireant-15
    MIT License, Copyright (c) Madflows (Folarin Lawal)
    勾上（太阳）是浅色，没勾（月亮）是深色，跟原件的视觉一致。

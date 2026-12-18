@@ -6,12 +6,15 @@
 
 ```
 .
-├── index.html                 # 站点入口（首页 / 文章 / 文件 / 友链 / 工具 / 关于六个标签）+ POSTS / FILES / LINKS / ABOUT / ME 数据
+├── index.html                 # 站点入口（首页 / 文章 / 文件 / 友链 / 工具 / 关于六个标签）+ 数据区 + SEO 元信息
 ├── site.js                    # 站点交互：路由、文件列表、文章阅读、友链 / 工具 / 关于页面
-├── style.css                  # 全站样式（主题色 #f6c453 + 深底 #151b26）
-├── article.css                # 文章正文排版（站内阅读视图和 posts/ 里的独立文章页共用）
+├── style.css                  # 站点补充样式（覆盖在 article.css 之上）
+├── article.css                # 合并后的样式（原 blog.css 设计层 + 文章正文排版），全站主样式表
+├── posts.json                 # 文章列表 JSON（由 tools/sync-posts.mjs 从文章页 head 生成，线上 site.js 再读它校准）
+├── sitemap.xml                # 站点地图（同步脚本生成）
+├── robots.txt                 # 爬虫规则 + Sitemap 地址
 ├── tool-common.js             # 工具页共用的复制到剪贴板 / toast
-├── tool-theme.css             # 工具页共用样式：@import blog.css，给出顶栏、玻璃卡片、按钮、输入框
+├── tool-theme.css             # 工具页共用样式：顶栏、玻璃卡片、按钮、输入框（依赖先链的 article.css）
 ├── tool_answerbook.html       # 答案之书
 ├── tool_palette.html          # 配色生成器
 ├── tool_ruler.html            # 屏幕尺子
@@ -19,7 +22,9 @@
 ├── tool_redstone.html         # 红石时钟计算器
 ├── assets/
 │   ├── answerbook-bg.png      # 答案之书背景图
-│   └── fonts/SmileySans-Oblique.ttf   # 得意黑（deyihei）
+│   ├── favicon.svg            # 站点图标
+│   ├── og-cover.png           # 社交分享封面 1200×630
+│   └── fonts/SmileySans-Oblique.woff2  # 得意黑子集（只含站内用到的字，约 177 KB；原 TTF 放工作区根目录）
 ├── files/                     # Projects 里可下载的文件都放这儿
 │   └── hello.txt              # 示例文件，验证过下载链路就可以删
 ├── posts/                     # 文章：一个文件夹就是文章里的一个分类
@@ -31,7 +36,10 @@
 │   │   └── hello.html         # 这个博客是怎么搭起来的
 │   └── frontend/              # 前端笔记 00~16，由 ../../markdown 里的 md 转换而来
 ├── tools/
-│   └── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/ 的脚本
+│   ├── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/ 的脚本（结束后自动同步数据）
+│   ├── sync-posts.mjs         # 单一真相源同步：文章页 head → posts.json / index.html 内联 POSTS / sitemap.xml
+│   ├── seo.mjs                # 文章 head 与首页 JSON-LD 的 SEO 模板（改域名/分享图只动这里）
+│   └── subset-font.mjs        # 扫描站内用到的字，重新生成得意黑 WOFF2 子集
 ├── .nojekyll                  # 让 Pages 跳过 Jekyll 处理
 └── README.md
 ```
@@ -42,22 +50,32 @@
 
 ## 加一篇文章
 
-1. 在 `posts/` 下按分类建文件夹（分类就是文件夹名），复制任意一篇当模板，正文写在 `<article class="post-body">` 里面。
-2. 打开 `index.html`，找到 `const POSTS = [...]`，照格式登记一行：
+**单一真相源**：一篇文章的标题、摘要、日期、分类、标签只写在文章页 `posts/<分类>/<slug>.html` 的 `<head>` 里，其余全部由 `tools/sync-posts.mjs` 派生——它负责生成 `posts.json`、回写 `index.html` 的 `const POSTS = [...]`（本地 `file://` 兜底与后台读写用）并更新 `sitemap.xml`。
 
-```js
-{
-    folder: "math",                 // posts/ 下的子目录名
-    folderTitle: "数学",            // 列表里显示的分类名
-    slug: "monge",                  // 文件名（不含 .html）
-    title: "蒙日定理：三个圆的切线交点为什么共线",
-    date: "2026-11",
-    tags: ["几何", "位似"],          // 参与搜索匹配
-    excerpt: "一句话摘要"
-}
+1. 在 `posts/` 下按分类建文件夹（分类就是文件夹名），复制任意一篇当模板，正文写在 `<article class="post-body">` 里面。
+2. 在 `<head>` 填好下面这些元信息（可参考 `posts/math/monge.html`）：
+
+```html
+<title>蒙日定理：三个圆的切线交点为什么共线</title>
+<meta name="description" content="一句话摘要（列表里也会显示）">
+<meta property="article:published_time" content="2026-11-01T00:00:00+08:00">
+<meta property="article:section" content="数学">
+<meta property="article:tag" content="几何">
+<meta property="article:tag" content="位似">
 ```
 
-3. 提交推送。
+   `tools/seo.mjs` 的 `buildPostHead()` 会把 `description` / Open Graph / canonical / JSON-LD / favicon / 字体预加载整套标签拼好；新文章照着已有文章页的 head 复制即可，记得把 canonical、og:url 和 `article:published_time` 改成自己的。标签数量不限，每个标签一行 `article:tag`。
+
+3. 在 `deploy/tools` 下跑一次同步（零依赖，不需要 npm install）：
+
+```bash
+cd F:/HTML/deploy/tools
+node sync-posts.mjs
+```
+
+脚本会检查每篇文章 head 是否齐全，缺项直接报错并列出文件；通过后自动更新 `posts.json`、`index.html` 里的 `POSTS` 和 `sitemap.xml`。**不要手改 `POSTS`**，它会在下次同步时被覆盖。
+
+4. 提交推送。
 
 文章页是自包含的完整网页，单独打开也能看；站内阅读时页面用 `fetch` 把它取回来，只把 `.post-body` 注入面板，所以样式只用维护 `article.css` 一份。
 
@@ -73,7 +91,22 @@ npm install marked --no-save
 node md2posts.mjs
 ```
 
-脚本会重写 `posts/frontend/*.html`，并在最后打印一份现成的 `POSTS` 条目（直接粘到 `index.html` 的数组末尾即可，尾逗号合法）。编号到 slug 的映射写在脚本顶部的 `SLUGS` 里，新增 `17-xxx.md` 时先补一行映射。
+脚本会重写 `posts/frontend/*.html`（每页 head 自带完整 SEO 元信息），结束时自动调用 `sync-posts.mjs` 同步 `posts.json`、`index.html` 内联 `POSTS` 与 `sitemap.xml`，不再需要手动粘贴条目。编号到 slug 的映射写在脚本顶部的 `SLUGS` 里，新增 `17-xxx.md` 时先补一行映射。
+
+### SEO、数据与性能说明
+
+- **文章页 head**：由 `tools/seo.mjs` 统一生成 `meta description`、Open Graph、Twitter Card、`canonical`、`article:published_time`、`article:tag` 与 `BlogPosting` JSON-LD；首页 `index.html` 另有 `WebSite` / `Person` JSON-LD、favicon 与 `theme-color`。
+- **首页加载**：KaTeX（约 295 KB）不再全站加载，只在打开的文章正文里真的出现公式定界符时才动态注入；`article.css` 已合并原 `blog.css`，全站样式表串行 `@import` 已清除。
+- **字体子集**：`assets/fonts/SmileySans-Oblique.woff2` 只含站内源码里出现过的字（约 177 KB，原 1.12 MB）。新增界面文案/栏目后若出现生僻字，字体可能回退到系统字体，跑一次重新生成即可：
+
+```bash
+cd F:/HTML/deploy/tools
+npm install subset-font --no-save
+node subset-font.mjs
+```
+
+原始字体取工作区根目录的 `SmileySans-Oblique.ttf`（不进仓库）。脚本会扫描全部根目录 HTML/CSS/JS 与 `posts/**/*.html`，自动剔除 `<head>`、HTML/CSS/JS 注释后收集字符。
+
 
 笔记里互相引用的 `xx.md` 链接会被改写成站内路由，所以在站内点「01 → 02」是原地切文章，不会跳转新标签页。
 
@@ -184,7 +217,7 @@ npm start
 七个页面：
 
 - **首页**：置顶文章、建站日期、QQ 号、「最近在写」。
-- **文章**：左边是现有的 `POSTS` 列表，右边写 Markdown，带实时预览。保存时会生成 `posts/<分类>/<slug>.html`，同时把 Markdown 源文件存到 `posts/<分类>/<slug>.md`，并只更新 `POSTS` 里对应的那一条。文章图片会上传到 `posts/<分类>/<slug>.assets/`，Markdown 里写成 `![说明](<slug>.assets/文件名)`。
+- **文章**：左边是现有的 `POSTS` 列表，右边写 Markdown，带实时预览。保存时会生成 `posts/<分类>/<slug>.html`（head 带完整 SEO 元信息），同时把 Markdown 源文件存到 `posts/<分类>/<slug>.md`，并同步更新 `POSTS` 与 `posts.json`。文章图片会上传到 `posts/<分类>/<slug>.assets/`，Markdown 里写成 `![说明](<slug>.assets/文件名)`。
 - **文件**：拖拽上传到 `files/`，自动登记 `FILES`；已有文件可以改说明、取消登记（取消登记不会删物理文件）、配蓝奏云链接。
 - **友链**：增删改 `LINKS`，以及友链页底部那块申请信息 `ME`。
 - **关于**：改 `ABOUT`，一段一个标题。
@@ -200,7 +233,7 @@ npm start
 ## 已知限制
 
 - Projects 是纯静态的文件清单，靠 `index.html` 里的 `FILES` 数组驱动，不调用 GitHub API，所以新增文件要手动登记一行（好处是不会被 API 限流，也不用配 token）。
-- Posts 同理，靠 `POSTS` 数组登记，不扫描目录 —— 纯静态站点在 `file://` 下读不了目录，扫描也办不到。
+- Posts 的文章列表由 `tools/sync-posts.mjs` 扫描 `posts/*/*.html` 的 head 生成（不是运行时扫描），纯静态站点在 `file://` 下读不了目录，所以部署前要跑一次同步脚本；`index.html` 内联 `POSTS` 仍保留，作为首屏与 `file://` 的兜底。
 - 本地双击 `index.html`（`file://`）时，浏览器会拦掉文章页的 `fetch`，阅读区只显示一个「直接打开原文」的链接；推到 Pages 上就正常，因为同源了。想本地看完整效果，用下面的静态服务。
 - 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
-- 字体约 2.5 MB，首次访问会稍慢；命中缓存后就没了。
+- 字体是约 177 KB 的 WOFF2 子集，首次访问加载一次后命中缓存；新增文案若含子集外生僻字会回退到系统字体，重跑 `node tools/subset-font.mjs` 即可补字。

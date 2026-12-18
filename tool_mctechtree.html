@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MC 生电科技树 · 矢量重建版</title>
-<!-- 站点公共样式：tool-theme.css 顶部 @import blog.css，带来配色变量、背景图层、玻璃卡片和按钮 -->
+<!-- 站点公共样式：article.css 带来配色变量、背景图层、玻璃卡片和按钮，tool-theme.css 补工具页公共布局 -->
+<link href="article.css" rel="stylesheet" />
 <link href="tool-theme.css" rel="stylesheet" />
 <script src="site-theme.js"></script>
 <style>
-  /* 这里只写这个工具特有的规则；颜色一律用 blog.css 的变量，和站点其他页保持一致 */
+  /* 这里只写这个工具特有的规则；颜色一律用 article.css 的变量，和站点其他页保持一致 */
 
-  /* 整屏画布：撤掉工具页默认的留白，背景图层由 blog.css 的 body::before / ::after 提供 */
+  /* 整屏画布：撤掉工具页默认的留白，背景图层由 article.css 的 body::before / ::after 提供 */
   html,body{height:100%;overflow:hidden}
   body{padding:0}
 

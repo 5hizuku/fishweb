@@ -9,6 +9,8 @@
 
     <!-- GitHub Pages 的项目站点挂在 /fishweb/ 下，404 页的 URL 却可能是任意层级，
          相对路径会解析到不存在的目录。所以先试绝对路径，失败再退回相对路径（本地打开时用） -->
+    <link rel="stylesheet" href="/fishweb/article.css"
+        onerror="this.onerror=null;this.href='article.css'" />
     <link rel="stylesheet" href="/fishweb/tool-theme.css"
         onerror="this.onerror=null;this.href='tool-theme.css'" />
     <script src="/fishweb/site-theme.js" onerror="this.onerror=null;this.src='site-theme.js'"></script>
