@@ -1,5 +1,6 @@
 /* 站点交互：路由、首页、标签筛选、分页、文件列表、文章阅读、目录、代码着色。
-   POSTS / FILES 两个数组保留在 index.html 的数据区（本地后台按原文更新），这里从 window.SITE_DATA 读取。 */
+   数据来自 window.SITE_DATA（index.html 的数据区）：POSTS 是 tools/sync-posts.mjs 从文章页 head
+   派生的内联兜底（file:// 直接双击也能用），线上还会再读 posts.json 校准一次。 */
 (function () {
     "use strict";
 
@@ -10,12 +11,28 @@
     const ABOUT = data.about || [];
     const ME = data.me || null;
     const PINNED = window.PINNED || [];
-    const POSTS = (data.posts || []).map((post) =>
-        Object.assign({}, post, { pinned: PINNED.includes(post.slug) })
-    );
+
+    function normalizePosts(list) {
+        return (Array.isArray(list) ? list : [])
+            .filter((post) => post && post.folder && post.slug && post.title)
+            .map((post) => Object.assign({}, post, { pinned: PINNED.includes(post.slug) }));
+    }
+
+    // 用 let：线上读到 posts.json 后可以整体替换；内联 POSTS 是同步可用的首屏兜底
+    let POSTS = normalizePosts(data.posts);
 
     const $ = (id) => document.getElementById(id);
     const siteTitle = document.title;
+
+    // 搜索防抖：连续敲字时只在停顿后渲染一次，列表再长也不卡输入
+    function debounce(fn, wait) {
+        let timer = 0;
+        return function () {
+            const args = arguments;
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(null, args), wait);
+        };
+    }
 
     /* ---------- 彩蛋记录 ----------
        四个彩蛋的发现情况存在 localStorage 的 tf-eggs 里，eggs.html 读这份数据显示进度。
@@ -403,7 +420,7 @@
     if (dlList) {
         renderStats();
 
-        if (dlSearch) dlSearch.addEventListener("input", renderFileList);
+        if (dlSearch) dlSearch.addEventListener("input", debounce(renderFileList, 120));
 
         renderFileList();
 
@@ -1270,8 +1287,55 @@
         });
     }
 
-    /* 公式：KaTeX 的 auto-render 扫一遍正文。没加载到 KaTeX（断网、文件没推上去）
-       就原样留着 \( \) 的字面文本，正文照常能读，不抛错、不挡住渲染流程 */
+    /* 公式：KaTeX（269 KB 的 JS + 23 KB 的 CSS）全站只有 3 篇数学文章用得上，
+       首页一个公式都没有，所以不在 index.html 里全站加载，等打开的文章正文里
+       真的出现公式定界符时再按需注入样式和脚本。加载失败就原样留着 \( \) 字面文本，
+       正文照常能读，不抛错、不挡住渲染流程 */
+    const KATEX_CSS = "assets/katex/katex.min.css";
+    const KATEX_SCRIPTS = ["assets/katex/katex.min.js", "assets/katex/auto-render.min.js"];
+    let katexReady = null;
+
+    function hasMathMarkup(html) {
+        return /\$\$|\\\(|\\\[|\\begin\{/.test(html);
+    }
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = src;
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("加载失败：" + src));
+            document.head.appendChild(script);
+        });
+    }
+
+    function loadKaTeX() {
+        if (window.renderMathInElement) return Promise.resolve();
+        if (katexReady) return katexReady;
+
+        katexReady = new Promise((resolve, reject) => {
+            if (!document.querySelector("link[data-katex-css]")) {
+                const link = document.createElement("link");
+                link.rel = "stylesheet";
+                link.href = KATEX_CSS;
+                link.dataset.katexCss = "";
+                document.head.appendChild(link);
+            }
+
+            // auto-render 依赖 katex 全局对象，两个脚本必须串行
+            loadScript(KATEX_SCRIPTS[0])
+                .then(() => loadScript(KATEX_SCRIPTS[1]))
+                .then(resolve)
+                .catch((error) => {
+                    katexReady = null;   // 下次打开再试
+                    reject(error);
+                });
+        });
+
+        return katexReady;
+    }
+
     function renderMath() {
         if (!window.renderMathInElement) return;
 
@@ -1328,7 +1392,16 @@
             rebasePostAssets(post);
             buildToc();
             highlightCode();
-            renderMath();
+
+            if (hasMathMarkup(postBody.innerHTML)) {
+                loadKaTeX()
+                    .then(() => {
+                        if (request === postRequest) renderMath();
+                    })
+                    .catch(() => {
+                        /* KaTeX 没加载到（断网、文件缺失）：保留原始公式文本 */
+                    });
+            }
         } catch (error) {
             if (request !== postRequest) return;
             showPostError(post, error);
@@ -1406,11 +1479,11 @@
     }
 
     if (postSearch) {
-        postSearch.addEventListener("input", (event) => {
-            postState.keyword = event.target.value;
+        postSearch.addEventListener("input", debounce(() => {
+            postState.keyword = postSearch.value;
             postState.page = 1;
             renderPostList();
-        });
+        }, 120));
     }
 
     /* ---------- 文章列表的「随便看一篇」：随便抽一篇打开 ---------- */
@@ -1592,6 +1665,36 @@
         update();
     }
 
+    /* ---------- 线上再用 posts.json 校准一次 ----------
+       内联 POSTS 已经能把首屏渲染出来；线上再取同一份数据源（标题/摘要/标签/日期），
+       两者一致时什么都不做，不一致时以 posts.json 为准重渲染当前视图。
+       file:// 或网络失败时静默保留内联数据。 */
+    async function refreshPostsFromJson() {
+        if (location.protocol === "file:" || typeof fetch !== "function") return;
+
+        try {
+            const response = await fetch("posts.json", { cache: "no-cache" });
+            if (!response.ok) return;
+
+            const next = normalizePosts(await response.json());
+            if (!next.length) return;
+
+            const fingerprint = (posts) =>
+                posts
+                    .map((post) =>
+                        [post.folder, post.slug, post.title, post.date, (post.tags || []).join(","), post.excerpt || ""].join("|")
+                    )
+                    .join("\n");
+
+            if (fingerprint(next) === fingerprint(POSTS)) return;
+
+            POSTS = next;
+            route();
+        } catch (error) {
+            /* posts.json 读不到就继续用内联 POSTS */
+        }
+    }
+
     if (views.length) {
         initHomeFx();
         initEasterEggs();
@@ -1600,5 +1703,6 @@
         initReaderProgress();
         window.addEventListener("hashchange", route);
         route();
+        refreshPostsFromJson();
     }
 })();

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://5hizuku.github.io/fishweb/sitemap.xml

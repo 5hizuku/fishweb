@@ -6,13 +6,17 @@
  *   npm install marked --no-save
  *   node md2posts.mjs
  *
- * 跑完会打印一份可以直接粘进 index.html 的 POSTS 条目，新文章自己确认一下编号映射。
+ * 每篇文章页的 <head> 会带上完整的 SEO 元信息（description / Open Graph / canonical / JSON-LD），
+ * 跑完自动调用 sync-posts.mjs，把全部文章同步成 posts.json、index.html 内联 POSTS 与 sitemap.xml，
+ * 不再需要手动往 index.html 粘贴条目。
  * 文件名约定：<两位数编号>-<中文名>.md，编号决定 slug 与排序，新增编号请补到 SLUGS 里。
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
+import { buildPostHead } from "./seo.mjs";
+import { syncPosts } from "./sync-posts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, "../../markdown");
@@ -59,6 +63,8 @@ const TAGS = {
 };
 
 const DATE = "2026-12";
+const FOLDER = "frontend";
+const FOLDER_TITLE = "前端笔记";
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -98,6 +104,16 @@ for (const file of files) {
     })
     .replace(/\.md<\/a>/g, "</a>");
 
+  const entry = {
+    folder: FOLDER,
+    folderTitle: FOLDER_TITLE,
+    slug,
+    title,
+    date: DATE,
+    tags: TAGS[num] || [],
+    excerpt
+  };
+
   const page = `<!DOCTYPE html>
 <html lang="zh">
 
@@ -105,7 +121,9 @@ for (const file of files) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)}</title>
+${buildPostHead(entry, { depth: 2 })}
     <link href="../../article.css" rel="stylesheet" />
+    <script src="../../site-theme.js"></script>
 </head>
 
 <body class="post-page">
@@ -114,7 +132,7 @@ for (const file of files) {
     <div class="post-wrap reader-card">
         <article class="post-body">
             <h1>${escapeHtml(title)}</h1>
-            <p class="post-meta">${DATE} · 前端笔记</p>
+            <p class="post-meta">${DATE} · ${FOLDER_TITLE}</p>
 
 ${html}</article>
     </div>
@@ -126,33 +144,11 @@ ${html}</article>
 
   fs.writeFileSync(path.join(OUT, slug + ".html"), page, "utf8");
 
-  entries.push({
-    folder: "frontend",
-    folderTitle: "前端笔记",
-    slug,
-    title,
-    date: DATE,
-    tags: TAGS[num] || [],
-    excerpt
-  });
+  entries.push(entry);
 
   console.log(`OK ${file} -> posts/frontend/${slug}.html`);
 }
 
-const js = entries
-  .map(
-    (e) =>
-      `            {\n` +
-      `                folder: "frontend",\n` +
-      `                folderTitle: "前端笔记",\n` +
-      `                slug: "${e.slug}",\n` +
-      `                title: ${JSON.stringify(e.title)},\n` +
-      `                date: "${e.date}",\n` +
-      `                tags: ${JSON.stringify(e.tags)},\n` +
-      `                excerpt: ${JSON.stringify(e.excerpt)}\n` +
-      `            },`
-  )
-  .join("\n");
-
-console.log(`\n共 ${entries.length} 篇。把下面这段贴进 index.html 的 POSTS 数组末尾：\n`);
-console.log(js);
+// 页面写完，立刻同步 posts.json + index.html 内联 POSTS + sitemap.xml
+console.log("");
+syncPosts();
