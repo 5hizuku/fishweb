@@ -1558,6 +1558,7 @@
                 '<dt><kbd>Esc</kbd></dt><dd>关掉这个面板</dd>',
                 '</dl>',
                 '<p class="keys-hint">按 <kbd>?</kbd> 或点面板外面关闭</p>',
+                '<p class="keys-secret"><a class="egg-door" href="eggs.html" title="站点里藏了四个小东西">?</a></p>',
                 '</div>'
             ].join("");
 

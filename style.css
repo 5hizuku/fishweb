@@ -1460,6 +1460,18 @@ body[data-view="home"]::after {
     text-align: center;
 }
 
+/* 彩蛋门藏进快捷键面板：平时压得很淡，不抢提示文字的视线 */
+.keys-secret {
+    margin: 8px 0 0;
+    text-align: center;
+    line-height: 1;
+}
+
+.keys-secret .egg-door {
+    font-size: .9rem;
+    text-decoration: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .keys-help {
         animation: none;
