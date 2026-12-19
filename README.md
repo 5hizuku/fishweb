@@ -8,6 +8,7 @@
 .
 ├── index.html                 # 站点入口（首页 / 文章 / 文件 / 友链 / 工具 / 关于六个标签）+ 数据区 + SEO 元信息
 ├── site.js                    # 站点交互：路由、文件列表、文章阅读、友链 / 工具 / 关于页面
+├── site-comments.js           # Giscus 评论区：站内阅读与独立文章页共用，懒加载 + 随主题切换
 ├── style.css                  # 站点补充样式（覆盖在 article.css 之上）
 ├── article.css                # 合并后的样式（原 blog.css 设计层 + 文章正文排版），全站主样式表
 ├── posts.json                 # 文章列表 JSON（由 tools/sync-posts.mjs 从文章页 head 生成，线上 site.js 再读它校准）
@@ -24,7 +25,7 @@
 │   ├── answerbook-bg.png      # 答案之书背景图
 │   ├── favicon.svg            # 站点图标
 │   ├── og-cover.png           # 社交分享封面 1200×630
-│   └── fonts/SmileySans-Oblique.woff2  # 得意黑子集（只含站内用到的字，约 177 KB；原 TTF 放工作区根目录）
+│   └── fonts/SmileySans-Oblique.woff2  # 得意黑子集（只含站内用到的字，约 178 KB；原 TTF 放工作区根目录）
 ├── files/                     # Projects 里可下载的文件都放这儿
 │   └── hello.txt              # 示例文件，验证过下载链路就可以删
 ├── posts/                     # 文章：一个文件夹就是文章里的一个分类
@@ -52,7 +53,7 @@
 
 **单一真相源**：一篇文章的标题、摘要、日期、分类、标签只写在文章页 `posts/<分类>/<slug>.html` 的 `<head>` 里，其余全部由 `tools/sync-posts.mjs` 派生——它负责生成 `posts.json`、回写 `index.html` 的 `const POSTS = [...]`（本地 `file://` 兜底与后台读写用）并更新 `sitemap.xml`。
 
-1. 在 `posts/` 下按分类建文件夹（分类就是文件夹名），复制任意一篇当模板，正文写在 `<article class="post-body">` 里面。
+1. 在 `posts/` 下按分类建文件夹（分类就是文件夹名），复制任意一篇当模板，正文写在 `<article class="post-body">` 里面，底部保留 `post-kit.js` 与 `site-comments.js` 两行脚本。
 2. 在 `<head>` 填好下面这些元信息（可参考 `posts/math/monge.html`）：
 
 ```html
@@ -97,7 +98,7 @@ node md2posts.mjs
 
 - **文章页 head**：由 `tools/seo.mjs` 统一生成 `meta description`、Open Graph、Twitter Card、`canonical`、`article:published_time`、`article:tag` 与 `BlogPosting` JSON-LD；首页 `index.html` 另有 `WebSite` / `Person` JSON-LD、favicon 与 `theme-color`。
 - **首页加载**：KaTeX（约 295 KB）不再全站加载，只在打开的文章正文里真的出现公式定界符时才动态注入；`article.css` 已合并原 `blog.css`，全站样式表串行 `@import` 已清除。
-- **字体子集**：`assets/fonts/SmileySans-Oblique.woff2` 只含站内源码里出现过的字（约 177 KB，原 1.12 MB）。新增界面文案/栏目后若出现生僻字，字体可能回退到系统字体，跑一次重新生成即可：
+- **字体子集**：`assets/fonts/SmileySans-Oblique.woff2` 只含站内源码里出现过的字（约 178 KB，原 1.12 MB）。新增界面文案/栏目后若出现生僻字，字体可能回退到系统字体，跑一次重新生成即可：
 
 ```bash
 cd F:/HTML/deploy/tools
@@ -109,6 +110,27 @@ node subset-font.mjs
 
 
 笔记里互相引用的 `xx.md` 链接会被改写成站内路由，所以在站内点「01 → 02」是原地切文章，不会跳转新标签页。
+
+## 评论（giscus）
+
+文章评论区用 [giscus](https://giscus.app)，数据存在仓库的 GitHub Discussions 里，不需要服务器和数据库。站内阅读视图与独立文章页共用 `site-comments.js`，评论区卡片会自动出现在文章下方。
+
+**一次性配置**（缺 `categoryId` 时评论区只显示一行提示，不影响正文）：
+
+1. 打开仓库 `https://github.com/5hizuku/fishweb` → **Settings → General → Features**，勾选 **Discussions**（可在 Discussions 里准备一个分类，例如 `Announcements`）。
+2. 打开 https://github.com/apps/giscus → **Install**，授权给 `5hizuku/fishweb`。
+3. 打开 https://giscus.app ，仓库填 `5hizuku/fishweb`，分类选上一步那个，复制页面生成的 `data-category` 与 `data-category-id`。
+4. 填进 `deploy/site-comments.js` 顶部的 `GISCUS.category` 与 `GISCUS.categoryId`，提交推送。
+
+`GISCUS.repo`、`GISCUS.repoId`（`R_kgDOWGnlkQ`）、`siteBase` 已填好，一般不用动。
+
+**工作方式**
+
+- 讨论映射用 `specific`，`term` 取文章独立页的 canonical URL（`https://5hizuku.github.io/fishweb/posts/<分类>/<slug>.html`）：站内阅读是 hash 路由、pathname 恒为 `index.html`，用 pathname 会把所有文章挤进同一条讨论；改用 canonical URL 后站内阅读与独立打开落到同一条讨论。
+- 懒加载：评论区滚到离视口 600px 内才注入 `https://giscus.app/client.js`，首页、文章列表与工具页都不会发这个请求。
+- 主题跟随站点的浅色 / 深色：`site-theme.js` 派发 `site-theme-change`，`site-comments.js` 通过 giscus 的 `setConfig` 同步 iframe。
+- `file://` 直接双击时 giscus 无法工作，评论区显示一行提示；部署到 GitHub Pages 后正常。
+- 新增手写文章页时保留底部 `post-kit.js` 与 `site-comments.js` 两行脚本，`tools/sync-posts.mjs` 会校验评论脚本是否缺失。
 
 ## 往 Projects 下载区加文件
 
@@ -236,4 +258,4 @@ npm start
 - Posts 的文章列表由 `tools/sync-posts.mjs` 扫描 `posts/*/*.html` 的 head 生成（不是运行时扫描），纯静态站点在 `file://` 下读不了目录，所以部署前要跑一次同步脚本；`index.html` 内联 `POSTS` 仍保留，作为首屏与 `file://` 的兜底。
 - 本地双击 `index.html`（`file://`）时，浏览器会拦掉文章页的 `fetch`，阅读区只显示一个「直接打开原文」的链接；推到 Pages 上就正常，因为同源了。想本地看完整效果，用下面的静态服务。
 - 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
-- 字体是约 177 KB 的 WOFF2 子集，首次访问加载一次后命中缓存；新增文案若含子集外生僻字会回退到系统字体，重跑 `node tools/subset-font.mjs` 即可补字。
+- 字体是约 178 KB 的 WOFF2 子集，首次访问加载一次后命中缓存；新增文案若含子集外生僻字会回退到系统字体，重跑 `node tools/subset-font.mjs` 即可补字。

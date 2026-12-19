@@ -46,6 +46,11 @@
     function apply(theme) {
         root.dataset.theme = theme;
 
+        /* 评论区（site-comments.js）听这个事件把 giscus 的主题跟着切 */
+        try {
+            document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+        } catch (err) { /* 极老浏览器没有 CustomEvent 构造器就跳过 */ }
+
         /* 手机浏览器地址栏跟着变色 */
         var meta = document.querySelector('meta[name="theme-color"]');
         if (!meta) {

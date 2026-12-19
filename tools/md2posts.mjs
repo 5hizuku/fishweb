@@ -137,6 +137,7 @@ ${buildPostHead(entry, { depth: 2 })}
 ${html}</article>
     </div>
     <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
 </body>
 
 </html>

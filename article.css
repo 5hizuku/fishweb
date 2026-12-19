@@ -1099,3 +1099,94 @@ body.post-page {
         transition: none;
     }
 }
+
+/* ---------- 评论区（giscus：GitHub Discussions） ----------
+   卡片放在文章卡片下面，由 site-comments.js 注入：
+   站内阅读视图追加在 .reader-main 末尾，独立文章页插在 .post-wrap 后面 */
+.post-comments {
+    max-width: var(--reader);
+    margin: 20px auto 48px;
+}
+
+.post-page .post-comments {
+    margin-bottom: 64px;
+}
+
+.post-comments-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+}
+
+.post-comments-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.05rem;
+    letter-spacing: .02em;
+    color: var(--text);
+}
+
+.post-comments-title::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 2px;
+}
+
+.post-comments-hint {
+    margin: 0;
+    color: var(--text-3);
+    font-size: .78rem;
+}
+
+.giscus-host {
+    min-width: 0;
+}
+
+.giscus-host iframe.giscus-frame {
+    width: 100%;
+    border: 0;
+}
+
+.comments-note {
+    margin: 0;
+    color: var(--text-3);
+    font-size: .85rem;
+    line-height: 1.8;
+}
+
+.comments-retry {
+    margin-left: 8px;
+    padding: 2px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--accent);
+    font: inherit;
+    font-size: .78rem;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.comments-retry:hover {
+    background: rgba(var(--accent-rgb), .12);
+}
+
+@media (max-width: 40rem) {
+    .post-comments {
+        margin: 16px auto 36px;
+    }
+
+    .post-page .post-comments {
+        margin-bottom: 48px;
+    }
+}

@@ -1074,6 +1074,7 @@
     function showPostIndex() {
         if (!postIndex || !postReader) return;
 
+        if (window.SiteComments) window.SiteComments.close();
         postRequest++;   // 让还在路上的旧文章请求作废
         postIndex.hidden = false;
         postReader.hidden = true;
@@ -1364,6 +1365,8 @@
 
         if (!postReader || !postIndex) return;
 
+        if (window.SiteComments) window.SiteComments.close();
+
         const request = ++postRequest;
 
         postIndex.hidden = true;
@@ -1392,6 +1395,7 @@
             rebasePostAssets(post);
             buildToc();
             highlightCode();
+            if (window.SiteComments) window.SiteComments.open(post.folder, post.slug);
 
             if (hasMathMarkup(postBody.innerHTML)) {
                 loadKaTeX()
@@ -1460,6 +1464,8 @@
         lastRouteKey = key;
 
         setView(parsed.view);
+
+        if (!parsed.reader && window.SiteComments) window.SiteComments.close();
 
         if (parsed.reader) {
             openPost(parsed.reader.folder, parsed.reader.slug);

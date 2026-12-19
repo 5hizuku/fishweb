@@ -116,6 +116,7 @@ function readPostPage(file) {
   return {
     folder,
     slug,
+    hasComments: /<script[^>]+src="[^"]*site-comments\.js"/.test(html),
     title: ogTitle || titleTag,
     titleTag,
     ogTitle,
@@ -248,6 +249,7 @@ function validatePages(pages) {
     if (page.titleTag && page.ogTitle && page.titleTag !== page.ogTitle) {
       problems.push(`${where}：<title> 与 og:title 不一致（${page.titleTag} / ${page.ogTitle}）`);
     }
+    if (!page.hasComments) problems.push(`${where}：缺 site-comments.js 评论脚本`);
   }
 
   return problems;
