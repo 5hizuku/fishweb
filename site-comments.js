@@ -27,7 +27,7 @@
         repo: "5hizuku/fishweb",
         repoId: "R_kgDOWGnlkQ",
         category: "Announcements",
-        categoryId: "",                     // ← 必填：giscus.app 生成的那串 DIC_...
+        categoryId: "DIC_kwDOWGnlkc4DN04z",  // giscus.app 生成的分类 ID（Announcements）
         siteBase: "https://5hizuku.github.io/fishweb/",
         language: "zh-CN",
         inputPosition: "top"

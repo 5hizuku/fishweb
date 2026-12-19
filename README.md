@@ -115,14 +115,14 @@ node subset-font.mjs
 
 文章评论区用 [giscus](https://giscus.app)，数据存在仓库的 GitHub Discussions 里，不需要服务器和数据库。站内阅读视图与独立文章页共用 `site-comments.js`，评论区卡片会自动出现在文章下方。
 
-**一次性配置**（缺 `categoryId` 时评论区只显示一行提示，不影响正文）：
+**当前配置**：`GISCUS.repo` = `5hizuku/fishweb`，`repoId` = `R_kgDOWGnlkQ`，`category` = `Announcements`，`categoryId` = `DIC_kwDOWGnlkc4DN04z`，已全部填在 `deploy/site-comments.js` 顶部，正常情况下无需再改。
 
-1. 打开仓库 `https://github.com/5hizuku/fishweb` → **Settings → General → Features**，勾选 **Discussions**（可在 Discussions 里准备一个分类，例如 `Announcements`）。
+若以后更换仓库或换用别的讨论分类，按下面流程重新生成并替换 `category` / `categoryId`：
+
+1. 打开仓库 `https://github.com/5hizuku/fishweb` → **Settings → General → Features**，确认已勾选 **Discussions**。
 2. 打开 https://github.com/apps/giscus → **Install**，授权给 `5hizuku/fishweb`。
-3. 打开 https://giscus.app ，仓库填 `5hizuku/fishweb`，分类选上一步那个，复制页面生成的 `data-category` 与 `data-category-id`。
-4. 填进 `deploy/site-comments.js` 顶部的 `GISCUS.category` 与 `GISCUS.categoryId`，提交推送。
-
-`GISCUS.repo`、`GISCUS.repoId`（`R_kgDOWGnlkQ`）、`siteBase` 已填好，一般不用动。
+3. 打开 https://giscus.app，仓库填 `5hizuku/fishweb`，分类选目标分类，复制页面生成的 `data-category` 与 `data-category-id`，填回 `site-comments.js` 顶部后提交推送。
+4. 注意 giscus.app 生成的片段默认是 `data-mapping="pathname"`，**本项目不要照搬**：站内阅读是 hash 路由，`pathname` 恒为 `index.html`，会把全部文章挤到同一条讨论；脚本固定用 `specific` + canonical URL 作为 `data-term`。
 
 **工作方式**
 
