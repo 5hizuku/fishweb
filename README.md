@@ -81,11 +81,10 @@
 <meta name="description" content="一句话摘要（列表里也会显示）">
 <meta property="article:published_time" content="2026-11-01T00:00:00+08:00">
 <meta property="article:section" content="数学">
-<meta property="article:tag" content="几何">
-<meta property="article:tag" content="位似">
+<meta property="article:tag" content="数学">
 ```
 
-   `tools/seo.mjs` 的 `buildPostHead()` 负责把 `description` / Open Graph / Twitter Card / `canonical` / JSON-LD / favicon / 字体预加载整套标签拼好；新文章照着已有文章页的 head 复制，记得把 canonical、`og:url` 与 `article:published_time` 改成自己的。标签数量不限，每个标签一行 `article:tag`。
+   `tools/seo.mjs` 的 `buildPostHead()` 负责把 `description` / Open Graph / Twitter Card / `canonical` / JSON-LD / favicon / 字体预加载整套标签拼好；新文章照着已有文章页的 head 复制，记得把 canonical、`og:url` 与 `article:published_time` 改成自己的。**每篇文章只保留一个主标签**（一行 `article:tag`，同时写进 `meta keywords` 与 JSON-LD 的 `keywords`），全站标签词表控制在 7 个以内：`数学`、`前端`、`HTML`、`CSS`、`JavaScript`、`随笔`、`本地部署`；除非出现全新主题，否则不新增标签。
 
 3. 在 `deploy/tools` 下跑一次同步（零依赖，不需要 npm install）：
 
