@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小模型本地部署：2026 年底，从 8GB 内存开始</title>
+    <meta name="description" content="从 Qwen3.5、Gemma 4 到 gpt-oss-20b，按内存选模型、量化与运行器的本地部署笔记。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="小模型,本地部署,GGUF,Qwen,Gemma">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/ai/local-small-models.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="小模型本地部署：2026 年底，从 8GB 内存开始">
+    <meta property="og:description" content="从 Qwen3.5、Gemma 4 到 gpt-oss-20b，按内存选模型、量化与运行器的本地部署笔记。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/ai/local-small-models.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2026-12-01T00:00:00+08:00">
+    <meta property="article:section" content="AI">
+    <meta property="article:tag" content="小模型">
+    <meta property="article:tag" content="本地部署">
+    <meta property="article:tag" content="GGUF">
+    <meta property="article:tag" content="Qwen">
+    <meta property="article:tag" content="Gemma">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="小模型本地部署：2026 年底，从 8GB 内存开始">
+    <meta name="twitter:description" content="从 Qwen3.5、Gemma 4 到 gpt-oss-20b，按内存选模型、量化与运行器的本地部署笔记。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "小模型本地部署：2026 年底，从 8GB 内存开始",
+      "description": "从 Qwen3.5、Gemma 4 到 gpt-oss-20b，按内存选模型、量化与运行器的本地部署笔记。",
+      "datePublished": "2026-12-01T00:00:00+08:00",
+      "dateModified": "2026-12-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/ai/local-small-models.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/ai/local-small-models.html",
+      "articleSection": "AI",
+      "keywords": "小模型,本地部署,GGUF,Qwen,Gemma",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script src="../../site-theme.js"></script>
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>小模型本地部署：2026 年底，从 8GB 内存开始</h1>
+            <p class="post-meta">2026-12 · AI</p>
+
+<p>最近后台和聊天窗口里被问得最多的两件事，一件是「能不能不联网」，另一件是「我这台笔记本能跑多大的模型」。刚好 2026 年这批小模型和本地工具都比前两年成熟了不少，索性把这些天查资料、在自己机器上折腾的经验整理成一篇，给同样想入坑的人当个参考。</p>
+<p>先说结论：<strong>2026 年底的本地小模型已经不只是玩具</strong>。4-bit 量化成了默认选项，Qwen、Google 这些厂商开始直接发布量化感知训练（QAT）权重，GGUF 生态也越来越统一。8GB 内存的机器能比较舒服地跑 2B–4B，16GB 可以认真用 9B–12B，24GB 以上才轮到 MoE 和 27B 级稠密模型。但前提是别只看参数量，先算清楚内存。</p>
+<h2>今年值得关注的几个小模型</h2>
+<p>型号换得很快，下面只列三个目前社区活跃、文档齐全、许可证宽松的家族，信息以官方模型卡和发布页为准（查询时间：2026 年 12 月）。</p>
+<table>
+<thead>
+<tr>
+<th>家族</th>
+<th>小尺寸型号</th>
+<th>主要特点</th>
+<th>许可证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Qwen3.5</td>
+<td>0.8B / 2B / 4B / 9B</td>
+<td>原生多模态（可输入图片、视频），262K 原生上下文，201 种语言</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>Gemma 4</td>
+<td>E2B / E4B / 12B Unified</td>
+<td>端侧优化，E2B / E4B / 12B 支持音频输入，有官方 QAT 权重</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>20b（21B 总参 / 3.6B 激活）</td>
+<td>MoE，原生 MXFP4 量化，128K 上下文，Harmony 对话格式</td>
+<td>Apache 2.0</td>
+</tr>
+</tbody></table>
+<h3>Qwen3.5：小尺寸选择最全</h3>
+<p>Qwen3.5 的小尺寸系列（0.8B、2B、4B、9B）是 2026 年 3 月 2 日开源的，全系 Apache 2.0，而且连 4B 都带视觉和视频输入能力。对普通电脑来说，真正有意义的就三档：</p>
+<ul>
+<li><strong>0.8B / 2B</strong>：适合手机、嵌入式、固定格式分类这类极轻量任务，别指望它当通用助手；</li>
+<li><strong>4B</strong>：8GB 机器的现实上限，做摘要、改写、简单问答够用；</li>
+<li><strong>9B</strong>：16GB 机器的甜点，日常问答和轻量代码解释的综合体验明显更稳。</li>
+</ul>
+<p>需要留意的是，后来 2026 年 4 月、8 月发布的 Qwen3.6 和 Qwen3.8，开源权重最小都是 27B 起步。所以如果你盯的是 10B 以下的本地尺寸，目前主角仍然是 Qwen3.5 这一代，而不是数字更大的新版本。</p>
+<h3>Gemma 4：端侧和 QAT 做得最细致</h3>
+<p>Gemma 4 一共五个尺寸：E2B、E4B、12B Unified、26B A4B 和 31B，全部换成 Apache 2.0 许可证。注意名字里的 E 是 effective（有效参数）的意思：E2B 有效约 2.3B，但加上 Per-Layer Embeddings 实际权重大约 5.1B；E4B 是 4.5B 有效、实际约 8B。这是它们能在手机上跑得动、但文件又不算特别小的原因。</p>
+<p>Gemma 4 的另一大优势是官方直接提供 QAT 量化权重，并且覆盖了全部五个尺寸，llama.cpp、LM Studio、Ollama 这些工具都能直接加载。小模型 QAT 通常比事后把 FP16 硬压成 4-bit 更稳，这是它值得优先选的地方。</p>
+<h3>gpt-oss-20b：MoE 小模型的代表</h3>
+<p>OpenAI 的 gpt-oss 系列其实是 2025 年 8 月发布的，但到今年仍然是 16GB 档很有竞争力的选项。20b 版本一共 21B 参数，每个 token 只激活 3.6B，发布时就用 MXFP4 把占九成以上参数的 MoE 权重压到约 4.25 bit/参数，所以官方给的运行门槛是 16GB 内存。</p>
+<p>它的短板也很明显：只有文本输入，默认启用推理并使用 Harmony 格式，实际用起来比同尺寸的轻量模型「话多」。如果运行时对 Harmony 模板和工具调用解析支持不完整，表现会不稳定，建议直接用 Ollama、LM Studio 或新版 llama.cpp。</p>
+<h2>内存怎么算：权重、KV cache 和「别的」</h2>
+<p>本地部署最容易犯的错，是把「模型文件多大」直接当成「需要多少内存」。实际占用大致是三块加起来：</p>
+<pre><code class="language-text">运行内存 ≈ 权重 + KV cache + 运行时与计算缓冲
+权重     ≈ 参数量 × 每参数字节数
+</code></pre>
+<p>每参数字节数取决于量化精度：FP16 约 2 字节，8-bit 约 1 字节，常见的 4-bit（<code>Q4_K_M</code>、<code>Q4_0</code> 之类）约 0.5 字节，K-quant 因为要存缩放元数据会再大一点。再加上 15%–20% 的运行时开销，才接近实际占用。</p>
+<h3>别被「有效参数」和「激活参数」骗了</h3>
+<p>这两个词在 2026 年的模型卡里出现得越来越频繁，但都不等于要加载的权重：</p>
+<ul>
+<li><strong>MoE 的总参数才决定内存</strong>：Gemma 4 26B A4B 每 token 只激活 3.8B，但 26B 的专家权重全部要常驻内存；gpt-oss-20b 激活 3.6B，照样是一颗 21B 的模型。</li>
+<li><strong>Gemma 4 E2B / E4B 的 effective params 不包含 PLE 嵌入表</strong>：用参数量乘位数去估算会明显低估。</li>
+</ul>
+<p>所以最靠谱的方法是直接看官方给的内存表。Gemma 4 模型卡给出的 Q4_0 内存需求（已含 20% 开销）大致是：E2B 约 2.9GB、E4B 约 4.5GB、12B 约 6.7GB、26B A4B 约 14.4GB、31B 约 17.5GB。而 Ollama 上的实际标签文件普遍更大一些，因为包含多模态编码器且量化配置不同，这是正常的口径差异。</p>
+<h3>KV cache：上下文长度不是免费的</h3>
+<p>权重是固定的，但推理时每个 token 都要在显存/内存里保存 Key 和 Value 缓存，它随上下文长度线性增长：</p>
+<pre><code class="language-text">KV 字节数 ≈ 2 × 层数 × KV 头数 × head_dim × token 数 × 每元素字节数
+</code></pre>
+<p>举个便于口算的例子：一个 32 层、8 个 KV 头、head_dim 128 的模型，在 8192 token 上下文、FP16 KV cache 下：</p>
+<pre><code class="language-text">2 × 32 × 8 × 128 × 8192 × 2 字节 = 1 GiB
+</code></pre>
+<p>也就是说光 KV cache 就要 1 GiB，开到 32K 就是 4 GiB；把 KV cache 量化成 <code>q8_0</code> 可以大致减半，但质量也会有细微损失。好在 2026 年的新模型大多用了混合注意力、滑动窗口或线性注意力层，KV 增长比传统全注意力慢不少，可「128K / 256K 上下文」依然是指令上限，不是普通 16GB 电脑的日常配置。日常聊天从 4K–8K 开始最稳妥。</p>
+<h2>按内存选：一张不追新的表</h2>
+<p>下面按「能留给推理软件的内存」分档。Ollama 标签大小取自 2026 年 12 月的模型库页面，运行时还要再加 KV cache 和系统开销。</p>
+<table>
+<thead>
+<tr>
+<th>可用内存</th>
+<th>可以认真试的模型</th>
+<th>常见标签文件大小</th>
+<th>建议上下文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8GB</td>
+<td>Qwen3.5-4B、Gemma 4 E2B / E4B（QAT）</td>
+<td>3.3–4.0GB；4.3GB / 6.1GB</td>
+<td>2K–8K</td>
+</tr>
+<tr>
+<td>16GB</td>
+<td>Qwen3.5-9B、Gemma 4 12B（QAT）</td>
+<td>6.6–7.6GB；7.2GB</td>
+<td>8K–16K</td>
+</tr>
+<tr>
+<td>16GB（勉强）</td>
+<td>gpt-oss-20b</td>
+<td>14GB</td>
+<td>官方门槛 16GB，建议 24GB+</td>
+</tr>
+<tr>
+<td>24–32GB</td>
+<td>Gemma 4 26B A4B / 31B（QAT）、Qwen3.5-27B</td>
+<td>16GB / 19GB；17–20GB</td>
+<td>16K–32K</td>
+</tr>
+<tr>
+<td>64GB 以上</td>
+<td>Qwen3.5-35B-A3B、更大的 MoE</td>
+<td>22GB 起</td>
+<td>32K+</td>
+</tr>
+</tbody></table>
+<p>几个解释：</p>
+<ul>
+<li><strong>8GB 是总内存还是可用内存，差别很大</strong>。Windows 开机加浏览器就吃掉三四 GB，真正能分给模型的可能只有 4–5GB。所以 8GB 机器上 4B 就是比较现实的上限，别硬塞 9B；如果一定要试，先关浏览器、把上下文压到 2K。</li>
+<li><strong>16GB 的甜点是 9B–12B</strong>。Qwen3.5-9B 和 Gemma 4 12B QAT 都在 7GB 上下，加上 KV cache 和运行时大概占 9–10GB，留得出系统余量。gpt-oss-20b 虽然官方说 16GB 能跑，但实际几乎没有余量，24GB 会从容很多。</li>
+<li><strong>24GB 往上再考虑 26B–31B</strong>。这个档位已经不算「小」了，24GB 独显可以试 26B A4B QAT，32GB 统一内存的 Mac 更适合 31B 或 Qwen3.5-27B，但都要控制上下文。</li>
+<li><strong>Apple Silicon 的统一内存是共享的</strong>。16GB 的 Mac 和 16GB 内存 + 8GB 独显的 Windows 本不是一回事，Mac 上模型、系统、浏览器抢同一池内存，开大模型前最好把其他应用退掉。</li>
+</ul>
+<h2>运行器：四种常见入口</h2>
+<p>本地推理工具听起来很多，其实底层大多是同一套东西，按自己的习惯选一个就行。</p>
+<ul>
+<li><strong>Ollama</strong>：最省事。一条命令拉模型、跑模型，自带本地 API（默认 <code>127.0.0.1:11434</code>），还兼容 OpenAI 接口格式。适合只想尽快用起来的人，以及要把模型接进脚本的开发者。</li>
+<li><strong>LM Studio</strong>：图形界面，模型搜索、下载、聊天、开本地 server 都点点鼠标就行。不熟悉命令行的话从它开始最舒服。</li>
+<li><strong>llama.cpp</strong>：绝大多数本地工具背后的推理引擎。直接加载 GGUF，参数最细、可玩性最高，支持从 Hugging Face 拉模型；适合想调上下文、量化 KV cache、对比速度的人。</li>
+<li><strong>MLX / mlx-lm</strong>：Apple Silicon 原生路线，能较好利用统一内存；Ollama 现在也直接提供 <code>-mlx</code> 标签，Qwen3.5 和 Gemma 4 都有。</li>
+<li><strong>vLLM / SGLang</strong>：面向多用户、高并发服务部署，单机自己聊天用不上，除非你要同时服务很多人。</li>
+</ul>
+<h2>实际跑起来</h2>
+<h3>Ollama：三行命令开聊</h3>
+<p>先在 <a href="https://ollama.com/download">ollama.com</a> 安装对应系统的版本，然后：</p>
+<pre><code class="language-bash"># 9B 档，适合 16GB 内存
+ollama pull qwen3.5:9b
+ollama run qwen3.5:9b
+
+# 8GB 机器可以换成 4B
+ollama run qwen3.5:4b
+
+# Gemma 4 优先用官方 QAT 标签
+ollama run gemma4:e4b-it-qat
+ollama run gemma4:12b-it-qat
+
+# 24GB 左右再考虑 gpt-oss-20b（下载约 14GB）
+ollama run gpt-oss:20b
+</code></pre>
+<p>进入对话后，可以显式指定上下文长度，别让它使用默认值：</p>
+<pre><code class="language-text">/set parameter num_ctx 8192
+</code></pre>
+<p>常用管理命令：<code>ollama list</code> 看本地模型，<code>ollama ps</code> 看当前加载了哪些，<code>ollama show qwen3.5:9b</code> 看模板和参数。不同标签的文件大小以 <a href="https://ollama.com/library">Ollama 模型库</a> 页面为准，比如 <code>qwen3.5:9b</code> 页面标的是 6.6–7.6GB，<code>gemma4:12b-it-qat</code> 是 7.2GB。</p>
+<h3>llama.cpp：直接吃 GGUF，控制力更强</h3>
+<p>Google 的 Gemma 文档目前推荐用官方安装脚本：</p>
+<pre><code class="language-bash"># macOS / Linux
+curl -LsSf https://llama.app/install.sh | sh
+
+# Windows PowerShell
+irm https://llama.app/install.ps1 | iex
+</code></pre>
+<p>然后可以直接从 Hugging Face 拉 GGUF 并对话：</p>
+<pre><code class="language-bash"># 官方 ggml-org 的 Gemma 4 E4B 指令版
+llama cli -hf ggml-org/gemma-4-E4B-it-GGUF --prompt &quot;用三句话解释什么是量化&quot;
+
+# 官方 QAT 的 4-bit 版本（以 E2B 为例）
+llama cli -hf google/gemma-4-E2B-it-qat-q4_0-gguf -p &quot;写一段 50 字的产品简介&quot;
+</code></pre>
+<p>想自己控制上下文和 KV cache 时，下载好 <code>.gguf</code> 文件后：</p>
+<pre><code class="language-bash">llama-server -m gemma-4-E4B-it-qat-q4_0.gguf -c 8192 --port 8080 \
+  --cache-type-k q8_0 --cache-type-v q8_0
+</code></pre>
+<p><code>-c</code> 就是上下文长度，后面两个选项把 KV cache 量化到 8-bit，内存紧张时很有用。想开浏览器界面的话，新版 llama.cpp 自带 Web UI，地址是 <code>http://127.0.0.1:8080</code>。</p>
+<h3>把它接进自己的脚本</h3>
+<p>Ollama 启动后就是一个本地服务，可以直接用 OpenAI SDK 的方式调用，把 <code>base_url</code> 指向 <code>http://127.0.0.1:11434/v1</code> 即可，API key 随便填（Ollama 不校验）。不用 SDK 的话，<code>curl</code> 也行：</p>
+<pre><code class="language-bash">curl http://127.0.0.1:11434/v1/chat/completions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;model&quot;: &quot;qwen3.5:9b&quot;,
+    &quot;messages&quot;: [
+      {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;把下面这段话压缩成三条要点：……&quot;}
+    ],
+    &quot;temperature&quot;: 0.2
+  }&#39;
+</code></pre>
+<p>这一步才是「本地部署」真正有用的地方：把会议记录、未公开的文档、代码片段留在本机批量处理，或者让脚本在断网环境下也能调用模型。需要查内部资料的话，再配一个本地检索（RAG）流程，把检索到的段落塞进上下文，而不是指望模型自己记住你的文件。</p>
+<h2>小模型能干什么，别指望什么</h2>
+<p>用了几个月，我的感受是：<strong>任务越窄、格式越明确，小模型越能打</strong>。</p>
+<p>适合交给 4B–12B 的活：</p>
+<ul>
+<li>隐私敏感材料的离线摘要、分段压缩；</li>
+<li>固定格式抽取：把收据、表单、聊天记录整理成 JSON；</li>
+<li>文字改写、润色、翻译、起标题；</li>
+<li>简单的分类、打标、正则/短脚本草稿；</li>
+<li>有明确单元测试覆盖的小函数，让模型先写一版再由测试兜底。</li>
+</ul>
+<p>不太适合的活：</p>
+<ul>
+<li><strong>实时事实问答</strong>：模型权重里没有今天的信息，除非你给它搜索或检索工具；</li>
+<li><strong>多文件、长链路的 Agent 任务</strong>：小模型的规划能力和长上下文稳定性还是弱一档，做一半忘了目标很常见；</li>
+<li><strong>高精度数学与数值计算</strong>：让它列式子可以，算结果最好交给计算器或代码工具；</li>
+<li><strong>把 128K 甚至 256K 上下文塞满还指望细节全对</strong>：内存、速度和准确率同时受影响。</li>
+</ul>
+<p>一个很实用的提升办法：与其纠结换哪个模型，不如在提示里给一两条输入输出示例，并把输出限定成 JSON 之类的小格式。对 4B–9B 来说，少让它自由发挥，准确率提升往往比换更大模型还明显。</p>
+<h2>几个容易踩的坑</h2>
+<ol>
+<li><strong>MoE 看激活参数，买内存要看总参数</strong>。26B A4B 和 gpt-oss-20b 都是「跑起来像小模型、载入像大模型」，下单前先看文件体积和官方内存表。</li>
+<li><strong>别把量化当成万能压缩</strong>。同样叫 4-bit，<code>Q4_K_M</code>、<code>Q4_0</code>、不同来源的社区量化差别不小。能用官方 QAT 就别折腾来源不明的重新量化；模型卡里也提醒过，QAT 权重是训练时模拟量化得到的，质量基准和普通后量化不同。</li>
+<li><strong>上下文别一上来就拉满</strong>。先 4K 或 8K 用着，真需要读长文再往上调；内存吃紧时开 KV cache q8_0，别在 8GB 机器上尝试 128K。</li>
+<li><strong>聊天模板和解析器要对齐</strong>。gpt-oss 用 Harmony 格式，随便替换 Jinja 模板或者用太旧的运行时，输出格式和工具调用都会乱；Qwen3.5、Gemma 4 换了模板也可能丢掉思考模式或系统提示词支持，优先用官方适配过的运行器版本。</li>
+<li><strong>思考模式不是越长越好</strong>。0.8B、2B 这种超小模型如果一直开启深入思考，容易在推理里绕圈；遇到输出很久停不下来，先关思考或换 4B，而不是加长 <code>max_tokens</code> 硬等。</li>
+<li><strong>本地不等于绝对离线</strong>。模型推理可以完全在本机，但下载器、模型管理器、插件可能仍会联网检查更新或上报遥测。处理敏感数据前，确认工具的网络设置，必要时断网运行。</li>
+<li><strong>核对许可证</strong>。上面三个家族目前都是 Apache 2.0，但社区微调模型、不同来源的量化权重可能有额外条款，模型卡和 LICENSE 是唯一准绳。另外，别把模型输出直接当 shell 命令或代码执行，先看一眼再运行。</li>
+</ol>
+<h2>按设备给的结论</h2>
+<p>如果懒得看长文，按自己的设备对号入座：</p>
+<ul>
+<li><strong>8GB 内存的笔记本</strong>：装 Ollama，跑 <code>qwen3.5:4b</code> 或 <code>gemma4:e4b-it-qat</code>，上下文设 4096，专门用来做摘要和格式抽取。别追 9B。</li>
+<li><strong>16GB 内存（搭配 8GB 显存独显更好）</strong>：主用 <code>qwen3.5:9b</code> 或 <code>gemma4:12b-it-qat</code>，上下文 8K–16K，这是目前性价比最高的本地档位。</li>
+<li><strong>24–32GB 显存 / 32GB 统一内存</strong>：可以认真玩 <code>gemma4:26b-a4b-it-qat</code> 或 <code>qwen3.5:27b</code>；<code>gpt-oss:20b</code> 也终于有足够余量了。Mac 上优先 MLX 路线。</li>
+<li><strong>只是想在手机上试试</strong>：0.8B–2B 的端侧模型更适合离线分类、抽取和简单对话，当个隐私友好的小工具，别要求它什么都会。</li>
+</ul>
+<p>最后我想说，本地小模型的意义从来不是「在跑分上打败云端大模型」，而是<strong>在数据不出本机的前提下，把一部分窄任务全自动干掉</strong>。选一个运行器、一个 4B 或 9B 模型、拿到自己的二三十条真实输入上跑一跑，比看任何排行榜都有效。</p>
+<p class="post-note">参考资料（截至 2026-12）：Qwen3.5 官方 GitHub 发布记录与 Hugging Face 模型卡；Gemma 4 Model Card 与 Google 的 llama.cpp 使用文档；OpenAI《Introducing gpt-oss》；Ollama 模型库中 qwen3.5、gemma4、gpt-oss 的标签页面。模型版本和标签大小更新很快，动手前以官方页面当日信息为准。</p></article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
+</body>
+
+</html>

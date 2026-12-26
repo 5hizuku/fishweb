@@ -32,7 +32,8 @@ export const SITEMAP_FILE = path.join(SITE_DIR, "sitemap.xml");
 const FOLDER_TITLES = {
   math: "数学",
   notes: "随笔",
-  frontend: "前端笔记"
+  frontend: "前端笔记",
+  ai: "AI"
 };
 
 /* ---------- HTML 解析小工具 ---------- */

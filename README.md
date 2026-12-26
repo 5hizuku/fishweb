@@ -36,7 +36,7 @@
 │   ├── blog-bg.webp           # 首页背景
 │   ├── answerbook-bg.png      # 答案之书背景
 │   ├── class12.jpg
-│   ├── fonts/SmileySans-Oblique.woff2  # 得意黑子集（只含站内用到的字，约 178 KB）
+│   ├── fonts/SmileySans-Oblique.woff2  # 得意黑子集（只含站内用到的字，约 183 KB）
 │   └── katex/                 # KaTeX 样式与脚本（仅打开含公式的文章时动态加载）
 ├── vendor/three.min.js        # 「粒子文字」「平面截圆锥」用的 Three.js
 ├── files/                     # Projects 可下载文件
@@ -47,7 +47,8 @@
 ├── posts/                     # 文章：一个子目录就是一个分类
 │   ├── math/                  # 数学 3 篇（圆锥曲线、蒙日定理、位似）
 │   ├── notes/                 # 随笔 2 篇
-│   └── frontend/              # 前端笔记 17 篇，由 markdown 源转换
+│   ├── frontend/              # 前端笔记 17 篇，由 markdown 源转换
+│   └── ai/                    # AI 实践 1 篇（小模型本地部署）
 ├── tools/
 │   ├── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/（结束后自动同步）
 │   ├── sync-posts.mjs         # 单一真相源同步：文章页 head → posts.json / index.html 内联 POSTS / sitemap.xml
@@ -182,7 +183,7 @@ const ABOUT = [
 - **样式**：`blog.css` 已并入 `article.css`，全站无 `@import` 串行链；首页只加载 `article.css` + `style.css` 两张样式表（并行），工具页先链 `article.css` 再链 `tool-theme.css`。
 - **KaTeX 按需加载**：约 295 KB 的 KaTeX CSS/JS 不在首页加载；只有打开的文章正文里真的出现公式定界符时，`site.js` 才动态注入并渲染。首页、文章列表、非数学文章都不发这个请求。
 - **搜索**：输入框 120ms 防抖，连续敲字时只在停顿后渲染列表。
-- **字体子集**：得意黑由约 1.12 MB 裁剪到约 178 KB（只包含站内源码出现过的字），首页与文章页都预加载这份 WOFF2。原始字体取工作区根目录的 `SmileySans-Oblique.ttf`（不进仓库），扫描范围是全部根目录 HTML/CSS/JS 与 `posts/**/*.html`，自动剔除 `<head>`、HTML/CSS/JS 注释后收集字符。
+- **字体子集**：得意黑由约 1.12 MB 裁剪到约 183 KB（只包含站内源码出现过的字），首页与文章页都预加载这份 WOFF2。原始字体取工作区根目录的 `SmileySans-Oblique.ttf`（不进仓库），扫描范围是全部根目录 HTML/CSS/JS 与 `posts/**/*.html`，自动剔除 `<head>`、HTML/CSS/JS 注释后收集字符。
 
 新增界面文案或栏目后，如果出现子集外的生僻字，字体会回退到系统字体。补字只需重跑一次：
 
@@ -282,5 +283,5 @@ npm start
 - Posts 的文章列表由 `tools/sync-posts.mjs` 扫描 `posts/*/*.html` 的 head 生成（不是运行时扫描），纯静态站点在 `file://` 下读不了目录，所以部署前要跑一次同步脚本；`index.html` 内联 `POSTS` 仍保留，作为首屏与 `file://` 的兜底。
 - 本地双击 `index.html`（`file://`）时，浏览器会拦掉文章页的 `fetch`，阅读区只显示一个「直接打开原文」的链接；推到 Pages 上就正常，因为同源了。想本地看完整效果，用上面的静态服务。
 - 投影渲染（`.litematic` 解析）依赖本机服务的上传与渲染接口，暂时没有收录进这个包。
-- 字体是约 178 KB 的 WOFF2 子集，首次访问加载一次后命中缓存；新增文案若含子集外生僻字会回退到系统字体，重跑 `node tools/subset-font.mjs` 即可补字。
+- 字体是约 183 KB 的 WOFF2 子集，首次访问加载一次后命中缓存；新增文案若含子集外生僻字会回退到系统字体，重跑 `node tools/subset-font.mjs` 即可补字。
 - 评论区依赖 GitHub 登录与在线访问，`file://` 下只显示提示。
