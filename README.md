@@ -48,7 +48,7 @@
 │   ├── math/                  # 数学 3 篇（圆锥曲线、蒙日定理、位似）
 │   ├── notes/                 # 随笔 2 篇
 │   ├── frontend/              # 前端笔记 17 篇，由 markdown 源转换
-│   └── ai/                    # AI 实践 1 篇（小模型本地部署）
+│   └── ai/                    # AI 实践 2 篇（小模型本地部署、Agent Skills 盘点）
 ├── tools/
 │   ├── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/（结束后自动同步）
 │   ├── sync-posts.mjs         # 单一真相源同步：文章页 head → posts.json / index.html 内联 POSTS / sitemap.xml
@@ -87,7 +87,7 @@
 <meta property="article:tag" content="数学">
 ```
 
-   `tools/seo.mjs` 的 `buildPostHead()` 负责把 `description` / Open Graph / Twitter Card / `canonical` / JSON-LD / favicon / 字体预加载整套标签拼好；新文章照着已有文章页的 head 复制，记得把 canonical、`og:url` 与 `article:published_time` 改成自己的。**每篇文章只保留一个主标签**（一行 `article:tag`，同时写进 `meta keywords` 与 JSON-LD 的 `keywords`），全站标签词表控制在 7 个以内：`数学`、`前端`、`HTML`、`CSS`、`JavaScript`、`随笔`、`本地部署`；除非出现全新主题，否则不新增标签。
+   `tools/seo.mjs` 的 `buildPostHead()` 负责把 `description` / Open Graph / Twitter Card / `canonical` / JSON-LD / favicon / 字体预加载整套标签拼好；新文章照着已有文章页的 head 复制，记得把 canonical、`og:url` 与 `article:published_time` 改成自己的。**每篇文章只保留一个主标签**（一行 `article:tag`，同时写进 `meta keywords` 与 JSON-LD 的 `keywords`），全站标签词表控制在 7 个以内：`数学`、`前端`、`HTML`、`CSS`、`JavaScript`、`随笔`、`AI`；除非出现全新主题，否则不新增标签。
 
 3. 在 `deploy/tools` 下跑一次同步（零依赖，不需要 npm install）：
 
