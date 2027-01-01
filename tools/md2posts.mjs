@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { buildPostHead } from "./seo.mjs";
+import { inlineTag } from "./inline-critical.mjs";
 import { syncPosts } from "./sync-posts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -123,7 +124,7 @@ for (const file of files) {
     <title>${escapeHtml(title)}</title>
 ${buildPostHead(entry, { depth: 2 })}
     <link href="../../article.css" rel="stylesheet" />
-    <script src="../../site-theme.js"></script>
+    ${inlineTag("../../", "site-theme")}
 </head>
 
 <body class="post-page">
