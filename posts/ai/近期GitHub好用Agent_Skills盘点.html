@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近期 GitHub 上好用的 Agent Skills 盘点</title>
+<style>
+:root{
+  --bg:#faf9f6; --surface:#ffffff; --surface-2:#f3f1ec; --ink:#1b1a17; --muted:#625f58;
+  --line:#e5e1d8; --accent:#c2410c; --accent-soft:#fff1e6; --code-bg:#1e1d1b; --code-ink:#f5f2eb;
+  --shadow:0 1px 2px rgba(27,26,23,.04),0 8px 30px rgba(27,26,23,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141413; --surface:#1c1b19; --surface-2:#24231f; --ink:#f2efe8; --muted:#a5a096;
+    --line:#302e29; --accent:#fb923c; --accent-soft:#2d2118; --code-bg:#0e0e0d; --code-ink:#f2efe8;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.2);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;background:var(--accent-soft);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.18;letter-spacing:-.02em;margin:20px 0 16px;font-weight:800}
+.sub{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-top:40px;align-items:start}
+.toc{position:sticky;top:32px;font-size:14px}
+.toc h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.toc a{display:block;color:var(--muted);border:0;padding:6px 0;border-left:2px solid transparent;padding-left:12px;transition:.15s}
+.toc a:hover,.toc a.active{color:var(--accent);border-left-color:var(--accent)}
+main{min-width:0}
+section{margin-bottom:56px;scroll-margin-top:24px}
+h2{font-size:26px;line-height:1.35;margin:0 0 18px;letter-spacing:-.01em}
+h3{font-size:19px;margin:32px 0 10px;line-height:1.4}
+p{margin:0 0 16px}
+ul,ol{padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+strong{font-weight:700}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-2);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow-x:auto;margin:14px 0 20px;line-height:1.6}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);margin:18px 0}
+.card h3{margin-top:0}
+.note{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:12px;padding:16px 20px;margin:18px 0;font-size:15px}
+.note strong{color:var(--accent)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+caption{caption-side:bottom;text-align:left;padding:10px 14px;color:var(--muted);font-size:12px}
+.repo{font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 30px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px;line-height:1.2;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0 56px;color:var(--muted);font-size:13px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .toc{position:static;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .toc h2{width:100%;margin-bottom:4px}
+  .toc a{border-left:0;border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:var(--surface)}
+  .toc a:hover,.toc a.active{border-color:var(--accent)}
+  .hero{padding:40px 0 28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="kicker">Agent Skills · GitHub 观察</span>
+  <h1>近期 GitHub 上好用的 Agent Skills 盘点</h1>
+  <p class="sub">从「一堆提示词」到可执行的工作流：挑出 2026 年以来真正值得装进 Claude Code、Codex、Cursor 等 Agent 的开源技能，附星标、安装命令与搭配建议。</p>
+  <div class="meta">
+    <span class="chip">数据快照：2027-01-01</span>
+    <span class="chip">来源：GitHub API 与各仓库 README</span>
+    <span class="chip">开放标准：agentskills.io</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <h2>目录</h2>
+  <a href="#intro">01 · Skills 是什么</a>
+  <a href="#board">02 · 热门榜单速览</a>
+  <a href="#engineering">03 · 写代码：先对齐再动手</a>
+  <a href="#design">04 · 前端与设计品味</a>
+  <a href="#docs">05 · 文档、知识与科研</a>
+  <a href="#vertical">06 · 垂直领域与中文社区</a>
+  <a href="#infra">07 · 安装器与安全扫描</a>
+  <a href="#recipes">08 · 三套搭配方案</a>
+  <a href="#trends">09 · 趋势与建议</a>
+</nav>
+
+<main>
+<section id="intro">
+<h2>01 · 先花两分钟搞懂：Skills 到底是什么</h2>
+<p>2026 年之后，GitHub 上增速最快的一类仓库不是框架，也不是插件，而是 <strong>Agent Skills</strong>。</p>
+<p>一个 Skill 本质上就是一个文件夹，核心是一份 <code>SKILL.md</code>：用 YAML frontmatter 写明 <code>name</code> 和 <code>description</code>，下面写工作流、规范、示例与检查清单，再附上可选的脚本与参考资料。Agent 运行时按描述<strong>渐进式加载</strong>对应技能，而不是把所有规则一次性塞进上下文。这套格式已沉淀为开放标准 <a href="https://agentskills.io/">agentskills.io</a>，Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot 等主流编码 Agent 都能加载。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>概念</th><th>作用</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td class="repo">CLAUDE.md / AGENTS.md</td><td>项目级常驻规则</td><td>每次会话都进上下文，适合少量硬约束</td></tr>
+<tr><td class="repo">Skill</td><td>按任务触发的工作流与领域知识</td><td>可带脚本、模板、参考资料，按需加载</td></tr>
+<tr><td class="repo">MCP</td><td>连接外部工具与数据源</td><td>解决「能不能调」，Skill 解决「该怎么做」</td></tr>
+<tr><td class="repo">Plugin</td><td>分发与自动更新 Skill/命令的载体</td><td>适合团队统一安装和升级</td></tr>
+</tbody>
+</table>
+</div>
+<p>生态里还有一个事实标准工具：<a href="https://github.com/vercel-labs/skills"><code>vercel-labs/skills</code></a> 提供的 <code>npx skills</code> CLI 与 <a href="https://skills.sh">skills.sh</a> 索引，一条命令把技能装进 70 多种 Agent，并用 <code>skills-lock.json</code> 锁住版本与文件哈希。</p>
+</section>
+
+<section id="board">
+<h2>02 · 榜单速览：2026 年最受关注的 Skills 仓库</h2>
+<div class="stats">
+  <div class="stat"><b>364k</b><span>mattpocock/skills 星标</span></div>
+  <div class="stat"><b>214k</b><span>anthropics/skills 官方库</span></div>
+  <div class="stat"><b>177</b><span>科研技能（K-Dense）</span></div>
+  <div class="stat"><b>26.1%</b><span>样本技能含漏洞（NVIDIA）</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>仓库</th><th>星标</th><th>创建</th><th>一句话定位</th><th>适合谁</th></tr></thead>
+<tbody>
+<tr><td class="repo"><a href="https://github.com/mattpocock/skills">mattpocock/skills</a></td><td class="num">364k</td><td>2026-02</td><td>「真工程师」用的小型可组合工程技能</td><td>一线工程师</td></tr>
+<tr><td class="repo"><a href="https://github.com/multica-ai/andrej-karpathy-skills">multica-ai/andrej-karpathy-skills</a></td><td class="num">244k</td><td>2026-01</td><td>单个 CLAUDE.md，四条反过度工程原则</td><td>零成本纠偏</td></tr>
+<tr><td class="repo"><a href="https://github.com/anthropics/skills">anthropics/skills</a></td><td class="num">214k</td><td>2025-09</td><td>Anthropic 官方标准、模板与文档技能</td><td>所有人 / 自定义 Skill</td></tr>
+<tr><td class="repo"><a href="https://github.com/addyosmani/agent-skills">addyosmani/agent-skills</a></td><td class="num">128k</td><td>2026-02</td><td>覆盖研发全生命周期的生产级工程技能</td><td>团队与质量门禁</td></tr>
+<tr><td class="repo"><a href="https://github.com/ComposioHQ/awesome-claude-skills">ComposioHQ/awesome-claude-skills</a></td><td class="num">82.6k</td><td>2025-10</td><td>老牌 Skills 索引与资源清单</td><td>找技能</td></tr>
+<tr><td class="repo"><a href="https://github.com/emilkowalski/skills">emilkowalski/skills</a></td><td class="num">69.8k</td><td>2026-03</td><td>UI 与动效「品味」技能</td><td>前端 / 设计工程师</td></tr>
+<tr><td class="repo"><a href="https://github.com/K-Dense-AI/scientific-agent-skills">K-Dense-AI/scientific-agent-skills</a></td><td class="num">62.3k</td><td>2025-10</td><td>177 个科研技能 + 100+ 科学数据库</td><td>科研人员</td></tr>
+<tr><td class="repo"><a href="https://github.com/Imbad0202/academic-research-skills">Imbad0202/academic-research-skills</a></td><td class="num">62.3k</td><td>2026-02</td><td>研究→写作→评审→修订全流程</td><td>论文作者</td></tr>
+<tr><td class="repo"><a href="https://github.com/obsidianmd/obsidian-skills">obsidianmd/obsidian-skills</a></td><td class="num">60.4k</td><td>2026-01</td><td>Obsidian 官方：Markdown / Bases / Canvas</td><td>知识管理</td></tr>
+<tr><td class="repo"><a href="https://github.com/Yuan1z0825/nature-skills">Yuan1z0825/nature-skills</a></td><td class="num">58.8k</td><td>2026-04</td><td>Nature 风格学术表达与科研绘图</td><td>中文科研写作</td></tr>
+<tr><td class="repo"><a href="https://github.com/sickn33/agentic-awesome-skills">sickn33/agentic-awesome-skills</a></td><td class="num">56.2k</td><td>2026-01</td><td>4000+ 技能目录，支持本地发现</td><td>重度技能用户</td></tr>
+<tr><td class="repo"><a href="https://github.com/VoltAgent/awesome-openclaw-skills">VoltAgent/awesome-openclaw-skills</a></td><td class="num">54.6k</td><td>2026-01</td><td>从 ClawHub 6000+ 条目精选分类</td><td>OpenClaw 用户</td></tr>
+<tr><td class="repo"><a href="https://github.com/vercel-labs/skills">vercel-labs/skills</a></td><td class="num">46.0k</td><td>2026-01</td><td>开放 Skills 生态的 CLI（npx skills）</td><td>所有人</td></tr>
+<tr><td class="repo"><a href="https://github.com/vercel-labs/agent-skills">vercel-labs/agent-skills</a></td><td class="num">36.6k</td><td>2025-12</td><td>Vercel 官方 React/Next/UI/文档规范</td><td>Web 开发者</td></tr>
+<tr><td class="repo"><a href="https://github.com/NVIDIA/SkillSpector">NVIDIA/SkillSpector</a></td><td class="num">31.4k</td><td>2026-03</td><td>安装前的安全扫描器</td><td>所有人（强烈建议）</td></tr>
+<tr><td class="repo"><a href="https://github.com/openai/skills">openai/skills</a></td><td class="num">30.9k</td><td>2025-11</td><td>Codex 官方技能目录</td><td>Codex 用户</td></tr>
+<tr><td class="repo"><a href="https://github.com/JimLiu/baoyu-skills">JimLiu/baoyu-skills</a></td><td class="num">28.9k</td><td>2026-01</td><td>公众号写作、配图、排版与发布</td><td>中文内容创作者</td></tr>
+<tr><td class="repo"><a href="https://github.com/google/skills">google/skills</a></td><td class="num">28.0k</td><td>2026-03</td><td>Google 产品与 Google Cloud 官方技能</td><td>GCP 用户</td></tr>
+<tr><td class="repo"><a href="https://github.com/KKKKhazix/khazix-skills">KKKKhazix/khazix-skills</a></td><td class="num">25.0k</td><td>2026-04</td><td>多模型协作、磁盘清理、写作等 7 个技能</td><td>中文个人用户</td></tr>
+</tbody>
+<caption>星标数是热度的粗略代理，不等于质量；聚合目录类仓库的星标天然更高，实际要用的是里面某几个具体技能。</caption>
+</table>
+</div>
+</section>
+
+<section id="engineering">
+<h2>03 · 写代码：先对齐，再动手</h2>
+<div class="card">
+<h3>mattpocock/skills <span style="color:var(--accent)">★364k</span></h3>
+<p>这一波里口碑最扎实的工程技能集。作者的立场很鲜明：不做 GSD、BMAD、Spec-Kit 那种「接管整个流程」的重框架，而是给一堆小巧、可改、可组合、不挑模型的技能。它针对 Agent coding 最常见的四个翻车点：</p>
+<ul>
+<li><strong>理解错需求</strong> → <code>/grill-me</code>、<code>/grill-with-docs</code>：让 Agent 连续追问，逼出真实需求，顺手沉淀项目术语表（Glossary）与 ADR；</li>
+<li><strong>输出啰嗦、命名混乱</strong> → 共享词汇表让代码与对话都变简洁，还省 token；</li>
+<li><strong>代码跑不通</strong> → <code>/tdd</code>（红-绿-重构）、<code>/diagnosing-bugs</code>（分阶段把关的调试循环）；</li>
+<li><strong>越写越烂</strong> → <code>/to-spec</code>、<code>/improve-codebase-architecture</code> 定期扫描「加深模块」的机会。</li>
+</ul>
+<p>装完后每个仓库跑一次 <code>/setup-matt-pocock-skills</code>，选择 issue tracker、标签与文档目录。</p>
+<pre><code># Claude Code（插件可自动更新）
+claude plugin install mattpocock-skills@claude-plugins-official
+
+# 其他 Agent：可编辑的文件副本
+npx skills@latest add mattpocock/skills -a &lt;agent&gt;</code></pre>
+</div>
+<div class="card">
+<h3>addyosmani/agent-skills <span style="color:var(--accent)">★128k</span></h3>
+<p>更像一套「软件工程流程包」：26 个技能 + 10 个斜杠命令，把 <code>/spec → /plan → /build → /test → /constraints → /review → /webperf → /a11y → /code-simplify → /ship</code> 串成完整交付链路。<code>/build auto</code> 可在你批准一次计划后连续执行所有任务，但每步仍保持测试驱动与单独提交。适合希望 Agent 输出稳定、能过评审的团队。</p>
+<pre><code>npx skills add addyosmani/agent-skills</code></pre>
+</div>
+<div class="card">
+<h3>multica-ai/andrej-karpathy-skills <span style="color:var(--accent)">★244k</span></h3>
+<p>反而是最「轻」的一个：只有一个 <code>CLAUDE.md</code>，把 Karpathy 对 LLM 编码弊端的观察压成四条原则——<strong>先想再写</strong>（显式假设、暴露权衡）、<strong>简单优先</strong>（不做投机性抽象）、<strong>外科手术式改动</strong>（不顺手改无关代码）、<strong>目标驱动</strong>（先定义可验证的成功标准）。零依赖、零学习成本，放进项目根目录就能改善默认行为。</p>
+</div>
+</section>
+
+<section id="design">
+<h2>04 · 前端与设计：补上 Agent 的「品味」</h2>
+<div class="card">
+<h3>emilkowalski/skills <span style="color:var(--accent)">★69.8k</span></h3>
+<p>来自前 Vercel / Linear 的 Emil Kowalski，专门治 Agent「不会做设计」：入场动画误用 <code>ease-in</code>、该用半透明阴影却用了实线边框，这些小错积累起来就是廉价感。核心技能包括 <code>emil-design-eng</code>、<code>improve-animations</code>（<code>review</code> / <code>audit</code> / <code>find</code> / <code>remove</code> / <code>interrupt</code> / <code>performance</code> 六种用法）、<code>break-ui</code>（用超长名字、空列表等极端数据把 UI 搞崩）、<code>fix-layout-shift</code>，以及 <code>learn-taste</code>（把你的每一次设计纠正写进 <code>DESIGN.md</code>，让下一个 Agent 不再犯）。</p>
+<pre><code>npx skills@latest add emilkowalski/skills
+
+# Claude Code 插件形式，命令带命名空间
+/plugin marketplace add emilkowalski/skills
+/plugin install emil@emilkowalski</code></pre>
+</div>
+<div class="card">
+<h3>vercel-labs/agent-skills <span style="color:var(--accent)">★36.6k</span></h3>
+<p>官方规范包：<code>react-best-practices</code> 含 8 大类 40+ 条按收益排序的 React/Next.js 性能规则；<code>web-design-guidelines</code> 含 100+ 条可访问性/性能/UX 审查规则；<code>vercel-optimize</code> 先拉 Vercel 指标再定位慢且贵的路由；<code>writing-guidelines</code> 按 80+ 条规则审文档。可以只装需要的技能：</p>
+<pre><code>npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code</code></pre>
+<p>做动效的话，官方的 <a href="https://github.com/greensock/gsap-skills">greensock/gsap-skills</a>（★20.9k）也值得直接装上，避免 Agent 凭记忆写错 GSAP 插件用法。</p>
+</div>
+</section>
+
+<section id="docs">
+<h2>05 · 文档、知识与科研写作</h2>
+<div class="card">
+<h3>anthropics/skills <span style="color:var(--accent)">★214k</span></h3>
+<p>虽是官方示例库，价值却远超「示例」：<code>skills/docx</code>、<code>pdf</code>、<code>pptx</code>、<code>xlsx</code> 是 Claude 生产级文件能力背后的开源实现（Apache 2.0），<code>spec/</code> 与 <code>template/</code> 则是写自定义 Skill 的第一手规范。想自己造技能，从这里起步最稳。</p>
+<pre><code>/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills
+/plugin install example-skills@anthropic-agent-skills</code></pre>
+</div>
+<p><a href="https://github.com/obsidianmd/obsidian-skills"><strong>obsidianmd/obsidian-skills</strong></a>（★60.4k）是 Obsidian 官方出品，教 Agent 正确处理 Markdown、Bases、JSON Canvas 与 Vault 结构，Claude、ChatGPT、Cursor、Antigravity 等都有官方插件入口。</p>
+<p>中文科研方向有两个上升很快的项目：<a href="https://github.com/Imbad0202/academic-research-skills"><strong>Imbad0202/academic-research-skills</strong></a>（★62.3k，把「研究 → 写作 → 评审 → 修订 → 定稿」做成流水线）和 <a href="https://github.com/Yuan1z0825/nature-skills"><strong>Yuan1z0825/nature-skills</strong></a>（★58.8k，专攻 Nature 论文表达与科研绘图）。更硬核的科研需求可以看 <a href="https://github.com/K-Dense-AI/scientific-agent-skills"><strong>K-Dense-AI/scientific-agent-skills</strong></a>（★62.3k）：177 个经验证的科研技能、100+ 科学数据库，覆盖生信、药物发现、质谱、临床证据与遥感等，配套论文 arXiv:2609.00065，跨 Claude Code / Cursor / Codex / Antigravity 通用。</p>
+</section>
+
+<section id="vertical">
+<h2>06 · 垂直领域与中文社区</h2>
+<ul>
+<li><strong>游戏开发</strong>：<a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills">gamedev-skills/awesome-gamedev-agent-skills</a>（★19.9k）提供 82 个技能、覆盖 12 个引擎（Godot / Unity / Unreal / Bevy / three.js / Roblox…），用 <code>router</code> 自动选技能；3.0 新增的 <code>Game Loop</code> 能从一句模糊想法做到可玩游戏并自我试玩迭代。</li>
+<li><strong>云与平台</strong>：<a href="https://github.com/google/skills">google/skills</a>（★28.0k）覆盖 Google Cloud 认证、架构、Agent Platform、BigQuery；<a href="https://github.com/openai/skills">openai/skills</a>（★30.9k）是 Codex 官方目录；<a href="https://github.com/janestreet/agent_skills">janestreet/agent_skills</a>（★23.6k）来自量化名厂，工程风格值得参考。</li>
+<li><strong>产品与业务</strong>：<a href="https://github.com/phuryn/pm-skills">phuryn/pm-skills</a>（★29.2k）覆盖从需求发现到增长；<a href="https://github.com/alirezarezvani/claude-skills">alirezarezvani/claude-skills</a>（★31.8k）收了 410+ 技能与 120+ Agent，横跨工程、营销、合规与高管顾问。</li>
+<li><strong>中文实用派</strong>：<a href="https://github.com/JimLiu/baoyu-skills">JimLiu/baoyu-skills</a>（★28.9k）把公众号封面图、配图、Markdown 转微信 HTML、发布串成一条龙，作者特别提醒<strong>只装需要的几个技能</strong>，全装会白白增加每轮上下文开销；<a href="https://github.com/KKKKhazix/khazix-skills">KKKKhazix/khazix-skills</a>（★25.0k）是「数字生命卡兹克」自用的 7 个技能，亮点有 <code>agent-cast</code>（让当前 Agent 叫本机其他模型一起出方案/审改动）、<code>storage-analyzer</code>（整机磁盘三色分级清理）、<code>neat-freak</code>（对齐项目文档与 Agent 记忆）与 <code>khazix-writer</code>。</li>
+</ul>
+</section>
+
+<section id="infra">
+<h2>07 · 别忽略「基础设施」：安装器与安全扫描</h2>
+<p><a href="https://github.com/vercel-labs/skills"><strong>vercel-labs/skills（★46.0k）</strong></a> 是这套生态的通用安装器，支持从 Git 仓库、URL、本地路径安装，也支持搜索、免安装试跑、同步 npm 依赖自带技能和生成模板：</p>
+<pre><code>npx skills find "code review"
+npx skills add mattpocock/skills --skill tdd -a claude-code
+npx skills check          # 检查更新与本地改动
+npx skills update         # 升级</code></pre>
+<div class="note">
+<strong>安全提醒：装之前先扫一遍。</strong> Skill 以「隐式信任」运行，往往还带脚本。NVIDIA 研究的 31,132 个技能样本中，<strong>26.1% 含漏洞、5.2% 有疑似恶意意图</strong>。<a href="https://github.com/NVIDIA/SkillSpector">NVIDIA/SkillSpector（★31.4k）</a> 提供 71 种漏洞模式、17 大类别（提示注入、数据外泄、提权、供应链、MCP 工具投毒等），静态分析 + 可选 LLM 语义评估，实时查 OSV.dev，输出终端 / JSON / Markdown / SARIF 报告：
+<pre style="margin-bottom:0"><code>uv tool install --python 3.13 skillspector
+skillspector scan &lt;repo-or-url-or-dir&gt;</code></pre>
+</div>
+<p>想「逛超市」可以看 <a href="https://github.com/sickn33/agentic-awesome-skills">sickn33/agentic-awesome-skills</a>（★56.2k，4000+ 技能 + 本地目录发现）、<a href="https://github.com/VoltAgent/awesome-openclaw-skills">VoltAgent/awesome-openclaw-skills</a>（★54.6k）与 <a href="https://github.com/ComposioHQ/awesome-claude-skills">ComposioHQ/awesome-claude-skills</a>（★82.6k）；研究 Agent 本身怎么调上下文，则推荐 <a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">muratcankoylan/Agent-Skills-for-Context-Engineering</a>（★18.6k）。</p>
+</section>
+
+<section id="recipes">
+<h2>08 · 三套开箱即用的搭配</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>场景</th><th>推荐组合</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td class="repo">Web 前端 / 独立开发</td><td>emilkowalski/skills + vercel-labs/agent-skills + mattpocock/skills</td><td>品味、规范与工程闭环互补</td></tr>
+<tr><td class="repo">后端 / 团队工程</td><td>addyosmani/agent-skills + mattpocock/skills + andrej-karpathy-skills</td><td>流程门禁 + 小步反馈 + 防过度设计</td></tr>
+<tr><td class="repo">内容 / 研究</td><td>anthropics/skills + obsidianmd/obsidian-skills + baoyu-skills 或 academic-research-skills</td><td>文档能力、知识库与领域写作流水线</td></tr>
+</tbody>
+</table>
+</div>
+<h3>四条实操经验</h3>
+<ol>
+<li><strong>按需装，不要一键全装。</strong> 技能描述会占用一部分上下文，装几十个互相重叠的技能，反而让 Agent 选错、变慢。</li>
+<li><strong>插件跟进更新，CLI 副本做定制。</strong> 插件适合自动升级；<code>npx skills add</code> 把文件复制到 <code>.agents/skills/</code>，方便按项目修改，但要自己跑 <code>npx skills update</code>。用 <code>skills-lock.json</code> 锁住提交，避免上游悄悄改行为。</li>
+<li><strong>装前扫一遍，装后读一遍。</strong> 至少对第三方技能跑一次 SkillSpector，并人工确认 <code>SKILL.md</code> 里的脚本、网络请求与凭据读取符合预期；凭据放项目级 <code>.env</code> 且不提交 Git。</li>
+<li><strong>给 Agent 一个明确的「路由」指令。</strong> 技能多时，可在 <code>AGENTS.md</code> / <code>CLAUDE.md</code> 里写一句「遇到某类任务先加载哪个 router 技能」，比指望自动命中更可靠。</li>
+</ol>
+</section>
+
+<section id="trends">
+<h2>09 · 几个值得留意的趋势</h2>
+<ul>
+<li><strong>标准收敛</strong>：<code>SKILL.md</code> + agentskills.io 让同一份技能跨 Claude Code、Codex、Cursor、Gemini CLI 复用，「一次编写、多处安装」基本成立。</li>
+<li><strong>从提示词到工作流</strong>：头部仓库不再只是「写得好一点的 system prompt」，而是带验证脚本、质量门禁、lock 文件与自动更新，越来越像可执行的项目规范。</li>
+<li><strong>官方下场</strong>：Anthropic、OpenAI、Google、Vercel、Obsidian、NVIDIA、GSAP 都已发布官方技能，垂直工具的「官方用法」正以 Skill 形式分发。</li>
+<li><strong>安全成为刚需</strong>：当技能可以带脚本执行，供应链风险随之而来；扫描、签名与最小权限会像 npm 审计一样成为常规步骤。</li>
+<li><strong>中文社区爆发</strong>：从公众号内容、科研绘图到多模型协作与本地磁盘清理，中文作者贡献的实用技能已在榜单上占据显眼位置。</li>
+</ul>
+<p style="color:var(--muted);font-size:14px;margin-top:28px">本文星标与仓库信息为 2027-01-01 从 GitHub API 取得的快照，安装命令与能力描述来自各项目 README；热度会随时间变化，安装前请以仓库最新文档为准。</p>
+</section>
+</main>
+</div>
+<footer>近期 GitHub 上好用的 Agent Skills 盘点 · 数据与链接见正文各仓库</footer>
+</div>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function sync(){
+    var y = window.scrollY + 160, idx = 0;
+    sections.forEach(function(s,i){ if(s && s.offsetTop <= y) idx = i; });
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  sync();
+})();
+</script>
+</body>
+</html>
