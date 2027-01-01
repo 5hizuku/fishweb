@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮</title>
+    <meta name="description" content="Ladybird 登陆 Windows、潜伏 26 年的 glibc 提权漏洞、Freenet 1.0、man-pages 停更、Rust 重写潮与 three.js 粘土动画，一周开源圈速览。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="随笔">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/notes/oss-roundup-jan-2027.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮">
+    <meta property="og:description" content="Ladybird 登陆 Windows、潜伏 26 年的 glibc 提权漏洞、Freenet 1.0、man-pages 停更、Rust 重写潮与 three.js 粘土动画，一周开源圈速览。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/notes/oss-roundup-jan-2027.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2027-01-01T00:00:00+08:00">
+    <meta property="article:section" content="随笔">
+    <meta property="article:tag" content="随笔">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮">
+    <meta name="twitter:description" content="Ladybird 登陆 Windows、潜伏 26 年的 glibc 提权漏洞、Freenet 1.0、man-pages 停更、Rust 重写潮与 three.js 粘土动画，一周开源圈速览。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮",
+      "description": "Ladybird 登陆 Windows、潜伏 26 年的 glibc 提权漏洞、Freenet 1.0、man-pages 停更、Rust 重写潮与 three.js 粘土动画，一周开源圈速览。",
+      "datePublished": "2027-01-01T00:00:00+08:00",
+      "dateModified": "2027-01-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/notes/oss-roundup-jan-2027.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/notes/oss-roundup-jan-2027.html",
+      "articleSection": "随笔",
+      "keywords": "随笔",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script data-inline="site-theme">
+/* 内联自 ../../site-theme.js，由 tools/inline-critical.mjs 生成，改源文件后重跑 */
+(function () {
+"use strict" ;
+
+var KEY ="tf-theme" ;
+var root = document.documentElement;
+
+function stored() {
+try {
+var v = localStorage.getItem(KEY);
+return v ==="dark" || v ==="light" ? v : null;
+} catch (err) {
+return null; 
+}
+}
+
+function systemDark() {
+return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function resolve() {
+
+return stored() || (deepNight() || systemDark() ?"dark" :"light" );
+}
+
+function deepNight() {
+var hour = new Date().getHours();
+return hour >= 0 && hour < 5;
+}
+
+function apply(theme) {
+root.dataset.theme = theme;
+
+
+try {
+document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+} catch (err) { }
+
+
+var meta = document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement("meta");
+meta.setAttribute("name","theme-color" );
+document.head.appendChild(meta);
+}
+meta.setAttribute("content", theme ==="dark" ?"#17151e" :"#eeebf0" );
+
+
+var input = document.querySelector("#theme-btn .tf-switch-input");
+var label = document.querySelector("#theme-btn .tf-switch-label");
+if (input) input.checked = theme ==="light" ;
+if (label) {
+label.title ="切换到" + (theme ==="dark" ?"浅色" :"深色" );
+}
+}
+
+
+apply(resolve());
+
+
+if (window.matchMedia) {
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var onSystemChange = function () {
+if (!stored()) apply(resolve());
+};
+if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+else if (mq.addListener) mq.addListener(onSystemChange);
+}
+
+
+function switchCenter() {
+var el = document.getElementById("theme-btn");
+var box = el ? el.getBoundingClientRect() : null;
+return {
+x: box ? box.left + box.width / 2 : window.innerWidth - 44,
+y: box ? box.top + box.height / 2 : 44
+};
+}
+
+function reduced() {
+return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+
+
+function toggle() {
+var next = root.dataset.theme ==="dark" ?"light" :"dark" ;
+try { localStorage.setItem(KEY, next); } catch (err) { }
+
+if (!document.startViewTransition || reduced()) {
+apply(next);
+return;
+}
+
+var c = switchCenter();
+var far = Math.hypot(
+Math.max(c.x, window.innerWidth - c.x),
+Math.max(c.y, window.innerHeight - c.y)
+);
+root.style.setProperty("--tf-vt-x", c.x +"px" );
+root.style.setProperty("--tf-vt-y", c.y +"px" );
+root.style.setProperty("--tf-vt-r", far +"px" );
+
+var vt = document.startViewTransition(function () { apply(next); });
+vt.finished.then(function () {
+root.style.removeProperty("--tf-vt-x");
+root.style.removeProperty("--tf-vt-y");
+root.style.removeProperty("--tf-vt-r");
+}, function () { });
+}
+
+function makeSwitch() {
+var wrap = document.createElement("div");
+wrap.id ="theme-btn" ;
+wrap.className ="tf-switch" ;
+
+var label = document.createElement("label");
+label.className ="tf-switch-label" ;
+
+var input = document.createElement("input");
+input.type ="checkbox" ;
+input.className ="tf-switch-input" ;
+input.setAttribute("aria-label","浅色模式" );
+
+var slider = document.createElement("span");
+slider.className ="tf-switch-slider" ;
+
+label.appendChild(input);
+label.appendChild(slider);
+wrap.appendChild(label);
+
+input.addEventListener("change", toggle);
+return wrap;
+}
+
+function place() {
+if (document.getElementById("theme-btn")) return;
+var el = makeSwitch();
+
+
+var header = document.querySelector(".site-header");
+
+
+
+var top = document.querySelector(".top");
+
+if (header) {
+header.appendChild(el);
+} else if (top) {
+top.appendChild(el);
+} else {
+
+el.classList.add("tf-switch-fixed");
+document.body.appendChild(el);
+}
+
+
+apply(root.dataset.theme);
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", place);
+} else {
+place();
+}
+
+
+
+
+function initProgress() {
+if (!document.body || !document.body.classList.contains("post-page")) return;
+
+var bar = document.createElement("div");
+bar.className ="read-progress" ;
+document.body.appendChild(bar);
+
+var ticking = false;
+
+function update() {
+ticking = false;
+var doc = document.documentElement;
+var max = doc.scrollHeight - window.innerHeight;
+var ratio = max > 0 ? doc.scrollTop / max : 0;
+bar.style.transform ="scaleX(" + ratio.toFixed(4) +")" ;
+}
+
+function request() {
+if (ticking) return;
+ticking = true;
+requestAnimationFrame(update);
+}
+
+window.addEventListener("scroll", request, { passive: true });
+window.addEventListener("resize", request);
+update();
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", initProgress);
+} else {
+initProgress();
+}
+
+
+
+try {
+console.log(
+"%c Thirtyfish " ,
+"background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px" 
+);
+console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。","color:#2f9e8f" );
+console.log("源码：https://github.com/5hizuku/fishweb");
+console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+} catch (err) { }
+})();
+</script>
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮</h1>
+            <p class="post-meta">2027-01 · 随笔</p>
+
+
+<p>2026 年最后一周到 2027 年开年，开源圈的信息量不小：一个新浏览器登陆 Windows，一个潜伏 26 年的 Linux 提权漏洞被公开，一个去中心化网络发布 1.0，还有一群用 Rust 重写一切的人。下面按条目快速过一遍（星标为 2027-01-01 快照）。</p>
+
+<h2>Ladybird 浏览器登陆 Windows</h2>
+<p>12 月 30 日，Ladybird 发布 <a href="https://ladybird.org/posts/windows-alpha/">Windows alpha 版</a>（2026.53.0，仅 x64）。这是原生 Windows 构建，与 macOS、Linux 共用同一引擎：用 Direct3D 绘制页面、GPU 解码视频、网页内容跑在沙箱里，还接入了拼写检查、媒体控制等 Windows 服务，并支持自动更新。官方坦言 Windows 版是最年轻的，bug 可能比另外两个平台多，而且 alpha 阶段「不承诺安全性」——尝鲜可以，别当主力浏览器。</p>
+
+<h2>26 年的 glibc 本地提权漏洞</h2>
+<p>Wakefield Research 披露了编号 <strong>CVE-2026-136270</strong> 的漏洞：26 年来，在大多数 Linux 系统上，任意本地用户都可以通过 <code>LANGUAGE</code> 和 <code>OUTPUT_CHARSET</code> 环境变量控制 <code>su</code> 错误消息的字符集；用 UTF-7 触发后，会在 glibc 内部造成格式字符串漏洞，在密码提示出现之前就能拿到 root。团队称在 Debian、Ubuntu、RHEL、Fedora、Amazon Linux 和 Arch 上都复现了，并协助 glibc 修复，但文章发布时多数系统仍然脆弱。建议尽快更新系统里的 glibc 及相关软件包。详见<a href="https://wakefield.co/research/glibc-local-privilege-escalation">原报告</a>。</p>
+
+<h2>Freenet 1.0 发布</h2>
+<p>12 月 25 日，<a href="https://freenet.org/about/news/freenet-1-0/">Freenet 1.0</a> 发布。它想做的是「去中心化的万维网替代品」：应用不需要服务器，开发者把应用发布到网络上，用户节点共同贡献带宽、存储和算力来托管。1.0 的意义是对已部署应用的接口承诺向后兼容，不过官方也承认它仍处于实验阶段，很多问题要等更多用户加入才会暴露。</p>
+
+<h2>Linux man-pages 维护者因资金暂停工作</h2>
+<p>同样在 12 月 25 日，Linux man-pages 维护者 Alejandro Colomar 在邮件列表<a href="https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/">宣布暂停维护</a>：两年期的赞助协议中，赞助商从 5 家降到 3 家，金额没有随通胀增长，续约也不确定；Google 对 shadow 项目的奖励也停了。他将无限期停止 man-pages 和 shadow 项目的工作，并再次公开寻求赞助。手册页这种「没人注意但天天在用」的基础设施，再一次暴露出维护者依赖少数资助的脆弱性。</p>
+
+<h2>Rust 重写潮</h2>
+<ul>
+<li><a href="https://github.com/HuhDept/WinRust">WinRust</a>（★2.2 万）：用 Rust 写的 Windows shell 替代品，包含任务栏、文件管理器、NTFS 搜索、任务管理器和磁盘清理，一个安装 exe 搞定。</li>
+<li><a href="https://github.com/rokartur/rscode">rscode</a>（★1.73 万）：号称用 Rust 重写了 Visual Studio Code。</li>
+<li><a href="https://github.com/nvdriver/nvdriver">nvdriver</a>（★1.09 万）：净室实现的 Rust NVIDIA Linux 内核驱动，覆盖 Maxwell 到 Blackwell，兼容官方 CUDA、NVML、Vulkan 与 DRM/KMS。</li>
+<li><a href="https://github.com/erkamyaman/rust-anything">rust-anything</a>（★1.9 万）：用 Claude Code / Codex / Cursor 把项目逐块改写成 Rust，每一步都拿原实现做对照，支持十余种源语言。</li>
+<li><a href="https://github.com/LewisOrton/tailremote">tailremote</a>（★2.1 万）：0.5MB 的原生远程桌面，走 Tailscale 和局域网；<a href="https://github.com/fursonek/smooth">smooth</a>（★1.45 万）：Windows 11 的 Rust 面板与窗口切换器。</li>
+</ul>
+<p>这些项目多数很年轻，星标高不等于稳定可用，但「用 Rust 重写基础软件」的风潮肉眼可见。</p>
+
+<h2>其他值得一看的项目</h2>
+<ul>
+<li><a href="https://github.com/tiann/iDroid">iDroid</a>（★2.52 万）：号称以普通 App 的形式在 Android 上原生运行未修改的 iOS/iPadOS/macOS/watchOS/tvOS 应用，无需 root、无需模拟。想法非常激进，建议观望。</li>
+<li><a href="https://github.com/fournarin/claymation">claymation</a>（★2215，HN 964 分）：给 three.js 和编码 Agent 的粘土动画工具包，画一个东西它就能动起来，描述场景就能变成短片；每个形状都是代码生成，不依赖下载模型或视频 AI。安装 <code>npx skills add fournarin/claymation</code>，需要 Node 22.20+，导出视频还要 ffmpeg。</li>
+<li><a href="https://github.com/anomalyco/blood">Blood</a>（★3.36 万）是一门号称「极快地构建任何东西」的新语言；<a href="https://github.com/anomalyco/bloodshot">bloodshot</a>（★8693）则是用 Blood 写的 code-first 电影工作室。</li>
+<li><a href="https://github.com/the-shop/mitnc">MITNC-1.1</a>（★2.67 万）：MIT 风格的宽松许可证，但排除那些对 AI 研究施加不对称限制或设 VIP 门槛的「受控群体」。开源许可证也开始回应 AI 时代的不对等。</li>
+<li><a href="https://github.com/microsoft/FreeHand">microsoft/FreeHand</a>（★1.56 万）：把「苦涩的教训」用在 Agent harness 上，只保留一个 bash 工具、约 200 词提示词，其余交给模型自己管理。这个值得单独写一篇，先留个坑。</li>
+</ul>
+<p>总的来说，这一周的关键词是：<strong>老基础设施的债、新工具的狂欢、以及维护者的钱</strong>。热闹归热闹，记得先打补丁。</p>
+
+        </article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
+</body>
+
+</html>

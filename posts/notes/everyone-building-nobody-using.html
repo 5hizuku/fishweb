@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人人都在造东西，却没人用</title>
+    <meta name="description" content="AI 让做东西的成本趋近于零，却让被看见、被信任变得更贵。从 Hacker News 一篇 1900 分的帖子说起。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="随笔">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/notes/everyone-building-nobody-using.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="人人都在造东西，却没人用">
+    <meta property="og:description" content="AI 让做东西的成本趋近于零，却让被看见、被信任变得更贵。从 Hacker News 一篇 1900 分的帖子说起。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/notes/everyone-building-nobody-using.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2027-01-01T00:00:00+08:00">
+    <meta property="article:section" content="随笔">
+    <meta property="article:tag" content="随笔">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="人人都在造东西，却没人用">
+    <meta name="twitter:description" content="AI 让做东西的成本趋近于零，却让被看见、被信任变得更贵。从 Hacker News 一篇 1900 分的帖子说起。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "人人都在造东西，却没人用",
+      "description": "AI 让做东西的成本趋近于零，却让被看见、被信任变得更贵。从 Hacker News 一篇 1900 分的帖子说起。",
+      "datePublished": "2027-01-01T00:00:00+08:00",
+      "dateModified": "2027-01-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/notes/everyone-building-nobody-using.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/notes/everyone-building-nobody-using.html",
+      "articleSection": "随笔",
+      "keywords": "随笔",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script data-inline="site-theme">
+/* 内联自 ../../site-theme.js，由 tools/inline-critical.mjs 生成，改源文件后重跑 */
+(function () {
+"use strict" ;
+
+var KEY ="tf-theme" ;
+var root = document.documentElement;
+
+function stored() {
+try {
+var v = localStorage.getItem(KEY);
+return v ==="dark" || v ==="light" ? v : null;
+} catch (err) {
+return null; 
+}
+}
+
+function systemDark() {
+return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function resolve() {
+
+return stored() || (deepNight() || systemDark() ?"dark" :"light" );
+}
+
+function deepNight() {
+var hour = new Date().getHours();
+return hour >= 0 && hour < 5;
+}
+
+function apply(theme) {
+root.dataset.theme = theme;
+
+
+try {
+document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+} catch (err) { }
+
+
+var meta = document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement("meta");
+meta.setAttribute("name","theme-color" );
+document.head.appendChild(meta);
+}
+meta.setAttribute("content", theme ==="dark" ?"#17151e" :"#eeebf0" );
+
+
+var input = document.querySelector("#theme-btn .tf-switch-input");
+var label = document.querySelector("#theme-btn .tf-switch-label");
+if (input) input.checked = theme ==="light" ;
+if (label) {
+label.title ="切换到" + (theme ==="dark" ?"浅色" :"深色" );
+}
+}
+
+
+apply(resolve());
+
+
+if (window.matchMedia) {
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var onSystemChange = function () {
+if (!stored()) apply(resolve());
+};
+if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+else if (mq.addListener) mq.addListener(onSystemChange);
+}
+
+
+function switchCenter() {
+var el = document.getElementById("theme-btn");
+var box = el ? el.getBoundingClientRect() : null;
+return {
+x: box ? box.left + box.width / 2 : window.innerWidth - 44,
+y: box ? box.top + box.height / 2 : 44
+};
+}
+
+function reduced() {
+return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+
+
+function toggle() {
+var next = root.dataset.theme ==="dark" ?"light" :"dark" ;
+try { localStorage.setItem(KEY, next); } catch (err) { }
+
+if (!document.startViewTransition || reduced()) {
+apply(next);
+return;
+}
+
+var c = switchCenter();
+var far = Math.hypot(
+Math.max(c.x, window.innerWidth - c.x),
+Math.max(c.y, window.innerHeight - c.y)
+);
+root.style.setProperty("--tf-vt-x", c.x +"px" );
+root.style.setProperty("--tf-vt-y", c.y +"px" );
+root.style.setProperty("--tf-vt-r", far +"px" );
+
+var vt = document.startViewTransition(function () { apply(next); });
+vt.finished.then(function () {
+root.style.removeProperty("--tf-vt-x");
+root.style.removeProperty("--tf-vt-y");
+root.style.removeProperty("--tf-vt-r");
+}, function () { });
+}
+
+function makeSwitch() {
+var wrap = document.createElement("div");
+wrap.id ="theme-btn" ;
+wrap.className ="tf-switch" ;
+
+var label = document.createElement("label");
+label.className ="tf-switch-label" ;
+
+var input = document.createElement("input");
+input.type ="checkbox" ;
+input.className ="tf-switch-input" ;
+input.setAttribute("aria-label","浅色模式" );
+
+var slider = document.createElement("span");
+slider.className ="tf-switch-slider" ;
+
+label.appendChild(input);
+label.appendChild(slider);
+wrap.appendChild(label);
+
+input.addEventListener("change", toggle);
+return wrap;
+}
+
+function place() {
+if (document.getElementById("theme-btn")) return;
+var el = makeSwitch();
+
+
+var header = document.querySelector(".site-header");
+
+
+
+var top = document.querySelector(".top");
+
+if (header) {
+header.appendChild(el);
+} else if (top) {
+top.appendChild(el);
+} else {
+
+el.classList.add("tf-switch-fixed");
+document.body.appendChild(el);
+}
+
+
+apply(root.dataset.theme);
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", place);
+} else {
+place();
+}
+
+
+
+
+function initProgress() {
+if (!document.body || !document.body.classList.contains("post-page")) return;
+
+var bar = document.createElement("div");
+bar.className ="read-progress" ;
+document.body.appendChild(bar);
+
+var ticking = false;
+
+function update() {
+ticking = false;
+var doc = document.documentElement;
+var max = doc.scrollHeight - window.innerHeight;
+var ratio = max > 0 ? doc.scrollTop / max : 0;
+bar.style.transform ="scaleX(" + ratio.toFixed(4) +")" ;
+}
+
+function request() {
+if (ticking) return;
+ticking = true;
+requestAnimationFrame(update);
+}
+
+window.addEventListener("scroll", request, { passive: true });
+window.addEventListener("resize", request);
+update();
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", initProgress);
+} else {
+initProgress();
+}
+
+
+
+try {
+console.log(
+"%c Thirtyfish " ,
+"background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px" 
+);
+console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。","color:#2f9e8f" );
+console.log("源码：https://github.com/5hizuku/fishweb");
+console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+} catch (err) { }
+})();
+</script>
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>人人都在造东西，却没人用</h1>
+            <p class="post-meta">2027-01 · 随笔</p>
+
+
+<p>12 月 26 日，Hacker News 上有一篇帖子拿到了 1920 分、1385 条评论，标题很直白：<a href="https://news.ycombinator.com/item?id=51061881">Tell HN: Everyone is building something and no one is using anything</a>。翻译过来就是——<strong>人人都在造东西，却没人用。</strong></p>
+<p>这句话之所以戳人，是因为它说的正是 2026 年底的体感：AI 把「把东西做出来」的成本压到了接近零，但「被看见、被信任、被持续使用」一点都没变便宜。</p>
+
+<h2>评论区都在说什么</h2>
+<ul>
+<li>有人把它比作软件版的「香肠派对」：一群开发者互相展示作品，真正付钱的用户却没几个；也有人觉得这像加密币热潮——大家都以为靠提示词就能发财，早晚会回归现实。</li>
+<li>但也不全是悲观。高赞评论说：至少大家能给自己造点东西用；受冲击最大的是做非关键服务的独立开发者和微型 SaaS——现在每个人都能给自己做一个待办、日记、日程，每家公司也能自己拼内部工具；而成熟品牌和关键软件反而受益。</li>
+<li>有人指出这并不新鲜：「销售和市场部门之所以存在，就是因为把软件做出来没有验证需求重要。」《精益创业》早就讲过，只是现在你能更快地撞上这堵墙。</li>
+<li>也有人觉得这是独立开发者的好时代：好软件依然需要时间、迭代、品味和判断力；就像 DAW 和 SoundCloud 让更多人能做音乐，工具普及不等于作品自动被听见。</li>
+<li>一条很锋利的评论：纯软件的价值正在趋近于零，真正有价值的是能与真实世界有效集成的软件。</li>
+</ul>
+
+<h2>为什么会有这种撕裂感</h2>
+<p>因为供给和需求同时变了，但变化的速度不一样。<strong>供给端</strong>，生成代码的成本暴跌，一个人一天能做出过去一周的原型，于是 GitHub 上、社交媒体上、Product Hunt 上塞满了新东西。<strong>需求端</strong>，人的时间、注意力和信任没有变多，甚至更稀缺。结果就是：做东西的人越来越多，用东西的人还是那些。</p>
+<p>更尴尬的是同质化。待办、笔记、记账、日程、AI 套壳聊天，每个都能一小时做出来，每个都有人说「我做了个更好的」。但用户为什么要迁移？除非它在某个具体场景里好上十倍，或者背后有别人给不了的信任和社区。</p>
+
+<h2>那还要不要做？</h2>
+<p>我觉得要先把两种目标分开：</p>
+<ul>
+<li><strong>为自己做：</strong>解决自己的一个小问题，做完、用上，就已经成功了。HN 评论里那些「我的任务管理器就是自己写的，我每天在用」，就是这种。别用「有多少用户」来衡量它。</li>
+<li><strong>为别人做：</strong>那就得承认——分发是产品的一部分。写代码只是其中一环，找到真实痛点、让人知道、让人愿意试、让人留下来，每一步都不比写代码轻松。</li>
+</ul>
+<p>如果想让别人用，几条朴素但有效的做法：从自己或身边人的真实痛点出发，先找到十个会痛的人；把发布当日常动作，而不是最后一次仪式；小步公开迭代，写清楚它适合谁、不适合谁；别和巨头拼通用，做窄而深的一件事；把文档、示例和信任做扎实。</p>
+<p>「纯软件价值趋零」有点极端，但方向是对的：功能本身不再稀缺，稀缺的是场景、数据、社区、信任，以及和真实世界的连接。</p>
+<p>至于这个博客——它大概也属于「没人用」大军的一员。但写下来、被少数人读到、解决一个具体问题，本身就已经值回票价了。</p>
+
+        </article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
+</body>
+
+</html>

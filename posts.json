@@ -262,5 +262,49 @@
       "AI"
     ],
     "excerpt": "从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。"
+  },
+  {
+    "folder": "ai",
+    "folderTitle": "AI",
+    "slug": "desktop-voice-agents",
+    "title": "桌面 / 语音 Agent 爆发：说句话，电脑自己动手",
+    "date": "2027-01",
+    "tags": [
+      "AI"
+    ],
+    "excerpt": "freefall、Opensky 两周破万星，TinyASR、MiniCPM-o 5.5 把语音与全双工能力带到端侧。桌面 Agent 的拐点到了吗？以及它要拿走的权限。"
+  },
+  {
+    "folder": "ai",
+    "folderTitle": "AI",
+    "slug": "qwen4-35b-a3b-8gb-16gb",
+    "title": "Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？",
+    "date": "2027-01",
+    "tags": [
+      "AI"
+    ],
+    "excerpt": "先说结论：8GB 基本别想，16GB 也很勉强。拆开 35B-A3B 的参数、Engram 嵌入与 GGUF 量化体积，算清楚本地部署的真实内存账。"
+  },
+  {
+    "folder": "notes",
+    "folderTitle": "随笔",
+    "slug": "everyone-building-nobody-using",
+    "title": "人人都在造东西，却没人用",
+    "date": "2027-01",
+    "tags": [
+      "随笔"
+    ],
+    "excerpt": "AI 让做东西的成本趋近于零，却让被看见、被信任变得更贵。从 Hacker News 一篇 1900 分的帖子说起。"
+  },
+  {
+    "folder": "notes",
+    "folderTitle": "随笔",
+    "slug": "oss-roundup-jan-2027",
+    "title": "2027 开年开源圈观察：Ladybird 上 Windows、26 年 glibc 漏洞与 Rust 重写潮",
+    "date": "2027-01",
+    "tags": [
+      "随笔"
+    ],
+    "excerpt": "Ladybird 登陆 Windows、潜伏 26 年的 glibc 提权漏洞、Freenet 1.0、man-pages 停更、Rust 重写潮与 three.js 粘土动画，一周开源圈速览。"
   }
 ]

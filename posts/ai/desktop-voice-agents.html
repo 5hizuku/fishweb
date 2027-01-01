@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桌面 / 语音 Agent 爆发：说句话，电脑自己动手</title>
+    <meta name="description" content="freefall、Opensky 两周破万星，TinyASR、MiniCPM-o 5.5 把语音与全双工能力带到端侧。桌面 Agent 的拐点到了吗？以及它要拿走的权限。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="AI">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/ai/desktop-voice-agents.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="桌面 / 语音 Agent 爆发：说句话，电脑自己动手">
+    <meta property="og:description" content="freefall、Opensky 两周破万星，TinyASR、MiniCPM-o 5.5 把语音与全双工能力带到端侧。桌面 Agent 的拐点到了吗？以及它要拿走的权限。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/ai/desktop-voice-agents.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2027-01-01T00:00:00+08:00">
+    <meta property="article:section" content="AI">
+    <meta property="article:tag" content="AI">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="桌面 / 语音 Agent 爆发：说句话，电脑自己动手">
+    <meta name="twitter:description" content="freefall、Opensky 两周破万星，TinyASR、MiniCPM-o 5.5 把语音与全双工能力带到端侧。桌面 Agent 的拐点到了吗？以及它要拿走的权限。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "桌面 / 语音 Agent 爆发：说句话，电脑自己动手",
+      "description": "freefall、Opensky 两周破万星，TinyASR、MiniCPM-o 5.5 把语音与全双工能力带到端侧。桌面 Agent 的拐点到了吗？以及它要拿走的权限。",
+      "datePublished": "2027-01-01T00:00:00+08:00",
+      "dateModified": "2027-01-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/ai/desktop-voice-agents.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/ai/desktop-voice-agents.html",
+      "articleSection": "AI",
+      "keywords": "AI",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script data-inline="site-theme">
+/* 内联自 ../../site-theme.js，由 tools/inline-critical.mjs 生成，改源文件后重跑 */
+(function () {
+"use strict" ;
+
+var KEY ="tf-theme" ;
+var root = document.documentElement;
+
+function stored() {
+try {
+var v = localStorage.getItem(KEY);
+return v ==="dark" || v ==="light" ? v : null;
+} catch (err) {
+return null; 
+}
+}
+
+function systemDark() {
+return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function resolve() {
+
+return stored() || (deepNight() || systemDark() ?"dark" :"light" );
+}
+
+function deepNight() {
+var hour = new Date().getHours();
+return hour >= 0 && hour < 5;
+}
+
+function apply(theme) {
+root.dataset.theme = theme;
+
+
+try {
+document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+} catch (err) { }
+
+
+var meta = document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement("meta");
+meta.setAttribute("name","theme-color" );
+document.head.appendChild(meta);
+}
+meta.setAttribute("content", theme ==="dark" ?"#17151e" :"#eeebf0" );
+
+
+var input = document.querySelector("#theme-btn .tf-switch-input");
+var label = document.querySelector("#theme-btn .tf-switch-label");
+if (input) input.checked = theme ==="light" ;
+if (label) {
+label.title ="切换到" + (theme ==="dark" ?"浅色" :"深色" );
+}
+}
+
+
+apply(resolve());
+
+
+if (window.matchMedia) {
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var onSystemChange = function () {
+if (!stored()) apply(resolve());
+};
+if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+else if (mq.addListener) mq.addListener(onSystemChange);
+}
+
+
+function switchCenter() {
+var el = document.getElementById("theme-btn");
+var box = el ? el.getBoundingClientRect() : null;
+return {
+x: box ? box.left + box.width / 2 : window.innerWidth - 44,
+y: box ? box.top + box.height / 2 : 44
+};
+}
+
+function reduced() {
+return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+
+
+function toggle() {
+var next = root.dataset.theme ==="dark" ?"light" :"dark" ;
+try { localStorage.setItem(KEY, next); } catch (err) { }
+
+if (!document.startViewTransition || reduced()) {
+apply(next);
+return;
+}
+
+var c = switchCenter();
+var far = Math.hypot(
+Math.max(c.x, window.innerWidth - c.x),
+Math.max(c.y, window.innerHeight - c.y)
+);
+root.style.setProperty("--tf-vt-x", c.x +"px" );
+root.style.setProperty("--tf-vt-y", c.y +"px" );
+root.style.setProperty("--tf-vt-r", far +"px" );
+
+var vt = document.startViewTransition(function () { apply(next); });
+vt.finished.then(function () {
+root.style.removeProperty("--tf-vt-x");
+root.style.removeProperty("--tf-vt-y");
+root.style.removeProperty("--tf-vt-r");
+}, function () { });
+}
+
+function makeSwitch() {
+var wrap = document.createElement("div");
+wrap.id ="theme-btn" ;
+wrap.className ="tf-switch" ;
+
+var label = document.createElement("label");
+label.className ="tf-switch-label" ;
+
+var input = document.createElement("input");
+input.type ="checkbox" ;
+input.className ="tf-switch-input" ;
+input.setAttribute("aria-label","浅色模式" );
+
+var slider = document.createElement("span");
+slider.className ="tf-switch-slider" ;
+
+label.appendChild(input);
+label.appendChild(slider);
+wrap.appendChild(label);
+
+input.addEventListener("change", toggle);
+return wrap;
+}
+
+function place() {
+if (document.getElementById("theme-btn")) return;
+var el = makeSwitch();
+
+
+var header = document.querySelector(".site-header");
+
+
+
+var top = document.querySelector(".top");
+
+if (header) {
+header.appendChild(el);
+} else if (top) {
+top.appendChild(el);
+} else {
+
+el.classList.add("tf-switch-fixed");
+document.body.appendChild(el);
+}
+
+
+apply(root.dataset.theme);
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", place);
+} else {
+place();
+}
+
+
+
+
+function initProgress() {
+if (!document.body || !document.body.classList.contains("post-page")) return;
+
+var bar = document.createElement("div");
+bar.className ="read-progress" ;
+document.body.appendChild(bar);
+
+var ticking = false;
+
+function update() {
+ticking = false;
+var doc = document.documentElement;
+var max = doc.scrollHeight - window.innerHeight;
+var ratio = max > 0 ? doc.scrollTop / max : 0;
+bar.style.transform ="scaleX(" + ratio.toFixed(4) +")" ;
+}
+
+function request() {
+if (ticking) return;
+ticking = true;
+requestAnimationFrame(update);
+}
+
+window.addEventListener("scroll", request, { passive: true });
+window.addEventListener("resize", request);
+update();
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", initProgress);
+} else {
+initProgress();
+}
+
+
+
+try {
+console.log(
+"%c Thirtyfish " ,
+"background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px" 
+);
+console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。","color:#2f9e8f" );
+console.log("源码：https://github.com/5hizuku/fishweb");
+console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+} catch (err) { }
+})();
+</script>
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>桌面 / 语音 Agent 爆发：说句话，电脑自己动手</h1>
+            <p class="post-meta">2027-01 · AI</p>
+
+
+<p>2026 年 12 月，GitHub 上最猛的一类新项目不是聊天框，而是<strong>能直接操作你电脑的桌面 Agent</strong>。freefall 12 月 15 日建仓，两周多冲到 4.8 万星；Opensky 12 月 14 日建仓，也过了万星。它们的共同点是：语音唤醒、看屏幕、点按钮、跨应用操作，而且都把自己定位为「OpenAI Skydive 的开源替代」。</p>
+
+<h2>Freefall：语音 + 屏幕，任意模型</h2>
+<p><a href="https://github.com/walidboulanouar/freefall">walidboulanouar/freefall</a>（MIT，★4.8 万，2027-01-01 数据）是一个语音和屏幕 Agent：它持续串流你的屏幕和语音，在你还没说完时就开始动手，把快速判断交给一个快模型，大模型只负责规划。模型可以是 OpenAI、Anthropic、Gemini、OpenRouter，也可以是本地运行的模型。</p>
+<ul>
+<li>平台：macOS 14+（仅 Apple Silicon，不支持 Intel）；Windows 和 Linux 为预览版（MSI 未签名、Linux 为 AppImage）。</li>
+<li>版本：v0.6.0（2026-12-30）；默认按住 Control+Space 说话，连按两次 Esc 停止。</li>
+<li>安装：DMG 或官网一行安装脚本；目前没有 Apple 开发者签名，首次打开需要在「隐私与安全性」里点「仍要打开」。官方建议核对 SHA256SUMS，并只从 GitHub Releases 或 freefall.run 下载——README 特别提醒有同名山寨站点和仓库。</li>
+</ul>
+
+<h2>Opensky：跨平台 + 离线选项</h2>
+<p><a href="https://github.com/saadkamal/opensky">saadkamal/opensky</a>（MIT，★1.02 万，v0.9.22）走的是另一条路：macOS、Windows、Linux 三平台，语音或文字都能下指令，能打开应用、指按钮、点击、滚动、跨窗口输入。</p>
+<ul>
+<li>模型选择：登录 ChatGPT 账号、填自己的 API Key，或者选择「Keep it on this Mac/PC」——下载约 1.9GB 本地模型后，语音和屏幕内容不出本机；也可以接 Ollama、LM Studio、vLLM 等兼容 OpenAI API 的服务。</li>
+<li>支持 74 种语言；Mac 和 Windows 安装包已签名，Mac 版还经过 Apple 公证。</li>
+<li>默认在本机做语音转文字；但 README 明确提醒：实时对话模式下，只要在听，麦克风和所选屏幕会共享给模型提供方，即使你没说话。用它处理隐私内容前，先看它的安全说明，关掉私人窗口，并盯着它的每一步操作。</li>
+</ul>
+
+<h2>底层：本地语音模型也在卷</h2>
+<p><strong>TinyASR</strong>（<a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a>，Hugging Face 约 3900 likes）是一个面向端侧的 INT4 Zipformer 语音识别模型集：覆盖 75 种语言，单个模型压缩后约 30–38 MiB，运行时内存约 100 MB，支持流式识别和第二遍全上下文校正，还自带标点、大小写、时间戳、长文分段、VAD 和说话人轮次检测。它是带 C API 和 WebAssembly 的 Rust 库，官方给出的速度是 M5 Pro 上约 120 倍实时、Galaxy Z Fold7 上约 39 倍实时、Chrome 里约 60 倍实时。</p>
+<p><strong>MiniCPM-o 5.5</strong>（<a href="https://huggingface.co/openbmb/MiniCPM-o-5_5">openbmb/MiniCPM-o-5_5</a>，Hugging Face 约 1000 likes）则把方向推向「全双工全模态 Agent 模型」：基于 35B-A3B MoE，边看实时视频和音频流、边说话、边推理、边调用工具，支持 OmniAgent-Flow。官方称 LES 2.0 把内存占用从 42.4 GiB 降到 7.58 GiB（降幅 82%），P95 帧级决策延迟从 2.28 秒降到 0.88 秒，能在 M4 iPad 上本地实时全双工交互；配套的 CPM-o Desktop 还能在后台调度 Codex、Claude Code 等编码 Agent。以上是厂商公布的数据，实际体验以你自己的设备为准。</p>
+
+<h2>冷静看：方便的另一面是权限</h2>
+<p>桌面 Agent 要能干活，就得拿到辅助功能、屏幕录制、麦克风权限；它看到的可能是你的密码管理器、私人聊天和公司内部页面。网页内容还可能包含针对 Agent 的提示注入。建议：优先用本地模型模式；给它单独的低权限账号或备用机；关闭无关窗口再让它看屏幕；不离开视线；下载只认官方渠道并校验哈希。</p>
+<p>语音加屏幕的交互拐点可能真的到了，但「能动手」同时意味着「能闯祸」。尝鲜可以，别一上来就把主力工作机交给它。</p>
+
+        </article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
+</body>
+
+</html>

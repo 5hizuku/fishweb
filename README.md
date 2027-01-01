@@ -46,9 +46,9 @@
 │   └── ThirtyFish-Litematic/  # 生电收集装置 .litematic
 ├── posts/                     # 文章：一个子目录就是一个分类
 │   ├── math/                  # 数学 3 篇（圆锥曲线、蒙日定理、位似）
-│   ├── notes/                 # 随笔 2 篇
+│   ├── notes/                 # 随笔 4 篇
 │   ├── frontend/              # 前端笔记 17 篇，由 markdown 源转换
-│   └── ai/                    # AI 实践 2 篇（小模型本地部署、Agent Skills 盘点）
+│   └── ai/                    # AI 实践 4 篇（小模型本地部署、Agent Skills 盘点、Qwen4 本地可行性、桌面/语音 Agent）
 ├── tools/
 │   ├── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/（结束后自动同步）
 │   ├── sync-posts.mjs         # 单一真相源同步：文章页 head → posts.json / index.html 内联 POSTS / sitemap.xml

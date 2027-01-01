@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？</title>
+    <meta name="description" content="先说结论：8GB 基本别想，16GB 也很勉强。拆开 35B-A3B 的参数、Engram 嵌入与 GGUF 量化体积，算清楚本地部署的真实内存账。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="AI">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/ai/qwen4-35b-a3b-8gb-16gb.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？">
+    <meta property="og:description" content="先说结论：8GB 基本别想，16GB 也很勉强。拆开 35B-A3B 的参数、Engram 嵌入与 GGUF 量化体积，算清楚本地部署的真实内存账。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/ai/qwen4-35b-a3b-8gb-16gb.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2027-01-01T00:00:00+08:00">
+    <meta property="article:section" content="AI">
+    <meta property="article:tag" content="AI">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？">
+    <meta name="twitter:description" content="先说结论：8GB 基本别想，16GB 也很勉强。拆开 35B-A3B 的参数、Engram 嵌入与 GGUF 量化体积，算清楚本地部署的真实内存账。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？",
+      "description": "先说结论：8GB 基本别想，16GB 也很勉强。拆开 35B-A3B 的参数、Engram 嵌入与 GGUF 量化体积，算清楚本地部署的真实内存账。",
+      "datePublished": "2027-01-01T00:00:00+08:00",
+      "dateModified": "2027-01-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/ai/qwen4-35b-a3b-8gb-16gb.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/ai/qwen4-35b-a3b-8gb-16gb.html",
+      "articleSection": "AI",
+      "keywords": "AI",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script data-inline="site-theme">
+/* 内联自 ../../site-theme.js，由 tools/inline-critical.mjs 生成，改源文件后重跑 */
+(function () {
+"use strict" ;
+
+var KEY ="tf-theme" ;
+var root = document.documentElement;
+
+function stored() {
+try {
+var v = localStorage.getItem(KEY);
+return v ==="dark" || v ==="light" ? v : null;
+} catch (err) {
+return null; 
+}
+}
+
+function systemDark() {
+return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function resolve() {
+
+return stored() || (deepNight() || systemDark() ?"dark" :"light" );
+}
+
+function deepNight() {
+var hour = new Date().getHours();
+return hour >= 0 && hour < 5;
+}
+
+function apply(theme) {
+root.dataset.theme = theme;
+
+
+try {
+document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+} catch (err) { }
+
+
+var meta = document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement("meta");
+meta.setAttribute("name","theme-color" );
+document.head.appendChild(meta);
+}
+meta.setAttribute("content", theme ==="dark" ?"#17151e" :"#eeebf0" );
+
+
+var input = document.querySelector("#theme-btn .tf-switch-input");
+var label = document.querySelector("#theme-btn .tf-switch-label");
+if (input) input.checked = theme ==="light" ;
+if (label) {
+label.title ="切换到" + (theme ==="dark" ?"浅色" :"深色" );
+}
+}
+
+
+apply(resolve());
+
+
+if (window.matchMedia) {
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var onSystemChange = function () {
+if (!stored()) apply(resolve());
+};
+if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+else if (mq.addListener) mq.addListener(onSystemChange);
+}
+
+
+function switchCenter() {
+var el = document.getElementById("theme-btn");
+var box = el ? el.getBoundingClientRect() : null;
+return {
+x: box ? box.left + box.width / 2 : window.innerWidth - 44,
+y: box ? box.top + box.height / 2 : 44
+};
+}
+
+function reduced() {
+return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+
+
+function toggle() {
+var next = root.dataset.theme ==="dark" ?"light" :"dark" ;
+try { localStorage.setItem(KEY, next); } catch (err) { }
+
+if (!document.startViewTransition || reduced()) {
+apply(next);
+return;
+}
+
+var c = switchCenter();
+var far = Math.hypot(
+Math.max(c.x, window.innerWidth - c.x),
+Math.max(c.y, window.innerHeight - c.y)
+);
+root.style.setProperty("--tf-vt-x", c.x +"px" );
+root.style.setProperty("--tf-vt-y", c.y +"px" );
+root.style.setProperty("--tf-vt-r", far +"px" );
+
+var vt = document.startViewTransition(function () { apply(next); });
+vt.finished.then(function () {
+root.style.removeProperty("--tf-vt-x");
+root.style.removeProperty("--tf-vt-y");
+root.style.removeProperty("--tf-vt-r");
+}, function () { });
+}
+
+function makeSwitch() {
+var wrap = document.createElement("div");
+wrap.id ="theme-btn" ;
+wrap.className ="tf-switch" ;
+
+var label = document.createElement("label");
+label.className ="tf-switch-label" ;
+
+var input = document.createElement("input");
+input.type ="checkbox" ;
+input.className ="tf-switch-input" ;
+input.setAttribute("aria-label","浅色模式" );
+
+var slider = document.createElement("span");
+slider.className ="tf-switch-slider" ;
+
+label.appendChild(input);
+label.appendChild(slider);
+wrap.appendChild(label);
+
+input.addEventListener("change", toggle);
+return wrap;
+}
+
+function place() {
+if (document.getElementById("theme-btn")) return;
+var el = makeSwitch();
+
+
+var header = document.querySelector(".site-header");
+
+
+
+var top = document.querySelector(".top");
+
+if (header) {
+header.appendChild(el);
+} else if (top) {
+top.appendChild(el);
+} else {
+
+el.classList.add("tf-switch-fixed");
+document.body.appendChild(el);
+}
+
+
+apply(root.dataset.theme);
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", place);
+} else {
+place();
+}
+
+
+
+
+function initProgress() {
+if (!document.body || !document.body.classList.contains("post-page")) return;
+
+var bar = document.createElement("div");
+bar.className ="read-progress" ;
+document.body.appendChild(bar);
+
+var ticking = false;
+
+function update() {
+ticking = false;
+var doc = document.documentElement;
+var max = doc.scrollHeight - window.innerHeight;
+var ratio = max > 0 ? doc.scrollTop / max : 0;
+bar.style.transform ="scaleX(" + ratio.toFixed(4) +")" ;
+}
+
+function request() {
+if (ticking) return;
+ticking = true;
+requestAnimationFrame(update);
+}
+
+window.addEventListener("scroll", request, { passive: true });
+window.addEventListener("resize", request);
+update();
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", initProgress);
+} else {
+initProgress();
+}
+
+
+
+try {
+console.log(
+"%c Thirtyfish " ,
+"background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px" 
+);
+console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。","color:#2f9e8f" );
+console.log("源码：https://github.com/5hizuku/fishweb");
+console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+} catch (err) { }
+})();
+</script>
+</head>
+
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
+
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>Qwen4-35B-A3B 在 8GB / 16GB 内存上能跑吗？</h1>
+            <p class="post-meta">2027-01 · AI</p>
+
+
+<p>先说结论：<strong>8GB 基本别想，16GB 也很勉强。</strong>Qwen4-35B-A3B 是 2026 年底开源模型里热度最高的之一——Hugging Face 趋势榜首，主仓库下载量几十万级，Unsloth 的 GGUF 量化版下载量更是千万级。但名字里的「A3B」很容易让人误会：以为激活参数只有 3B，8GB 内存就能跑。</p>
+
+<h2>先拆名字：35B 是体积，3B 是激活</h2>
+<p>按照官方模型卡，Qwen4-35B-A3B 的语言模型部分是 <strong>35B 总参数、每 token 激活约 3B</strong>，MoE 结构有 256 个专家、每次路由 8 个加 1 个共享专家。此外还有 <strong>20B 的 n-gram 嵌入（Engram）</strong>和 2B 的 MTP（多 token 预测，可选，用于加速）。它采用线性注意力 + 稀疏注意力的混合架构，原生上下文达到 100 万 token，并带视觉编码器。</p>
+<p>关键点在于：<strong>激活参数只决定「算多少」，不决定「要装多少」。</strong>权重、嵌入表、KV cache 都得放进内存或显存。20B 参数的 n-gram 嵌入表是内存大头，这也是为什么量化到很低比特，总文件依然不小。</p>
+
+<h2>量化后到底多大？</h2>
+<p>以下是 Unsloth GGUF 仓库在 2027-01-01 的文件大小（把分片合计，单位换算成 GB）：</p>
+<table>
+<thead><tr><th>量化版本</th><th>文件合计（约）</th></tr></thead>
+<tbody>
+<tr><td>UD-IQ1_S</td><td>20.4 GB</td></tr>
+<tr><td>UD-IQ2_XXS</td><td>22.3 GB</td></tr>
+<tr><td>UD-Q2_K_XL</td><td>25.8 GB</td></tr>
+<tr><td>UD-Q3_K_XL</td><td>28.8 GB</td></tr>
+<tr><td>UD-Q4_K_M</td><td>32.8 GB</td></tr>
+<tr><td>Q8_0</td><td>55.9 GB</td></tr>
+<tr><td>BF16</td><td>105 GB</td></tr>
+</tbody>
+</table>
+<p>从 Hugging Face 的文件列表能看到，各个量化版本都带一个约 10.73 GB 的公共分片（主要是嵌入部分），所以总量远高于只算 35B 主干的直觉。还要注意：这是磁盘文件大小，加载后还要加上 KV cache、计算缓冲和运行时开销，上下文越长占用越高。</p>
+
+<h2>8GB 和 16GB 分别是什么情况？</h2>
+<ul>
+<li><strong>8GB 内存：</strong>连最低量化的约 20GB 文件都放不下。靠 SSD 疯狂换页理论上能把模型「加载」起来，但每个 token 都要读盘，实际体验是分钟级等待甚至卡死，不建议尝试。</li>
+<li><strong>16GB 内存：</strong>仍然低于 Unsloth 给出的门槛。Unsloth 的说法是：Qwen4 的 Engram 可以卸载到 SSD，Unsloth Desktop 自动化了这一步，从而让 <strong>3-bit GGUF 在 18GB 内存上运行</strong>。18GB 已经大于 16GB，而且这本身就是「低比特 + 卸载」的极限方案，不是开箱即用的体验。</li>
+<li><strong>如果硬要在 16GB 上试：</strong>需要 Linux + 大容量 SSD/swap、llama.cpp 或 Unsloth Desktop、尽量短的上下文，并且接受明显变慢和系统卡顿。能启动不等于能用，不建议当日常生产力工具。</li>
+</ul>
+
+<h2>想本地跑，更现实的选择</h2>
+<ul>
+<li><strong>24GB 内存/显存起步：</strong>再考虑 UD-Q3_K_XL 或 UD-Q4_K_M，具体还要看卸载策略和上下文长度。</li>
+<li><strong>高端显卡参考：</strong>Unsloth 称在 RTX 5090 上用 Unsloth Desktop 可达 400+ tok/s。这是高端配置的成绩，不是 8GB/16GB 笔记本的参考。</li>
+<li><strong>8GB/16GB 机器：</strong>选更小尺寸的模型（4B–9B 级），或者直接用 API/云服务。本地部署的核心价值是隐私和离线，没必要执着于 35B。</li>
+<li>另外，视觉输入需要额外的 mmproj 文件（F16 约 0.84 GB）；MTP 模块可选，用于投机解码加速。</li>
+</ul>
+
+<h2>一句话总结</h2>
+<p>Qwen4-35B-A3B 的「A3B」省的是算力，不是内存。8GB 跑不了；16GB 只能算勉强能启动的极限实验，18GB 才是 3-bit + Engram 卸载的起步线。想舒服地用，请上 24GB 以上，或者直接用 API。</p>
+<p>参考：<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen/Qwen4-35B-A3B 模型卡</a>、<a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">unsloth/Qwen4-35B-A3B-GGUF</a>、<a href="https://unsloth.ai/docs/models/qwen4">Unsloth Qwen4 运行指南</a>、<a href="https://qwen.ai/blog?id=qwen4-35b-a3b">Qwen 官方博客</a>。</p>
+
+        </article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
+</body>
+
+</html>

@@ -126,6 +126,26 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://5hizuku.github.io/fishweb/posts/ai/desktop-voice-agents.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://5hizuku.github.io/fishweb/posts/ai/qwen4-35b-a3b-8gb-16gb.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://5hizuku.github.io/fishweb/posts/notes/everyone-building-nobody-using.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://5hizuku.github.io/fishweb/posts/notes/oss-roundup-jan-2027.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://5hizuku.github.io/fishweb/tool_answerbook.html</loc>
     <priority>0.6</priority>
   </url>
