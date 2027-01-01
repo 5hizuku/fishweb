@@ -1710,6 +1710,10 @@
         initReaderProgress();
         window.addEventListener("hashchange", route);
         route();
-        refreshPostsFromJson();
+
+        /* 首屏画完、浏览器空闲再取 posts.json 校准，不与首屏关键资源抢带宽 */
+        const idleRefresh = () => refreshPostsFromJson();
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(idleRefresh, { timeout: 2500 });
+        else setTimeout(idleRefresh, 800);
     }
 })();
