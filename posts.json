@@ -251,5 +251,16 @@
       "本地部署"
     ],
     "excerpt": "从 Qwen3.5、Gemma 4 到 gpt-oss-20b，按内存选模型、量化与运行器的本地部署笔记。"
+  },
+  {
+    "folder": "ai",
+    "folderTitle": "AI",
+    "slug": "近期GitHub好用Agent_Skills盘点",
+    "title": "近期 GitHub 上好用的 Agent Skills 盘点",
+    "date": "2027-01",
+    "tags": [
+      "AI"
+    ],
+    "excerpt": "从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。"
   }
 ]

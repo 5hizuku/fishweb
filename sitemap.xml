@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://5hizuku.github.io/fishweb/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -118,6 +118,11 @@
   <url>
     <loc>https://5hizuku.github.io/fishweb/posts/ai/local-small-models.html</loc>
     <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://5hizuku.github.io/fishweb/posts/ai/%E8%BF%91%E6%9C%9FGitHub%E5%A5%BD%E7%94%A8Agent_Skills%E7%9B%98%E7%82%B9.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.8</priority>
   </url>
   <url>

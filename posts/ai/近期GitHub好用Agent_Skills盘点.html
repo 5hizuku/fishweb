@@ -1,105 +1,321 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>近期 GitHub 上好用的 Agent Skills 盘点</title>
-<style>
-:root{
-  --bg:#faf9f6; --surface:#ffffff; --surface-2:#f3f1ec; --ink:#1b1a17; --muted:#625f58;
-  --line:#e5e1d8; --accent:#c2410c; --accent-soft:#fff1e6; --code-bg:#1e1d1b; --code-ink:#f5f2eb;
-  --shadow:0 1px 2px rgba(27,26,23,.04),0 8px 30px rgba(27,26,23,.04);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>近期 GitHub 上好用的 Agent Skills 盘点</title>
+    <meta name="description" content="从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。">
+    <meta name="author" content="Thirtyfish">
+    <meta name="keywords" content="AI">
+    <meta name="theme-color" content="#eeebf0">
+    <link rel="canonical" href="https://5hizuku.github.io/fishweb/posts/ai/%E8%BF%91%E6%9C%9FGitHub%E5%A5%BD%E7%94%A8Agent_Skills%E7%9B%98%E7%82%B9.html">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SmileySans-Oblique.woff2" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Thirtyfish · 技术博客">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="近期 GitHub 上好用的 Agent Skills 盘点">
+    <meta property="og:description" content="从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。">
+    <meta property="og:url" content="https://5hizuku.github.io/fishweb/posts/ai/%E8%BF%91%E6%9C%9FGitHub%E5%A5%BD%E7%94%A8Agent_Skills%E7%9B%98%E7%82%B9.html">
+    <meta property="og:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2027-01-01T00:00:00+08:00">
+    <meta property="article:section" content="AI">
+    <meta property="article:tag" content="AI">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="近期 GitHub 上好用的 Agent Skills 盘点">
+    <meta name="twitter:description" content="从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。">
+    <meta name="twitter:image" content="https://5hizuku.github.io/fishweb/assets/og-cover.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "近期 GitHub 上好用的 Agent Skills 盘点",
+      "description": "从 mattpocock/skills 到 anthropics/skills、emilkowalski/skills 与 NVIDIA/SkillSpector，盘点 2026 年以来 GitHub 上真正好用的 Agent Skills，附星标、安装命令与搭配建议。",
+      "datePublished": "2027-01-01T00:00:00+08:00",
+      "dateModified": "2027-01-01T00:00:00+08:00",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Thirtyfish",
+        "url": "https://github.com/5hizuku"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://5hizuku.github.io/fishweb/posts/ai/%E8%BF%91%E6%9C%9FGitHub%E5%A5%BD%E7%94%A8Agent_Skills%E7%9B%98%E7%82%B9.html"
+      },
+      "url": "https://5hizuku.github.io/fishweb/posts/ai/%E8%BF%91%E6%9C%9FGitHub%E5%A5%BD%E7%94%A8Agent_Skills%E7%9B%98%E7%82%B9.html",
+      "articleSection": "AI",
+      "keywords": "AI",
+      "image": "https://5hizuku.github.io/fishweb/assets/og-cover.png",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://5hizuku.github.io/fishweb/",
+        "name": "Thirtyfish · 技术博客"
+      }
+    }
+    </script>
+    <link href="../../article.css" rel="stylesheet" />
+    <script data-inline="site-theme">
+/* 内联自 ../../site-theme.js，由 tools/inline-critical.mjs 生成，改源文件后重跑 */
+(function () {
+"use strict" ;
+
+var KEY ="tf-theme" ;
+var root = document.documentElement;
+
+function stored() {
+try {
+var v = localStorage.getItem(KEY);
+return v ==="dark" || v ==="light" ? v : null;
+} catch (err) {
+return null; 
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#141413; --surface:#1c1b19; --surface-2:#24231f; --ink:#f2efe8; --muted:#a5a096;
-    --line:#302e29; --accent:#fb923c; --accent-soft:#2d2118; --code-bg:#0e0e0d; --code-ink:#f2efe8;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.2);
-  }
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
-a:hover{border-bottom-color:var(--accent)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
-.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;background:var(--accent-soft);padding:6px 12px;border-radius:999px}
-h1{font-size:clamp(30px,5vw,52px);line-height:1.18;letter-spacing:-.02em;margin:20px 0 16px;font-weight:800}
-.sub{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 24px}
-.meta{display:flex;flex-wrap:wrap;gap:10px}
-.chip{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-top:40px;align-items:start}
-.toc{position:sticky;top:32px;font-size:14px}
-.toc h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
-.toc a{display:block;color:var(--muted);border:0;padding:6px 0;border-left:2px solid transparent;padding-left:12px;transition:.15s}
-.toc a:hover,.toc a.active{color:var(--accent);border-left-color:var(--accent)}
-main{min-width:0}
-section{margin-bottom:56px;scroll-margin-top:24px}
-h2{font-size:26px;line-height:1.35;margin:0 0 18px;letter-spacing:-.01em}
-h3{font-size:19px;margin:32px 0 10px;line-height:1.4}
-p{margin:0 0 16px}
-ul,ol{padding-left:22px;margin:0 0 16px}
-li{margin:6px 0}
-strong{font-weight:700}
-code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-2);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
-pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow-x:auto;margin:14px 0 20px;line-height:1.6}
-pre code{background:none;border:0;padding:0;color:inherit;font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);margin:18px 0}
-.card h3{margin-top:0}
-.note{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:12px;padding:16px 20px;margin:18px 0;font-size:15px}
-.note strong{color:var(--accent)}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--surface-2);font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap}
-tr:last-child td{border-bottom:0}
-td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
-caption{caption-side:bottom;text-align:left;padding:10px 14px;color:var(--muted);font-size:12px}
-.repo{font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 30px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.stat b{display:block;font-size:24px;line-height:1.2;color:var(--accent)}
-.stat span{font-size:12px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:28px 0 56px;color:var(--muted);font-size:13px}
-@media(max-width:900px){
-  .layout{grid-template-columns:1fr;gap:0}
-  .toc{position:static;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-  .toc h2{width:100%;margin-bottom:4px}
-  .toc a{border-left:0;border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:var(--surface)}
-  .toc a:hover,.toc a.active{border-color:var(--accent)}
-  .hero{padding:40px 0 28px}
+
+function systemDark() {
+return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
 }
-</style>
+
+function resolve() {
+
+return stored() || (deepNight() || systemDark() ?"dark" :"light" );
+}
+
+function deepNight() {
+var hour = new Date().getHours();
+return hour >= 0 && hour < 5;
+}
+
+function apply(theme) {
+root.dataset.theme = theme;
+
+
+try {
+document.dispatchEvent(new CustomEvent("site-theme-change", { detail: theme }));
+} catch (err) { }
+
+
+var meta = document.querySelector('meta[name="theme-color"]');
+if (!meta) {
+meta = document.createElement("meta");
+meta.setAttribute("name","theme-color" );
+document.head.appendChild(meta);
+}
+meta.setAttribute("content", theme ==="dark" ?"#17151e" :"#eeebf0" );
+
+
+var input = document.querySelector("#theme-btn .tf-switch-input");
+var label = document.querySelector("#theme-btn .tf-switch-label");
+if (input) input.checked = theme ==="light" ;
+if (label) {
+label.title ="切换到" + (theme ==="dark" ?"浅色" :"深色" );
+}
+}
+
+
+apply(resolve());
+
+
+if (window.matchMedia) {
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var onSystemChange = function () {
+if (!stored()) apply(resolve());
+};
+if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+else if (mq.addListener) mq.addListener(onSystemChange);
+}
+
+
+function switchCenter() {
+var el = document.getElementById("theme-btn");
+var box = el ? el.getBoundingClientRect() : null;
+return {
+x: box ? box.left + box.width / 2 : window.innerWidth - 44,
+y: box ? box.top + box.height / 2 : 44
+};
+}
+
+function reduced() {
+return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+
+
+function toggle() {
+var next = root.dataset.theme ==="dark" ?"light" :"dark" ;
+try { localStorage.setItem(KEY, next); } catch (err) { }
+
+if (!document.startViewTransition || reduced()) {
+apply(next);
+return;
+}
+
+var c = switchCenter();
+var far = Math.hypot(
+Math.max(c.x, window.innerWidth - c.x),
+Math.max(c.y, window.innerHeight - c.y)
+);
+root.style.setProperty("--tf-vt-x", c.x +"px" );
+root.style.setProperty("--tf-vt-y", c.y +"px" );
+root.style.setProperty("--tf-vt-r", far +"px" );
+
+var vt = document.startViewTransition(function () { apply(next); });
+vt.finished.then(function () {
+root.style.removeProperty("--tf-vt-x");
+root.style.removeProperty("--tf-vt-y");
+root.style.removeProperty("--tf-vt-r");
+}, function () { });
+}
+
+function makeSwitch() {
+var wrap = document.createElement("div");
+wrap.id ="theme-btn" ;
+wrap.className ="tf-switch" ;
+
+var label = document.createElement("label");
+label.className ="tf-switch-label" ;
+
+var input = document.createElement("input");
+input.type ="checkbox" ;
+input.className ="tf-switch-input" ;
+input.setAttribute("aria-label","浅色模式" );
+
+var slider = document.createElement("span");
+slider.className ="tf-switch-slider" ;
+
+label.appendChild(input);
+label.appendChild(slider);
+wrap.appendChild(label);
+
+input.addEventListener("change", toggle);
+return wrap;
+}
+
+function place() {
+if (document.getElementById("theme-btn")) return;
+var el = makeSwitch();
+
+
+var header = document.querySelector(".site-header");
+
+
+
+var top = document.querySelector(".top");
+
+if (header) {
+header.appendChild(el);
+} else if (top) {
+top.appendChild(el);
+} else {
+
+el.classList.add("tf-switch-fixed");
+document.body.appendChild(el);
+}
+
+
+apply(root.dataset.theme);
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", place);
+} else {
+place();
+}
+
+
+
+
+function initProgress() {
+if (!document.body || !document.body.classList.contains("post-page")) return;
+
+var bar = document.createElement("div");
+bar.className ="read-progress" ;
+document.body.appendChild(bar);
+
+var ticking = false;
+
+function update() {
+ticking = false;
+var doc = document.documentElement;
+var max = doc.scrollHeight - window.innerHeight;
+var ratio = max > 0 ? doc.scrollTop / max : 0;
+bar.style.transform ="scaleX(" + ratio.toFixed(4) +")" ;
+}
+
+function request() {
+if (ticking) return;
+ticking = true;
+requestAnimationFrame(update);
+}
+
+window.addEventListener("scroll", request, { passive: true });
+window.addEventListener("resize", request);
+update();
+}
+
+if (document.readyState ==="loading" ) {
+document.addEventListener("DOMContentLoaded", initProgress);
+} else {
+initProgress();
+}
+
+
+
+try {
+console.log(
+"%c Thirtyfish " ,
+"background:#2f9e8f;color:#fff;font-size:20px;padding:8px 14px;border-radius:4px" 
+);
+console.log("%c这条鱼是手写的 HTML / CSS / JS，没有框架，没有构建。","color:#2f9e8f" );
+console.log("源码：https://github.com/5hizuku/fishweb");
+console.warn("别把别人发你的代码粘进这里 —— 控制台能读你登录着的所有网站。");
+} catch (err) { }
+})();
+</script>
 </head>
-<body>
-<div class="wrap">
-<header class="hero">
-  <span class="kicker">Agent Skills · GitHub 观察</span>
-  <h1>近期 GitHub 上好用的 Agent Skills 盘点</h1>
-  <p class="sub">从「一堆提示词」到可执行的工作流：挑出 2026 年以来真正值得装进 Claude Code、Codex、Cursor 等 Agent 的开源技能，附星标、安装命令与搭配建议。</p>
-  <div class="meta">
-    <span class="chip">数据快照：2027-01-01</span>
-    <span class="chip">来源：GitHub API 与各仓库 README</span>
-    <span class="chip">开放标准：agentskills.io</span>
-  </div>
-</header>
 
-<div class="layout">
-<nav class="toc" aria-label="目录">
-  <h2>目录</h2>
-  <a href="#intro">01 · Skills 是什么</a>
-  <a href="#board">02 · 热门榜单速览</a>
-  <a href="#engineering">03 · 写代码：先对齐再动手</a>
-  <a href="#design">04 · 前端与设计品味</a>
-  <a href="#docs">05 · 文档、知识与科研</a>
-  <a href="#vertical">06 · 垂直领域与中文社区</a>
-  <a href="#infra">07 · 安装器与安全扫描</a>
-  <a href="#recipes">08 · 三套搭配方案</a>
-  <a href="#trends">09 · 趋势与建议</a>
-</nav>
+<body class="post-page">
+    <a class="post-page-back" href="../../index.html#/posts">← 返回文章列表</a>
 
-<main>
+    <div class="post-wrap reader-card">
+        <article class="post-body">
+            <h1>近期 GitHub 上好用的 Agent Skills 盘点</h1>
+            <p class="post-meta">2027-01 · AI</p>
+            <p class="sub">从「一堆提示词」到可执行的工作流：挑出 2026 年以来真正值得装进 Claude Code、Codex、Cursor 等 Agent 的开源技能，附星标、安装命令与搭配建议。</p>
+<style>
+.post-body .hero{padding:0 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.post-body .kicker{display:inline-block;font-size:12px;letter-spacing:.1em;color:var(--accent-2);font-weight:700;background:rgba(var(--accent-2-rgb),.09);padding:5px 11px;border-radius:999px}
+.post-body .hero h1,.post-body .hero .sub{display:none}
+.post-body .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.post-body .chip{font-size:12px;color:var(--text-2);background:var(--card-solid);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+.post-body .sub{font-size:16px;color:var(--text-2);margin:0 0 18px}
+.post-body .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:20px 0}
+.post-body .stat{background:var(--card-solid);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.post-body .stat b{display:block;font-size:22px;line-height:1.2;color:var(--accent-2)}
+.post-body .stat span{font-size:12px;color:var(--text-2)}
+.post-body .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card-solid);margin:16px 0}
+.post-body .table-wrap table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;margin:0}
+.post-body .table-wrap th,.post-body .table-wrap td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+.post-body .table-wrap th{background:var(--th-bg);font-weight:700;white-space:nowrap}
+.post-body .table-wrap tr:last-child td{border-bottom:0}
+.post-body .table-wrap caption{caption-side:bottom;text-align:left;padding:10px 13px;color:var(--text-2);font-size:12px}
+.post-body .num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-2)}
+.post-body .repo{font-weight:700}
+.post-body .card{background:var(--card-solid);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:16px 0;box-shadow:var(--shadow-sm)}
+.post-body .card h3{margin:0 0 10px}
+.post-body .note{background:rgba(var(--accent-2-rgb),.08);border:1px solid rgba(var(--accent-2-rgb),.26);border-radius:12px;padding:14px 18px;margin:16px 0}
+.post-body .note strong{color:var(--accent-2)}
+.post-body pre{background:var(--code-bg);border:1px solid var(--line);color:var(--text);padding:14px 16px;border-radius:10px;overflow-x:auto;margin:12px 0 18px}
+.post-body pre code{background:none;border:0;padding:0;color:inherit;font-size:13px}
+</style>
 <section id="intro">
 <h2>01 · 先花两分钟搞懂：Skills 到底是什么</h2>
 <p>2026 年之后，GitHub 上增速最快的一类仓库不是框架，也不是插件，而是 <strong>Agent Skills</strong>。</p>
@@ -158,7 +374,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 56px;color:var(--muted);f
 <section id="engineering">
 <h2>03 · 写代码：先对齐，再动手</h2>
 <div class="card">
-<h3>mattpocock/skills <span style="color:var(--accent)">★364k</span></h3>
+<h3>mattpocock/skills <span style="color:var(--accent-2)">★364k</span></h3>
 <p>这一波里口碑最扎实的工程技能集。作者的立场很鲜明：不做 GSD、BMAD、Spec-Kit 那种「接管整个流程」的重框架，而是给一堆小巧、可改、可组合、不挑模型的技能。它针对 Agent coding 最常见的四个翻车点：</p>
 <ul>
 <li><strong>理解错需求</strong> → <code>/grill-me</code>、<code>/grill-with-docs</code>：让 Agent 连续追问，逼出真实需求，顺手沉淀项目术语表（Glossary）与 ADR；</li>
@@ -174,12 +390,12 @@ claude plugin install mattpocock-skills@claude-plugins-official
 npx skills@latest add mattpocock/skills -a &lt;agent&gt;</code></pre>
 </div>
 <div class="card">
-<h3>addyosmani/agent-skills <span style="color:var(--accent)">★128k</span></h3>
+<h3>addyosmani/agent-skills <span style="color:var(--accent-2)">★128k</span></h3>
 <p>更像一套「软件工程流程包」：26 个技能 + 10 个斜杠命令，把 <code>/spec → /plan → /build → /test → /constraints → /review → /webperf → /a11y → /code-simplify → /ship</code> 串成完整交付链路。<code>/build auto</code> 可在你批准一次计划后连续执行所有任务，但每步仍保持测试驱动与单独提交。适合希望 Agent 输出稳定、能过评审的团队。</p>
 <pre><code>npx skills add addyosmani/agent-skills</code></pre>
 </div>
 <div class="card">
-<h3>multica-ai/andrej-karpathy-skills <span style="color:var(--accent)">★244k</span></h3>
+<h3>multica-ai/andrej-karpathy-skills <span style="color:var(--accent-2)">★244k</span></h3>
 <p>反而是最「轻」的一个：只有一个 <code>CLAUDE.md</code>，把 Karpathy 对 LLM 编码弊端的观察压成四条原则——<strong>先想再写</strong>（显式假设、暴露权衡）、<strong>简单优先</strong>（不做投机性抽象）、<strong>外科手术式改动</strong>（不顺手改无关代码）、<strong>目标驱动</strong>（先定义可验证的成功标准）。零依赖、零学习成本，放进项目根目录就能改善默认行为。</p>
 </div>
 </section>
@@ -187,7 +403,7 @@ npx skills@latest add mattpocock/skills -a &lt;agent&gt;</code></pre>
 <section id="design">
 <h2>04 · 前端与设计：补上 Agent 的「品味」</h2>
 <div class="card">
-<h3>emilkowalski/skills <span style="color:var(--accent)">★69.8k</span></h3>
+<h3>emilkowalski/skills <span style="color:var(--accent-2)">★69.8k</span></h3>
 <p>来自前 Vercel / Linear 的 Emil Kowalski，专门治 Agent「不会做设计」：入场动画误用 <code>ease-in</code>、该用半透明阴影却用了实线边框，这些小错积累起来就是廉价感。核心技能包括 <code>emil-design-eng</code>、<code>improve-animations</code>（<code>review</code> / <code>audit</code> / <code>find</code> / <code>remove</code> / <code>interrupt</code> / <code>performance</code> 六种用法）、<code>break-ui</code>（用超长名字、空列表等极端数据把 UI 搞崩）、<code>fix-layout-shift</code>，以及 <code>learn-taste</code>（把你的每一次设计纠正写进 <code>DESIGN.md</code>，让下一个 Agent 不再犯）。</p>
 <pre><code>npx skills@latest add emilkowalski/skills
 
@@ -196,7 +412,7 @@ npx skills@latest add mattpocock/skills -a &lt;agent&gt;</code></pre>
 /plugin install emil@emilkowalski</code></pre>
 </div>
 <div class="card">
-<h3>vercel-labs/agent-skills <span style="color:var(--accent)">★36.6k</span></h3>
+<h3>vercel-labs/agent-skills <span style="color:var(--accent-2)">★36.6k</span></h3>
 <p>官方规范包：<code>react-best-practices</code> 含 8 大类 40+ 条按收益排序的 React/Next.js 性能规则；<code>web-design-guidelines</code> 含 100+ 条可访问性/性能/UX 审查规则；<code>vercel-optimize</code> 先拉 Vercel 指标再定位慢且贵的路由；<code>writing-guidelines</code> 按 80+ 条规则审文档。可以只装需要的技能：</p>
 <pre><code>npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code</code></pre>
 <p>做动效的话，官方的 <a href="https://github.com/greensock/gsap-skills">greensock/gsap-skills</a>（★20.9k）也值得直接装上，避免 Agent 凭记忆写错 GSAP 插件用法。</p>
@@ -206,7 +422,7 @@ npx skills@latest add mattpocock/skills -a &lt;agent&gt;</code></pre>
 <section id="docs">
 <h2>05 · 文档、知识与科研写作</h2>
 <div class="card">
-<h3>anthropics/skills <span style="color:var(--accent)">★214k</span></h3>
+<h3>anthropics/skills <span style="color:var(--accent-2)">★214k</span></h3>
 <p>虽是官方示例库，价值却远超「示例」：<code>skills/docx</code>、<code>pdf</code>、<code>pptx</code>、<code>xlsx</code> 是 Claude 生产级文件能力背后的开源实现（Apache 2.0），<code>spec/</code> 与 <code>template/</code> 则是写自定义 Skill 的第一手规范。想自己造技能，从这里起步最稳。</p>
 <pre><code>/plugin marketplace add anthropics/skills
 /plugin install document-skills@anthropic-agent-skills
@@ -271,24 +487,12 @@ skillspector scan &lt;repo-or-url-or-dir&gt;</code></pre>
 <li><strong>安全成为刚需</strong>：当技能可以带脚本执行，供应链风险随之而来；扫描、签名与最小权限会像 npm 审计一样成为常规步骤。</li>
 <li><strong>中文社区爆发</strong>：从公众号内容、科研绘图到多模型协作与本地磁盘清理，中文作者贡献的实用技能已在榜单上占据显眼位置。</li>
 </ul>
-<p style="color:var(--muted);font-size:14px;margin-top:28px">本文星标与仓库信息为 2027-01-01 从 GitHub API 取得的快照，安装命令与能力描述来自各项目 README；热度会随时间变化，安装前请以仓库最新文档为准。</p>
+<p style="color:var(--text-2);font-size:14px;margin-top:28px">本文星标与仓库信息为 2027-01-01 从 GitHub API 取得的快照，安装命令与能力描述来自各项目 README；热度会随时间变化，安装前请以仓库最新文档为准。</p>
 </section>
-</main>
-</div>
-<footer>近期 GitHub 上好用的 Agent Skills 盘点 · 数据与链接见正文各仓库</footer>
-</div>
-<script>
-(function(){
-  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
-  var sections = links.map(function(a){return document.querySelector(a.getAttribute('href'));});
-  function sync(){
-    var y = window.scrollY + 160, idx = 0;
-    sections.forEach(function(s,i){ if(s && s.offsetTop <= y) idx = i; });
-    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
-  }
-  window.addEventListener('scroll', sync, {passive:true});
-  sync();
-})();
-</script>
+        </article>
+    </div>
+    <script src="../../post-kit.js" defer></script>
+    <script src="../../site-comments.js" defer></script>
 </body>
+
 </html>
