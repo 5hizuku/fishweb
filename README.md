@@ -20,7 +20,7 @@
 ├── site-theme.js              # 浅色 / 深色主题（head 内同步执行，避免首帧闪烁）
 ├── site-transition.js         # 工具列表 ↔ 工具页的转场遮罩
 ├── post-kit.js                # 独立文章页：代码着色 + 目录
-├── article.css                # 全站主样式表：设计 token、背景、玻璃卡片、导航、页脚、文章正文、工具页公共基础
+├── article.css                # 全站主样式表：设计 token、背景、纸感卡片、导航、页脚、文章正文、工具页公共基础
 ├── style.css                  # index.html 各视图布局（首页 / 文章 / 文件 / 站内阅读视图）
 ├── tool-theme.css             # 工具页公共布局：顶栏、卡片、按钮、输入框
 ├── tool-common.js             # 工具页公共脚本：复制到剪贴板、toast
@@ -40,7 +40,7 @@
 │   └── katex/                 # KaTeX 样式与脚本（仅打开含公式的文章时动态加载）
 ├── vendor/three.min.js        # 「粒子文字」「平面截圆锥」用的 Three.js
 ├── files/                     # Projects 可下载文件
-│   ├── hello.txt              # 示例文件，验证下载链路后可删
+│   ├── hello.txt              # 下载区说明与直链自检文本
 │   ├── 蒙日定理演示.html      # 可交互演示页
 │   ├── 圆锥曲线光学性质.html  # 可交互演示页
 │   └── ThirtyFish-Litematic/  # 生电收集装置 .litematic
@@ -53,9 +53,12 @@
 │   ├── md2posts.mjs           # 把 markdown/*.md 批量转成 posts/frontend/（结束后自动同步）
 │   ├── sync-posts.mjs         # 单一真相源同步：文章页 head → posts.json / index.html 内联 POSTS / sitemap.xml
 │   ├── seo.mjs                # 文章 head 与首页 JSON-LD 的 SEO 模板（改域名 / 分享图只动这里）
+│   ├── inline-critical.mjs    # 把 site-theme.js / site-transition.js 压缩并内联到全部 HTML（可刷新）
 │   └── subset-font.mjs        # 扫描站内用到的字，重新生成得意黑 WOFF2 子集
 └── README.md
 ```
+
+改了 `site-theme.js` 或 `site-transition.js` 后，在 `tools/` 里跑一次 `node inline-critical.mjs` 即可同步压缩并刷新全部页面；`--check` 只检查哪些页面过期。压缩只去注释与缩进、保留换行，不需额外 npm 依赖。
 
 「工具」标签列出 `TOOLS` 数组里的单页小工具，点「打开 →」在新标签页打开对应文件：答案之书、配色生成器、屏幕尺子、打字测速、红石时钟计算器、生电科技树、倒计时、课表、时间戳转换、平面截圆锥、粒子文字。
 
@@ -123,7 +126,7 @@ node md2posts.mjs
 { name: "红石时钟笔记.pdf", path: "files/红石时钟笔记.pdf", desc: "1.7 到 1.21 的时序总结", size: "2.4 MB", date: "2026-11" }
 ```
 
-   `desc`、`size`、`date` 都可以省。`size` 不写也没关系，页面会用 HEAD 请求自己问一次文件大小；本地 `file://` 下问不到就不显示。
+   `desc`、`size`、`date` 都可以省。`size` 不写也没关系，第一次打开「文件」页时脚本会用 HEAD 请求自己问一次大小；本地 `file://` 下问不到就不显示。说明里如果写了 `蓝奏云密码:xxxx`，文件页会自动把它拆出来做成可点击复制的「提取码」标签，原来的 `desc` 不用改格式。
 
    想让人从蓝奏云下载（GitHub Pages 在国内很慢），加一个 `lanzou` 字段，文件页会多一个橙色「蓝奏云」按钮：
 
@@ -133,9 +136,9 @@ node md2posts.mjs
 
 3. 提交推送，刷新页面即可。
 
-文件也可以放进 `files/` 的子文件夹，`path` 写成 `files/分类/文件名` 就行。文件页会按文件夹分组，点文件夹标题可以展开 / 收起；每个文件除了「下载」还有一个「打开」，HTML 演示页能在新标签页里直接交互。后台「文件」页的「移动」按钮可以随时换文件夹。
+文件也可以放进 `files/` 的子文件夹，`path` 写成 `files/分类/文件名` 就行。文件页按文件夹分组，用「归档目录」一行一个文件展示：类型标签、名称、说明、大小 / 日期 / 提取码和操作都直接可见（旧版要先点开书脊）；HTML 和文本提供「打开」，其余文件提供「下载」，每个文件还有「复制链接」按钮。后台「文件」页的「移动」按钮可以随时换文件夹。
 
-文件名、说明和所在文件夹会一起参与顶部搜索框的匹配。
+文件名、说明（包括提取码原文）和所在文件夹会一起参与顶部搜索框的匹配。
 
 ## 改友链 / 关于我
 
@@ -179,10 +182,11 @@ const ABOUT = [
 - **文章页 head**：由 `tools/seo.mjs` 统一生成 `meta description`、Open Graph、Twitter Card、`canonical`、`article:published_time`、`article:tag` 与 `BlogPosting` JSON-LD。
 - **首页**：`index.html` 自带 `meta description`、Open Graph、`canonical`、`robots`、`theme-color`、favicon、`WebSite` + `Person` JSON-LD 与 1200×630 分享图。
 - **站点地图**：`sitemap.xml` 与 `robots.txt` 随同步脚本更新。
-- **样式**：`blog.css` 已并入 `article.css`，全站无 `@import` 串行链；首页只加载 `article.css` + `style.css` 两张样式表（并行），工具页先链 `article.css` 再链 `tool-theme.css`。
+- **样式**：`blog.css` 已并入 `article.css`，全站无 `@import` 串行链；首页只加载 `article.css` + `style.css` 两张样式表（并行），工具页先链 `article.css` 再链 `tool-theme.css`。内容面板是静态纸感卡片，只有顶栏保留 `backdrop-filter`；首页的问候与签名是静态文案，不跑循环打字定时器，背景也不跟随光标重绘。
 - **KaTeX 按需加载**：约 295 KB 的 KaTeX CSS/JS 不在首页加载；只有打开的文章正文里真的出现公式定界符时，`site.js` 才动态注入并渲染。首页、文章列表、非数学文章都不发这个请求。
 - **搜索**：输入框 120ms 防抖，连续敲字时只在停顿后渲染列表。
-- **字体子集**：得意黑由约 1.12 MB 裁剪到约 183 KB（只包含站内源码出现过的字），首页与文章页都预加载这份 WOFF2。原始字体取工作区根目录的 `SmileySans-Oblique.ttf`（不进仓库），扫描范围是全部根目录 HTML/CSS/JS 与 `posts/**/*.html`，自动剔除 `<head>`、HTML/CSS/JS 注释后收集字符。
+- **文件页懒渲染**：首次切到「文件」页时才创建目录 DOM 并发起大小探测；首页与文章页不会为隐藏的文件列表提前建节点或发 HEAD 请求。
+- **字体子集**：得意黑由约 1.12 MB 裁剪到约 183 KB（只包含站内源码出现过的字）；文章页预加载这份 WOFF2，首页交给 CSS 发现，不与首屏背景图抢带宽。原始字体取工作区根目录的 `SmileySans-Oblique.ttf`（不进仓库），扫描范围是全部根目录 HTML/CSS/JS 与 `posts/**/*.html`，自动剔除 `<head>`、HTML/CSS/JS 注释后收集字符。
 
 新增界面文案或栏目后，如果出现子集外的生僻字，字体会回退到系统字体。补字只需重跑一次：
 
